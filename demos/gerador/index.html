@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de E-mail de Agendamento · Control Tower (demo)</title>
+<script src="../../shared/vendor/pdf.min.js"></script>
+<script src="../../shared/vendor/xlsx.full.min.js"></script>
+<style>
+:root{
+  --azul:#0B3A5C; --azul2:#1E5F8E; --azul3:#6E9CC2; --azul4:#DCE8F2; --azul5:#F2F7FB;
+  --vermelho:#CB2028; --cinza:#525759; --text:#16222C; --muted:#64707A; --line:#E1E7EC; --line2:#EEF2F5;
+  --ok:#2E9A4F; --warn:#E3A008; --late:#CB2028; --info:#1E6FB8; --dark:#7A1016; --cplr:#E8590C; --trf:#6B4FA0; --nd:#9AA1A4;
+  --soft-ok:#E6F4EA; --soft-trf:#EEE9F6; --soft-nd:#F2F7FB;
+  --num:Consolas,"Cascadia Mono",monospace; color-scheme:light;
+}
+*{box-sizing:border-box}
+.hidden{display:none!important}
+.num{font-family:var(--num)}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.red{background:var(--vermelho)}.btn.ghost{background:#fff;color:var(--azul);border:1px solid var(--line)}
+.btn.grn{background:#1D6F42}
+/* tela de carregamento */
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .35s}
+#splash.out{opacity:0;pointer-events:none}
+.logo-wrap{position:relative;width:min(460px,80vw)}
+.logo-wrap .logo{display:block;width:100%;height:auto}
+.loader{width:46px;height:46px;margin-top:34px}
+.loader svg{width:100%;height:100%;animation:girar 1.4s linear infinite}
+.loader circle{fill:none;stroke-width:4.5;stroke-linecap:round}
+.loader .trk{stroke:#E6ECF1}
+.loader .arc{stroke:#0B3A5C;stroke-dasharray:1 200;stroke-dashoffset:0;animation:arco 1.4s ease-in-out infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes arco{0%{stroke-dasharray:1 200;stroke-dashoffset:0}50%{stroke-dasharray:90 200;stroke-dashoffset:-35}100%{stroke-dasharray:90 200;stroke-dashoffset:-124}}
+#loadMsg{margin:14px 0 0;color:var(--muted);font-size:12px}
+#splash .err{margin-top:14px}
+#splash .btn{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.loader svg,.loader .arc{animation-duration:4s}#lgShine{display:none}}
+header{background:#fff;color:var(--azul);border-bottom:3px solid var(--azul);padding:12px 22px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+header h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+header .bar{width:2px;align-self:stretch;background:var(--azul4);border-radius:2px}
+.hlogo{height:40px;width:auto;flex:none;display:block}
+@media (max-width:760px){header{flex-wrap:wrap;padding:10px 14px;gap:8px 12px}.hlogo{height:30px}header .bar{display:none}header h1{flex:1 1 150px;font-size:15px}header .tabs{order:5;width:100%;overflow-x:auto}}
+.tabs{display:flex;gap:4px;background:var(--azul5);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:7px 18px;border-radius:7px;font-weight:700;font-size:13px;color:var(--azul);cursor:pointer}
+.tab.on{background:var(--azul);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 14px;font-weight:600;color:var(--azul);cursor:pointer}.seg button.on{background:var(--azul);color:#fff}
+.segx .btn{background:#fff;color:var(--azul);border:1px solid var(--line)}
+.segx .btn.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg button.active{background:var(--azul);color:#fff}
+.tab.active{background:var(--azul);color:#fff}
+header .tabs{margin-left:auto}
+main{padding:16px 22px 48px;max-width:1100px;margin:0 auto}
+
+/* ── Formulário ── */
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px;font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=password],select{width:100%;height:36px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--azul2);box-shadow:0 0 0 3px rgba(30,95,142,.14)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.card>h2{color:var(--azul);font-size:15px;margin:0;padding:10px 16px;border-bottom:1px solid var(--line)}
+.card-body{padding:14px 16px}
+.top-fields{background:var(--azul5);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.top-fields input{max-width:420px}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn-primary{background:var(--vermelho)}
+.btn-secondary{background:#1D6F42}
+.btn-outline{background:#fff;color:var(--azul);border:1px solid var(--line)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{background:#fff;border:1px solid var(--line);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;flex:none}
+.btn-icon:hover{color:var(--vermelho);border-color:var(--vermelho)}
+.dest-block{border:1px solid var(--line);border-left:4px solid var(--azul2);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;background:#fff}
+.dest-head{display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:end;margin-bottom:10px}
+.nf-table{width:100%;border-collapse:collapse}
+.nf-table th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:left;font-weight:600;padding:4px 6px}
+.nf-table td{padding:3px 6px}
+.nf-table td.c-del{width:36px}
+@media (max-width:640px){.dest-head{grid-template-columns:1fr}}
+
+/* ── Anexos ── */
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted);font-size:14px}
+.drop:hover,.drop.over{border-color:var(--azul);background:var(--azul5)}
+.file-list{margin-top:10px;font-size:13px}
+.file-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:#fff}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-right:8px;white-space:nowrap}
+.tag-voucher{background:var(--info);color:#fff}
+.tag-form{background:var(--warn);color:#2a1d00}
+.tag-err{background:var(--late);color:#fff}
+.alert{padding:9px 12px;border-radius:8px;font-size:13px;line-height:1.45;margin-bottom:14px;display:none}
+.alert-warn{background:#FFF6E0;border:1px solid #F0D58A;color:#6B4E00}
+.alert-error{background:#FDECEC;border:1px solid #F0B4B7;color:#7A1016}
+
+/* ── Abas ── */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+body.confirmando .tab-panel{display:none}
+
+/* ── Resposta ── */
+#outputCard{display:none}
+.output-preview{background:var(--azul5);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.7;min-height:80px}
+.output-preview b{color:var(--azul)}
+.output-preview p{margin:0}
+.output-actions{display:flex;gap:10px;margin-top:12px;justify-content:flex-end}
+
+/* ── Janelas ── */
+.modal-bg{position:fixed;inset:0;background:rgba(11,58,92,.35);display:none;align-items:flex-start;justify-content:center;z-index:9998;overflow:auto;padding:40px 16px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:1000px;box-shadow:0 12px 36px rgba(0,0,0,.22)}
+.modal.small{max-width:560px}
+.modal-head{padding:16px 20px 12px;font-size:20px;font-weight:800;color:var(--azul);border-bottom:1px solid var(--line)}
+.modal-body{padding:16px 20px}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.issues{background:#FDECEC;border:1px solid #F0B4B7;color:#7A1016;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.6;margin-bottom:14px}
+.fix-wrap{overflow-x:auto}
+.fix-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+.fix-table th{background:var(--azul5);text-align:left;padding:7px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:2px solid var(--line)}
+.fix-table td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.fix-table tr.bad td{background:#FDECEC}
+.fix-table input,.fix-table select{padding:5px 6px;font-size:13px;height:32px}
+.fix-table .src{font-size:11px;color:var(--muted);max-width:120px}
+.date-row{display:grid;grid-template-columns:1fr 180px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.date-row small{display:block;color:var(--muted);font-size:12px}
+.bulk{display:flex;gap:10px;align-items:end;margin-bottom:12px;flex-wrap:wrap}
+.bulk>div{flex:1;min-width:220px}
+
+/* ── Aviso ── */
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);background:var(--azul);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(11,58,92,.3);opacity:0;transition:all .3s ease;z-index:10000}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.error{background:var(--vermelho)}
+.toast.success{background:var(--ok)}
+
+/* ── Tipografia ── */
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);font-size:14px;font-weight:400;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+header h1{font-size:17px;font-weight:600}
+header h1 small{font-weight:400}
+.card>h2{font-weight:600}
+label{font-weight:500}
+.btn{font-weight:500}
+.tab,.seg button{font-weight:500}
+.nf-table th,.fix-table th{font-weight:500}
+.modal-head{font-size:18px;font-weight:600}
+.date-row b{font-weight:600}
+.drop b{font-weight:600!important}
+.tag{font-weight:600}
+/* ── Popups ── */
+.modal-bg{background:rgba(22,34,44,.45)}
+.modal{border-radius:10px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-x{border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;width:32px;height:32px;border-radius:6px;cursor:pointer;flex:none}
+.modal-x:hover{background:var(--azul5);color:var(--azul)}
+.modal.tiny{max-width:520px}
+.modal-lead{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--azul2);background:var(--azul5)}
+.choice svg{color:var(--azul)}
+.choice b{font-size:15px;font-weight:600;color:var(--azul)}
+.choice span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.ok-line{display:flex;align-items:center;gap:10px;background:var(--azul5);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;line-height:1.45}
+.ok-line i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+:focus-visible{outline:2px solid var(--azul2);outline-offset:2px}
+@media (max-width:560px){.choice-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.choice,.toast{transition:none}}
+/* ── Consultar histórico ── */
+.cfilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) 136px 136px;gap:8px}
+.cfilters input[type=date]{padding-left:6px;padding-right:4px;font-size:12.5px}
+@media(max-width:980px){.cfilters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.cbar{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.cbar .sp{flex:1}
+.cinfo{font-size:13px;color:var(--muted)}
+.ctable-wrap{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ctable{width:100%;border-collapse:collapse;font-size:13px}
+.ctable th{position:sticky;top:0;background:#fff;text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--azul);white-space:nowrap;z-index:1}
+.ctable td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+.ctable tr:hover td{background:var(--azul5)}
+.ctable .n{text-align:right;font-family:var(--num);white-space:nowrap}
+.ctable .nw{white-space:nowrap}
+.ctable small{display:block;color:var(--muted);font-size:11.5px}
+.cempty{padding:28px;text-align:center;color:var(--muted)}
+.hist-line{margin-top:10px;font-size:13px;line-height:1.4;color:var(--muted)}
+.hist-line.ok{color:#1F6B36}
+.hist-line.err{color:#7A1016}
+/* ── Validação compacta ── */
+#fixModal{padding:16px 12px}
+#fixModal .modal{max-width:1120px}
+#fixModal .modal-head{padding:10px 16px;font-size:16px}
+#fixModal .modal-body{padding:10px 16px}
+#fixModal .modal-foot{padding:8px 16px}
+#fixModal .issues{padding:6px 10px;margin-bottom:8px;line-height:1.45}
+.fix-intro{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.fix-intro .hint{flex:1;min-width:240px;font-size:12.5px;color:var(--muted);line-height:1.4;padding-bottom:7px}
+.fix-intro .bulk{margin:0;flex:0 1 460px;flex-wrap:nowrap}
+.fix-intro .bulk>div{min-width:0}
+.fix-intro label{margin-bottom:2px}
+#fixModal .fix-table{table-layout:fixed;min-width:900px}
+#fixModal .fix-table th{padding:5px 5px}
+#fixModal .fix-table td{padding:3px 5px}
+#fixModal .fix-table input,#fixModal .fix-table select{height:30px;padding:3px 6px;width:100%;min-width:0;text-overflow:ellipsis}
+#fixModal .fix-table .src{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fixModal .fix-table .vt{color:var(--muted);text-align:center}
+.arq-grid{margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.arq-row{display:grid;grid-template-columns:minmax(0,1fr) 160px 110px;gap:10px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line2);font-size:13px}
+.arq-row:last-child{border-bottom:0}
+.arq-row.h{background:var(--azul5);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:5px 10px;border-bottom:2px solid var(--line)}
+.arq-row .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.arq-row .nm span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arq-row .nm small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.arq-row input{height:30px;padding:3px 6px;width:100%}
+@media(max-width:700px){.arq-row{grid-template-columns:1fr 1fr}.arq-row.h{display:none}.arq-row .nm{grid-column:1/-1}}
+/* ── Popup de datas compacto ── */
+#dateModal{padding:16px 12px}
+#dateModal .modal-head{padding:10px 16px;font-size:16px}
+#dateModal .modal-body{padding:10px 16px}
+#dateModal .modal-foot{padding:8px 16px}
+.td-box{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.td-box label{grid-column:1/-1;margin:0}
+.td-box .seg{display:inline-flex}
+.td-box small{color:var(--muted);font-size:12px}
+#dateModal .date-row{padding:5px 0;grid-template-columns:1fr 160px}
+#dateModal .date-row input{height:32px;padding:3px 8px}
+#dateModal p{margin-bottom:4px!important}
+/* ── Menu suspenso pesquisável ── */
+.ss{position:relative;display:block;width:100%}
+.ss>select{display:none!important}
+.ss>input{width:100%;cursor:pointer;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6b7a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center}
+.ss-list{position:fixed;z-index:10050;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(11,58,92,.18);max-height:260px;overflow:auto;padding:4px;display:none;min-width:220px}
+.ss-list.show{display:block}
+.ss-opt{padding:7px 10px;border-radius:6px;font-size:13px;cursor:pointer;line-height:1.3}
+.ss-opt.hl{background:var(--azul5)}
+.ss-opt.sel{font-weight:600;color:var(--azul)}
+.ss-opt mark{background:#FFF3C4;color:inherit;border-radius:2px}
+.ss-empty{padding:10px;font-size:13px;color:var(--muted)}
+.home-btn{margin-left:auto;margin-right:10px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;color:var(--azul);border-radius:8px;cursor:pointer;flex:none}
+.home-btn:hover{background:var(--azul5)}
+.home-btn:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.home-btn+.tabs{margin-left:0}
+#btnHome{margin-right:6px}
+#btnCfg+.tabs{margin-left:6px}
+#startModal{align-items:center}
+#startModal .modal{margin:auto}
+.modal-bg{background:rgba(15,24,32,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+/* ── Configuração de e-mails ── */
+#cfgModal{padding:16px 12px}
+#cfgModal .modal{max-width:900px}
+#cfgModal .modal-head{padding:10px 16px;font-size:16px}
+#cfgModal .modal-body{padding:12px 16px}
+#cfgModal .modal-foot{padding:8px 16px;align-items:center}
+.cfg-top{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;background:var(--azul5);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cfg-top label.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--text);text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
+.cfg-top input[type=checkbox]{width:16px;height:16px;accent-color:var(--azul);margin:0}
+.cfg-hora{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.cfg-hora label{margin:0}
+.cfg-hora input{width:110px;height:32px;padding:3px 8px}
+.cfg-note{font-size:12px;color:var(--muted);margin:8px 2px 10px;line-height:1.4}
+.cfg-tools{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.cfg-tools input{max-width:260px;height:32px;padding:3px 10px}
+.cfg-tools .cinfo{margin-left:auto}
+.cfg-wrap{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.cfg-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.cfg-table th{position:sticky;top:0;background:#fff;text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--azul);z-index:1}
+.cfg-table td{padding:3px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.cfg-table td.d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfg-table td.d small{color:var(--muted);margin-left:4px}
+.cfg-table input{width:100%;height:30px;padding:3px 8px;font-size:12.5px}
+.cfg-table input.bad{border-color:var(--red)}
+.cfg-table tr.on td.d b{color:var(--azul)}
+#cfgModal .cfg-tabs{display:inline-flex}
+.cfg-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--azul4);color:var(--azul);font-size:11px;line-height:18px;text-align:center}
+.cfg-badge:empty{display:none}
+.seg button.on .cfg-badge{background:#fff}
+.cfg-table td.c{text-align:center}
+.cfg-table input[type=checkbox]{width:16px;height:16px;accent-color:var(--azul);padding:0}
+.cfg-table .x{width:30px;height:30px;padding:0}
+#outrosBody:empty::after{content:'Nenhum contato cadastrado. Clique em Adicionar contato.';display:block;padding:14px 10px;color:var(--muted);font-size:13px;white-space:nowrap}
+#cfgStatus{font-size:13px;line-height:1.4;flex:1;min-width:0}
+#cfgStatus.ok{color:#1F6B36}#cfgStatus.err{color:#7A1016}#cfgStatus.load{color:var(--muted)}
+</style>
+<link rel="stylesheet" href="../../shared/loadbar.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><image id="lgImg" width="900" height="295" href="data:image/png;base64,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"/></defs></svg>
+<section id="splash" role="status" aria-live="polite">
+  <div class="logo-wrap"><svg class="logo" viewBox="0 0 900 295" role="img" aria-label="Control Tower">
+    <defs>
+      <filter id="lgSil" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+      <mask id="lgMask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="295"><use href="#lgImg" filter="url(#lgSil)"/></mask>
+      <linearGradient id="lgBrilho" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="900" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform attributeName="gradientTransform" type="translate" values="-900 0;-900 0;900 0;900 0" keyTimes="0;.15;.7;1" dur="3.2s" repeatCount="indefinite"/>
+      </linearGradient>
+    </defs>
+    <use href="#lgImg"/>
+    <rect id="lgShine" width="900" height="295" fill="url(#lgBrilho)" mask="url(#lgMask)"/>
+  </svg></div>
+  <div class="loader" id="splashSpin" aria-hidden="true"><svg viewBox="0 0 50 50"><circle class="trk" cx="25" cy="25" r="20"/><circle class="arc" cx="25" cy="25" r="20"/></svg></div>
+  <p id="loadMsg" style="margin-top:14px">Carregando…</p>
+</section>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.classList.add("hidden");},380);},1500);</script>
+
+<header>
+  <svg class="hlogo" viewBox="0 0 900 295" role="img" aria-label="Control Tower"><use href="#lgImg"/></svg>
+  <div class="bar"></div>
+  <h1>Gerador de E-mail de Agendamento<small>Logística · Recebimento (Inbound) · Control Tower</small></h1>
+  <button class="home-btn" id="btnHome" title="Início" aria-label="Início" onclick="irParaInicio()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+  <button class="home-btn" id="btnCfg" title="Configurar envio de e-mails" aria-label="Configurar envio de e-mails" onclick="abrirConfig()" style="margin-left:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <div class="tabs" role="tablist">
+    <button class="tab active" id="tabInserir" role="tab" onclick="trocarAba('inserir')">Entrada Manual</button>
+    <button class="tab" id="tabAnexar" role="tab" onclick="trocarAba('anexar')">Anexar</button>
+    <button class="tab" id="tabConsultar" role="tab" onclick="trocarAba('consultar')">Histórico</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Aba Inserir -->
+  <div class="tab-panel active" id="painelInserir">
+    <div class="card">
+      <h2>Dados da solicitação</h2>
+      <div class="card-body">
+        <div class="seg" style="margin-bottom:14px">
+          <button id="btnUnico" class="on" onclick="setModo('unico')">Destino único</button>
+          <button id="btnRota" onclick="setModo('rota')">Rota (mais de um destino)</button>
+        </div>
+        <div class="top-fields">
+          <label for="transpManual">Transportadora</label>
+          <input type="text" id="transpManual" placeholder="Ex.: TRANSLOG RÁPIDO">
+        </div>
+        <div id="destinos"></div>
+        <button class="btn btn-outline btn-sm" id="btnAddDest" onclick="addDestino()" style="display:none">+ Adicionar destino</button>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="iniciar('inserir')">Gerar Resposta</button>
+          <button class="btn btn-outline" onclick="limparInserir()">Limpar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aba Anexar -->
+  <div class="tab-panel" id="painelAnexar">
+    <div class="card">
+      <h2>Anexos (voucher ou formulário de solicitação)</h2>
+      <div class="card-body">
+        <div class="drop" id="drop"><b style="display:block;font-size:16px;color:var(--text);margin-bottom:6px">Clique ou arraste os PDFs aqui</b>Você pode anexar vários arquivos.</div>
+        <div style="margin-top:12px;text-align:center"><button class="btn btn-outline" id="btnExemplo" onclick="carregarExemplos()">Não tem um PDF? Carregar 2 vouchers de exemplo</button><div style="font-size:12px;color:var(--text-muted);margin-top:6px">Os vouchers são gerados aqui no navegador, com dados fictícios.</div></div>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>
+        <div class="file-list" id="fileList"></div>
+        <div id="alertBox" class="alert alert-warn" style="margin-top:14px"></div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="iniciar('anexar')">Gerar Resposta</button>
+          <button class="btn btn-outline" onclick="limparAnexar()">Limpar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aba Consultar -->
+  <div class="tab-panel" id="painelConsultar">
+    <div class="card">
+      <h2>Consultar histórico de agendamentos</h2>
+      <div class="card-body">
+        <div class="top-fields">
+          <div class="cfilters">
+            <div><label for="cNf">Nota fiscal</label><input type="text" id="cNf" placeholder="Uma ou mais" autocomplete="off"></div>
+            <div><label for="cDest">Destino</label><select id="cDest"></select></div>
+            <div><label for="cForn">Fornecedor</label><input type="text" id="cForn" list="listaFornecedores" placeholder="Nome ou parte" autocomplete="off"></div>
+            <div><label for="cTransp">Transportadora</label><input type="text" id="cTransp" placeholder="Nome ou parte" autocomplete="off"></div>
+            <div><label for="cDe">Entrega de</label><input type="date" id="cDe"></div>
+            <div><label for="cAte">Entrega até</label><input type="date" id="cAte"></div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn" id="cBuscar" onclick="consultar()">Buscar</button>
+          <button class="btn btn-outline" onclick="limparConsulta()">Limpar</button>
+          <span style="flex:1"></span>
+          <button class="btn grn" id="cExport" onclick="exportarConsulta()">Exportar XLSX</button>
+        </div>
+        <div class="cbar"><span class="cinfo" id="cInfo"></span></div>
+        <div class="ctable-wrap" id="cWrap"><div class="cempty">Use os filtros e clique em Buscar.</div></div>
+        <div class="actions" id="cMais" style="justify-content:center;display:none"><button class="btn btn-outline" onclick="mostrarMaisConsulta()">Mostrar mais</button></div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="listaFornecedores"></datalist>
+
+  <!-- Resposta -->
+  <div class="card" id="outputCard">
+    <h2>Confirmação da resposta</h2>
+    <div class="card-body">
+      <div class="output-preview" id="outputPreview"></div>
+      <div class="output-actions">
+        <button class="btn btn-outline" onclick="esconderResposta()">Voltar</button>
+        <button class="btn grn" onclick="copiarResposta()">Registrar e Gerar Resposta</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Popup de correção -->
+<div class="modal-bg" id="fixModal">
+  <div class="modal">
+    <div class="modal-head" id="fixTitle">Divergências encontradas — corrija os dados</div>
+    <div class="modal-body">
+      <div class="issues" id="fixIssues"></div>
+      <div class="fix-intro">
+        <p class="hint" id="fixHint" style="display:none">Confira e edite os dados lidos. Exclua linhas com ×. Ao terminar, clique em <b>Validado</b>.</p>
+        <div class="bulk">
+          <div>
+            <label for="bulkTransp">Transportadora para todas as linhas</label>
+            <input type="text" id="bulkTransp" list="transpList" placeholder="Digite ou selecione">
+            <datalist id="transpList"></datalist>
+          </div>
+          <button class="btn btn-outline btn-sm" style="height:36px" onclick="aplicarTranspTodas()">Aplicar</button>
+        </div>
+      </div>
+      <div class="fix-wrap"><table class="fix-table" id="fixTable"></table></div>
+      <div id="arqDatas"></div>
+      <div id="voucherTotals" style="display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="fecharModal('fixModal')">Cancelar</button>
+      <button class="btn btn-primary" id="fixBtn" onclick="salvarCorrecoes()">Validar novamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup de datas -->
+<div class="modal-bg" id="dateModal">
+  <div class="modal small">
+    <div class="modal-head" id="dateTitle">Datas de agendamento por CD</div>
+    <div class="modal-body" id="dateBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" id="dateBack" onclick="voltarDatas()">Cancelar</button>
+      <button class="btn btn-primary" id="dateBtn" onclick="confirmarDatas()">Gerar Resposta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup de configuração de e-mails -->
+<div class="modal-bg" id="cfgModal" data-closable="1" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+  <div class="modal">
+    <div class="modal-head"><span id="cfgTitle">Envio de resumo diário por e-mail</span><button class="modal-x" title="Fechar" aria-label="Fechar" onclick="fecharModal('cfgModal')">×</button></div>
+    <div class="modal-body">
+      <div class="cfg-top">
+        <label class="chk"><input type="checkbox" id="cfgAtivo"> Envio automático diário</label>
+        <span class="cfg-hora"><label for="cfgHora">Horário</label><input type="time" id="cfgHora" value="18:00"></span>
+        <label class="chk"><input type="checkbox" id="cfgPular" checked> Pular distribuidora sem agendamentos</label>
+        <label class="chk"><input type="checkbox" id="cfgFds" checked> Não enviar aos sábados e domingos</label>
+      </div>
+      <div class="seg cfg-tabs" role="tablist" style="margin:12px 0 0">
+        <button type="button" class="on" id="cfgTabDist" role="tab" onclick="cfgAba('dist')">Distribuidoras</button>
+        <button type="button" id="cfgTabOutros" role="tab" onclick="cfgAba('outros')">Outros <span class="cfg-badge" id="cfgBadge"></span></button>
+      </div>
+      <div id="cfgPainelDist">
+      <p class="cfg-note">O resumo reúne os agendamentos registrados no dia, por destino. O horário pode variar em até 15 minutos. Informe vários e-mails separados por vírgula; só recebem e-mail os destinos com pelo menos um endereço em <b>Para</b>.</p>
+      <div class="cfg-tools">
+        <input type="text" id="cfgFiltro" placeholder="Filtrar destino…" autocomplete="off" aria-label="Filtrar destino">
+        <span class="cinfo" id="cfgConta"></span>
+      </div>
+      <div class="cfg-wrap"><table class="cfg-table"><thead><tr><th style="width:24%">Destino</th><th>Para</th><th style="width:30%">Cópia (CC)</th></tr></thead><tbody id="cfgBody"></tbody></table></div>
+      </div>
+      <div id="cfgPainelOutros" style="display:none">
+        <p class="cfg-note">Pessoas fora das distribuidoras. Quem estiver marcado recebe <b>um único e-mail</b> com o resumo de <b>todos os destinos</b> do dia.</p>
+        <div class="cfg-tools"><button class="btn btn-outline btn-sm" onclick="outroAdd()">+ Adicionar contato</button><span class="cinfo" id="outrosConta"></span></div>
+        <div class="cfg-wrap"><table class="cfg-table"><thead><tr><th style="width:74px">Enviar</th><th style="width:34%">Nome</th><th>E-mail</th><th style="width:44px"></th></tr></thead><tbody id="outrosBody"></tbody></table></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div id="cfgStatus" role="status"></div>
+      <button class="btn btn-outline" onclick="fecharModal('cfgModal')">Fechar</button>
+      <button class="btn btn-outline" id="cfgEnviar" onclick="enviarAgora()">Enviar agora</button>
+      <button class="btn btn-primary" id="cfgSalvar" onclick="salvarConfig()">Salvar configuração</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup inicial -->
+<div class="modal-bg" id="startModal" data-closable="1" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="modal tiny">
+    <div class="modal-head"><span id="startTitle">Como deseja iniciar?</span><button class="modal-x" title="Fechar" aria-label="Fechar" onclick="fecharModal('startModal')">×</button></div>
+    <div class="modal-body">
+      <p class="modal-lead">Escolha como informar os dados do agendamento.</p>
+      <div class="choice-grid">
+        <button class="choice" id="chManual" onclick="escolherInicio('inserir')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <b>Entrada manual</b><span>Digite destino, data, fornecedor, notas e volumes.</span>
+        </button>
+        <button class="choice" id="chVoucher" onclick="escolherInicio('anexar')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          <b>Anexar voucher</b><span>Leia o voucher ou o formulário de solicitação em PDF.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup de resposta copiada -->
+<div class="modal-bg" id="copyModal" data-closable="1" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <div class="modal tiny">
+    <div class="modal-head"><span id="copyTitle">Resposta pronta</span><button class="modal-x" title="Fechar" aria-label="Fechar" onclick="fecharModal('copyModal')">×</button></div>
+    <div class="modal-body">
+      <div class="ok-line"><i aria-hidden="true">✓</i><span>Resposta copiada. Cole no e-mail e, ao terminar, clique em <b>Concluído</b>.</span></div>
+      <div class="hist-line" id="histStatus" role="status"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="copyAgain" onclick="copiarDeNovo()">📋 Copiar</button>
+      <button class="btn grn" id="copyDone" onclick="concluirFluxo()">Concluído</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../shared/rng.js"></script>
+<script src="../../shared/mock-gas.js"></script>
+<script src="backend.js"></script>
+<script>
+const CDS = {
+  3: { sigla: "CT-NORTE", razao: "Control Tower Logística Norte Ltda", cidade: "Belém", uf: "PA" },
+  5: { sigla: "CT-NE1", razao: "Control Tower Logística Nordeste 1 Ltda", cidade: "Fortaleza", uf: "CE" },
+  7: { sigla: "CT-NE2", razao: "Control Tower Logística Nordeste 2 Ltda", cidade: "Recife", uf: "PE" },
+  9: { sigla: "CT-NE3", razao: "Control Tower Logística Nordeste 3 Ltda", cidade: "Salvador", uf: "BA" },
+  11: { sigla: "CT-CO", razao: "Control Tower Logística Centro-Oeste Ltda", cidade: "Goiânia", uf: "GO" },
+  13: { sigla: "CT-SE1", razao: "Control Tower Logística Sudeste 1 Ltda", cidade: "Campinas", uf: "SP" },
+  15: { sigla: "CT-SE2", razao: "Control Tower Logística Sudeste 2 Ltda", cidade: "Belo Horizonte", uf: "MG" },
+  17: { sigla: "CT-SUL", razao: "Control Tower Logística Sul Ltda", cidade: "Curitiba", uf: "PR" },
+};
+
+const PDF_WORKER_URL = '../../shared/vendor/pdf.worker.min.js';
+if (typeof pdfjsLib !== 'undefined') pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
+// No iframe do Apps Script, um Worker de outro domínio é bloqueado. Carrega o código e cria um Worker local (blob).
+(async () => {
+  if (typeof pdfjsLib === 'undefined') return;
+  try {
+    const r = await fetch(PDF_WORKER_URL);
+    const t = await r.text();
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+  } catch (e) { /* mantém a URL original; o pdf.js usa o modo sem worker */ }
+})();
+
+// ══════════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════════
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normTransp = s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+const limpaNF = s => String(s || '').trim().replace(/[-\/]\d{1,2}$/, '').replace(/^0+(?=\d)/, '');
+const parseVol = v => { const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; };
+let uid = 0; const novoId = () => 'r' + (++uid);
+
+// dd/mm/aaaa ou dd/mm/aa → aaaa-mm-dd (valor de input date)
+function toISO(s) {
+  const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (!m) return '';
+  let y = m[3].length === 2 ? '20' + m[3] : m[3];
+  return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+}
+// aaaa-mm-dd → dd/mm/aa
+function isoToBR(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1].slice(-2)}` : '';
+}
+
+const FORNECEDORES = ["ALFAMOTO COMPONENTES LTDA", "ARCOMETAL INDUSTRIA E COMERCIO LTDA", "AUTOBRIX ACESSORIOS LTDA", "BELMOTO PECAS E SERVICOS LTDA", "BRASITEC LUBRIFICANTES LTDA", "CAPFORTE CAPACETES INDUSTRIA LTDA", "CENTRALPAR DISTRIBUIDORA LTDA", "CIRCUITEC ELETRICA AUTOMOTIVA LTDA", "DELTAFIX PARAFUSOS E FIXADORES LTDA", "DINAMOTOR PECAS DE REPOSICAO LTDA", "ELOGRIP BORRACHAS INDUSTRIAIS LTDA", "EXTREMA PNEUS LTDA", "FARELUX ILUMINACAO PARA MOTOS LTDA", "FIBRAMAX PLASTICOS LTDA", "FREIOTEC SISTEMAS DE FREIO LTDA", "GIROMAR TRANSMISSOES LTDA", "HORIZONTE BATERIAS LTDA", "IMPERIAL FILTROS LTDA", "JETMOTO ACESSORIOS LTDA", "KRONOS CORRENTES E COROAS LTDA", "LUMINAR FAROIS LTDA", "METALPRIME USINAGEM LTDA", "NORTEC ESCAPAMENTOS LTDA", "OMEGA SUSPENSOES LTDA", "PISTAO NOVO MOTORES LTDA", "QUADRANTE VESTUARIO MOTOCICLISTA LTDA", "ROTAMAX RODAS E ARO LTDA", "SINTESE ADITIVOS LTDA", "TORQUE FORTE FERRAMENTAS LTDA", "VELTRIX AUTOPECAS LTDA"];
+document.getElementById('listaFornecedores').innerHTML = FORNECEDORES.map(f => `<option value="${esc(f)}">`).join('');
+
+// Identifica o CD pelo código inicial ou pela razão social
+const CD_REGRAS = [
+  [/LOGISTICA NORTE/, 3], [/NORDESTE 1/, 5], [/NORDESTE 2/, 7], [/NORDESTE 3/, 9], [/CENTRO OESTE/, 11], [/SUDESTE 1/, 13], [/SUDESTE 2/, 15], [/LOGISTICA SUL\b/, 17],
+  [/\b(DE|DO|DA) (PA|PARA)\b/, 3], [/\b(DE|DO|DA) (CE)\b/, 5], [/\b(DE|DO|DA) (PE|PERNAMBUCO)\b/, 7], [/\b(DE|DO|DA) (BA|BAHIA)\b/, 9],
+  [/\b(DE|DO|DA) (GO|GOIAS)\b/, 11], [/\b(DE|DO|DA) (SP|SAO PAULO)\b/, 13], [/\b(DE|DO|DA) (MG|MINAS)/, 15], [/\b(DE|DO|DA) (PR|PARANA)\b/, 17],
+];
+function identificaCD(txt) {
+  if (!txt) return null;
+  const raw = String(txt).trim();
+  const mc = raw.match(/^0*(\d{1,3})\s*[-–]/);
+  if (mc && CDS[parseInt(mc[1], 10)]) return parseInt(mc[1], 10);
+  if (/^\d{1,3}$/.test(raw) && CDS[parseInt(raw, 10)]) return parseInt(raw, 10);
+  const n = norm(raw);
+  if (!n || n.startsWith('SELECIONE')) return null;
+  for (const [code, info] of Object.entries(CDS)) {
+    if (n === norm(info.sigla)) return parseInt(code, 10);
+  }
+  for (const [re, code] of CD_REGRAS) if (re.test(n)) return code;
+  return null;
+}
+const nomeCD = c => CDS[c] ? `${CDS[c].sigla} – ${CDS[c].razao}` : '';
+const opcoesCD = (sel) => '<option value="">Selecione o destino…</option>' +
+  Object.keys(CDS).map(c => `<option value="${c}" ${String(sel) === String(c) ? 'selected' : ''}>${String(c).padStart(3,'0')} · ${esc(nomeCD(c))} (${esc(CDS[c].cidade)} - ${CDS[c].uf})</option>`).join('');
+
+// ══════════════════════════════════════════════
+// LEITURA DOS PDFs (só pelo conteúdo)
+// ══════════════════════════════════════════════
+let arquivos = []; // { id, nome, tipo, rows, voucher, data, erro }
+
+async function linhasTexto(pdf) {
+  const linhas = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const grupos = {};
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      (grupos[y] = grupos[y] || []).push({ x: it.transform[4], s: it.str.trim() });
+    }
+    Object.keys(grupos).map(Number).sort((a, b) => b - a).forEach(y => {
+      linhas.push(grupos[y].sort((a, b) => a.x - b.x).map(i => i.s));
+    });
+  }
+  return linhas;
+}
+
+async function camposFormulario(pdf) {
+  const campos = {};
+  try {
+    const fo = await pdf.getFieldObjects();
+    if (fo) for (const [k, arr] of Object.entries(fo)) {
+      const v = arr.find(o => o.value !== undefined && o.value !== null && o.value !== '');
+      if (v) campos[k] = v.value;
+    }
+  } catch (e) {}
+  if (Object.keys(campos).length === 0) {
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const anns = await (await pdf.getPage(p)).getAnnotations();
+      for (const a of anns) if (a.fieldName && a.fieldValue) campos[a.fieldName] = a.fieldValue;
+    }
+  }
+  return campos;
+}
+
+// Lê a tabela do formulário pela POSIÇÃO dos campos (os nomes dos campos não seguem a ordem das colunas:
+// ex.: NOTA e VOLUMES vêm como "fornecedor_1_19" e "fornecedor_1_20"). Cada linha = campos no mesmo nível vertical, da esquerda p/ direita:
+// distribuidora | transportadora | fornecedor | nota | volumes.
+async function linhasFormularioPorPosicao(pdf) {
+  const campos = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const anns = await (await pdf.getPage(p)).getAnnotations();
+    for (const a of anns) {
+      if (a.subtype !== 'Widget' || !a.fieldName || !a.rect || a.fieldType === 'Btn') continue;
+      let v = Array.isArray(a.fieldValue) ? a.fieldValue[0] : a.fieldValue;
+      v = String(v == null ? '' : v).trim();
+      if (/^selecione/i.test(v)) v = '';
+      campos.push({ nome: a.fieldName, v, x: a.rect[0], y: a.rect[3], p });
+    }
+  }
+  campos.sort((a, b) => a.p - b.p || b.y - a.y || a.x - b.x);
+  const linhas = [];
+  campos.forEach(c => {
+    const l = linhas[linhas.length - 1];
+    if (l && l.p === c.p && Math.abs(l.y - c.y) < 6) l.cs.push(c); else linhas.push({ p: c.p, y: c.y, cs: [c] });
+  });
+  return linhas.map(l => l.cs.sort((a, b) => a.x - b.x))
+    .filter(cs => cs.length >= 5 && /^distribuidora/i.test(cs[0].nome))
+    .map(cs => ({ dist: cs[0].v, transp: cs[1].v, forn: cs[2].v, nf: cs[3].v, vol: cs[4].v }));
+}
+
+function lerVoucher(linhas, arq) {
+  const pega = (rot) => {
+    for (const l of linhas) {
+      const i = l.findIndex(c => norm(c) === norm(rot));
+      if (i >= 0 && l[i + 1]) return l[i + 1];
+    }
+    return '';
+  };
+  const cdTxt = pega('CD de Entrega');
+  const loja = identificaCD(cdTxt);
+  const data = (pega('Data de Entrega').match(/\d{2}\/\d{2}\/\d{4}/) || [''])[0];
+  const transp = pega('Nome do Transportador');
+  const totalNFs = parseVol(pega('No Total de NFs'));
+  const totalVol = parseVol(String(pega('No Total de Volumes') || pega('Qtde Volumes')).split(',')[0]);
+  const rows = [];
+  const reCNPJ = /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
+  for (const l of linhas) {
+    const i = l.findIndex(c => reCNPJ.test(c.trim()));
+    if (i < 0) continue;
+    // Junta as células entre o CNPJ e a data de emissão. Um nome longo pode invadir a coluna da NF.
+    const partes = [];
+    for (let j = i + 1; j < l.length && !/^\d{2}\/\d{2}\/\d{4}$/.test(l[j].trim()); j++) partes.push(l[j].trim());
+    const m = partes.join(' ').match(/^(.*?)\s*(\d+(?:-\d+)?)$/);
+    if (!m) continue;
+    rows.push({ id: novoId(), arq: arq.id, tipo: 'voucher', loja, lojaTxt: cdTxt,
+      transportadora: normTransp(transp), fornecedor: m[1].trim().toUpperCase(), nf: limpaNF(m[2]), vol: null });
+  }
+  arq.voucher = { loja, total: totalVol, totalNFs, lidas: rows.length };
+  arq.data = data;
+  return rows;
+}
+
+function lerFormulario(campos, arq, linhasPos) {
+  const rows = [];
+  let tabela = linhasPos;
+  if (!tabela || !tabela.length) {   // plano B: campos nomeados como nota_N / volume_N
+    const idx = new Set();
+    for (const k of Object.keys(campos)) { const m = k.match(/_(\d+)$/); if (m) idx.add(+m[1]); }
+    tabela = [...idx].sort((a, b) => a - b).map(n => {
+      const g = pre => { const k = Object.keys(campos).find(x => x.toLowerCase().startsWith(pre) && x.endsWith('_' + n)); return k ? String(campos[k]).trim() : ''; };
+      return { dist: g('distribuidora'), transp: g('transportadora'), forn: g('fornecedor'), nf: g('nota'), vol: g('volume') };
+    });
+  }
+  tabela.forEach(t => {
+    const dist = t.dist, transp = t.transp, forn = t.forn, nf = t.nf, vol = t.vol;
+    if (!forn && !nf && !vol) return;   // linha vazia (a transportadora vem pré-preenchida em todas as linhas)
+    rows.push({ id: novoId(), arq: arq.id, tipo: 'form', loja: identificaCD(dist), lojaTxt: dist,
+      transportadora: normTransp(transp), fornecedor: forn.toUpperCase(), nf: limpaNF(nf), vol: vol === '' ? 0 : parseVol(vol), volVazio: vol === '' });
+  });
+  const kd = Object.keys(campos).find(k => /data/i.test(k));
+  arq.data = kd ? (String(campos[kd]).match(/\d{1,2}\/\d{1,2}\/\d{2,4}/) || [''])[0] : '';
+  return rows;
+}
+
+async function processarArquivo(file) {
+  const arq = { id: novoId(), nome: file.name, tipo: '?', rows: [], erro: '' };
+  try {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const linhas = await linhasTexto(pdf);
+    const texto = norm(linhas.map(l => l.join(' ')).join(' '));
+    if (/VOUCHER NO/.test(texto) || /CD DE ENTREGA/.test(texto)) {
+      arq.tipo = 'voucher';
+      arq.rows = lerVoucher(linhas, arq);
+    } else {
+      const campos = await camposFormulario(pdf);
+      if (Object.keys(campos).some(k => /^(nota|fornecedor|distribuidora)/i.test(k))) {
+        arq.tipo = 'form';
+        arq.rows = lerFormulario(campos, arq, await linhasFormularioPorPosicao(pdf).catch(() => []));
+      } else {
+        arq.erro = 'Conteúdo não reconhecido (não é voucher nem formulário preenchível).';
+      }
+    }
+    if (!arq.erro && arq.rows.length === 0) arq.erro = 'Nenhuma nota fiscal encontrada no arquivo.';
+  } catch (e) {
+    arq.erro = 'Erro ao ler o PDF: ' + e.message;
+  }
+  return arq;
+}
+
+async function adicionarArquivos(files) {
+  for (const f of files) {
+    if (!/pdf/i.test(f.type) && !/\.pdf$/i.test(f.name)) { showToast('Só são aceitos arquivos PDF.', 'error'); continue; }
+    const a = await processarArquivo(f);
+    arquivos.push(a);
+    if (!a.erro) {
+      a.rows.forEach(r => dadosAnexo.push({ ...r }));
+      datasArq[a.id] = toISO(a.data);
+      if (a.tipo === 'voucher') vtAnexo[a.id] = { ...a.voucher, nome: a.nome };
+      [...new Set(a.rows.map(r => r.loja).filter(Boolean))].forEach(l => { if (!datasAnexo[l] && a.data) datasAnexo[l] = toISO(a.data); });
+    }
+  }
+  renderArquivos();
+  if (arquivos.some(a => a.erro)) showAlert('Alguns arquivos não foram lidos e serão ignorados: ' + arquivos.filter(a => a.erro).map(a => `<b>${esc(a.nome)}</b>`).join(', '), 'warn');
+  if (dadosAnexo.length) abrirValidacao();
+}
+
+function renderArquivos() {
+  document.getElementById('fileList').innerHTML = arquivos.map(a => {
+    const tag = a.erro ? '<span class="tag tag-err">ERRO</span>' : a.tipo === 'voucher' ? '<span class="tag tag-voucher">VOUCHER</span>' : '<span class="tag tag-form">FORMULÁRIO</span>';
+    const info = a.erro ? esc(a.erro) : `${a.rows.length} NF(s)` + (a.data ? ` · data ${esc(a.data)}` : '');
+    return `<div class="file-item"><span>${tag}${esc(a.nome)} <span style="color:var(--text-muted)">— ${info}</span></span>
+      <button class="btn-icon" title="Remover" onclick="removerArquivo('${a.id}')">×</button></div>`;
+  }).join('');
+}
+function removerArquivo(id) { arquivos = arquivos.filter(a => a.id !== id); dadosAnexo = dadosAnexo.filter(r => r.arq !== id); delete vtAnexo[id]; delete datasArq[id]; renderArquivos(); }
+
+const drop = document.getElementById('drop'), fileInput = document.getElementById('fileInput');
+drop.onclick = () => fileInput.click();
+fileInput.onchange = e => { adicionarArquivos([...e.target.files]); fileInput.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); adicionarArquivos([...e.dataTransfer.files]); };
+
+// ══════════════════════════════════════════════
+// FORMULÁRIO MANUAL
+// ══════════════════════════════════════════════
+let modo = 'unico';
+
+function linhaNF() {
+  return `<tr><td><input type="text" class="m-forn" list="listaFornecedores" autocomplete="off" placeholder="Digite para buscar o fornecedor"></td>
+    <td><input type="text" class="m-nf" placeholder="Nota fiscal"></td>
+    <td style="width:110px"><input type="number" min="0" class="m-vol" placeholder="Volumes"></td>
+    <td class="c-del"><button class="btn-icon" title="Remover linha" onclick="removerLinha(this)">×</button></td></tr>`;
+}
+function addDestino() {
+  const div = document.createElement('div');
+  div.className = 'dest-block';
+  div.innerHTML = `<div class="dest-head">
+      <div><label>Destino</label><select class="m-dest">${opcoesCD('')}</select></div>
+      <div><label>Data da agenda</label><input type="date" class="m-data"></div>
+      <button class="btn-icon m-del-dest" title="Remover destino" onclick="this.closest('.dest-block').remove()">×</button>
+    </div>
+    <table class="nf-table"><thead><tr><th>Fornecedor</th><th>Nota fiscal</th><th>Volumes</th><th></th></tr></thead>
+    <tbody>${linhaNF()}</tbody></table>
+    <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="this.previousElementSibling.querySelector('tbody').insertAdjacentHTML('beforeend', linhaNF())">+ Adicionar nota</button>`;
+  document.getElementById('destinos').appendChild(div);
+  atualizarModoUI();
+}
+function removerLinha(btn) {
+  const tb = btn.closest('tbody');
+  if (tb.rows.length > 1) btn.closest('tr').remove();
+  else btn.closest('tr').querySelectorAll('input').forEach(i => i.value = '');
+}
+function setModo(m) {
+  modo = m;
+  document.getElementById('btnUnico').classList.toggle('on', m === 'unico');
+  document.getElementById('btnRota').classList.toggle('on', m === 'rota');
+  const blocos = document.querySelectorAll('.dest-block');
+  if (m === 'unico') blocos.forEach((b, i) => { if (i > 0) b.remove(); });
+  else if (blocos.length < 2) addDestino();
+  atualizarModoUI();
+}
+function atualizarModoUI() {
+  document.getElementById('btnAddDest').style.display = modo === 'rota' ? 'inline-flex' : 'none';
+  document.querySelectorAll('.m-del-dest').forEach(b => b.style.visibility = modo === 'rota' ? 'visible' : 'hidden');
+}
+
+function lerManual() {
+  const transp = normTransp(document.getElementById('transpManual').value);
+  const rows = [], datas = {};
+  document.querySelectorAll('.dest-block').forEach(b => {
+    const loja = b.querySelector('.m-dest').value ? parseInt(b.querySelector('.m-dest').value, 10) : null;
+    const data = b.querySelector('.m-data').value;
+    let temLinha = false;
+    b.querySelectorAll('tbody tr').forEach(tr => {
+      const forn = tr.querySelector('.m-forn').value.trim(), nf = tr.querySelector('.m-nf').value.trim(), vol = tr.querySelector('.m-vol').value.trim();
+      if (!forn && !nf && !vol) return;
+      temLinha = true;
+      rows.push({ id: novoId(), arq: 'manual', tipo: 'manual', loja, lojaTxt: loja ? '' : '(sem destino)',
+        transportadora: transp, fornecedor: forn.toUpperCase(), nf: limpaNF(nf), vol: parseVol(vol), volVazio: vol === '' });
+    });
+    if (temLinha && loja && data && !datas[loja]) datas[loja] = data;
+  });
+  return { rows, datas };
+}
+
+// ══════════════════════════════════════════════
+// FLUXO: coletar → validar → corrigir → datas → resposta
+// ══════════════════════════════════════════════
+let dados = [];          // linhas em trabalho
+let voucherTotais = {};  // arqId → { loja, total, totalNFs, lidas, nome }
+let datasPadrao = {};    // loja → aaaa-mm-dd
+let origemAtual = 'inserir';
+let dadosAnexo = [], vtAnexo = {}, datasAnexo = {}, datasArq = {};
+
+function iniciar(origem) {
+  if (origem === 'anexar') { abrirValidacao(); return; }
+  document.getElementById('alertBox').style.display = 'none';
+  const man = origem === 'inserir' ? lerManual() : { rows: [], datas: {} };
+  const listaArq = origem === 'anexar' ? arquivos : [];
+  dados = [];
+  voucherTotais = {};
+  datasPadrao = {};
+  for (const a of listaArq) {
+    if (a.erro) continue;
+    a.rows.forEach(r => dados.push({ ...r }));
+    if (a.tipo === 'voucher') voucherTotais[a.id] = { ...a.voucher, nome: a.nome };
+    const lojas = [...new Set(a.rows.map(r => r.loja).filter(Boolean))];
+    lojas.forEach(l => { if (!datasPadrao[l] && a.data) datasPadrao[l] = toISO(a.data); });
+  }
+  man.rows.forEach(r => dados.push(r));
+  Object.entries(man.datas).forEach(([l, d]) => { if (!datasPadrao[l]) datasPadrao[l] = d; });
+
+  if (listaArq.some(a => a.erro)) {
+    showAlert('Alguns arquivos não foram lidos e serão ignorados: ' + arquivos.filter(a => a.erro).map(a => `<b>${esc(a.nome)}</b>`).join(', '), 'warn');
+  }
+  if (dados.length === 0) { showToast(origem === 'anexar' ? 'Anexe pelo menos um PDF válido.' : 'Preencha pelo menos uma nota fiscal.', 'error'); return; }
+  origemAtual = origem;
+  validarEFluir();
+}
+
+function validar() {
+  const issues = [], bad = new Set();
+  // Destino não reconhecido
+  dados.filter(r => !r.loja).forEach(r => { bad.add(r.id); });
+  if (dados.some(r => !r.loja)) issues.push('Há linhas com destino não reconhecido. Selecione o destino correto.');
+  // NF ou volume vazio
+  const semNF = dados.filter(r => !r.nf);
+  const semVol = dados.filter(r => r.tipo !== 'voucher' && (r.volVazio || !r.vol));
+  semNF.forEach(r => bad.add(r.id)); semVol.forEach(r => bad.add(r.id));
+  if (semNF.length) issues.push(`${semNF.length} linha(s) sem nota fiscal.`);
+  if (semVol.length) issues.push(`${semVol.length} linha(s) sem volume (ou volume zero).`);
+  // Fornecedor vazio
+  const semForn = dados.filter(r => !r.fornecedor);
+  semForn.forEach(r => bad.add(r.id));
+  if (semForn.length) issues.push(`${semForn.length} linha(s) sem fornecedor.`);
+  // NF duplicada (mesmo fornecedor e mesma NF)
+  const vistos = {};
+  dados.forEach(r => { if (!r.nf) return; const k = norm(r.fornecedor) + '|' + r.nf; (vistos[k] = vistos[k] || []).push(r); });
+  const dups = Object.values(vistos).filter(v => v.length > 1);
+  dups.forEach(v => v.forEach(r => bad.add(r.id)));
+  if (dups.length) issues.push('NF duplicada: ' + dups.map(v => `<b>${esc(v[0].nf)}</b> (${esc(v[0].fornecedor)})`).join(', ') + '. Remova a linha repetida.');
+  // Transportadora única
+  const transps = [...new Set(dados.map(r => r.transportadora || '(vazia)'))];
+  if (transps.length > 1) {
+    issues.push('Transportadoras diferentes na mesma resposta: <b>' + transps.map(esc).join('</b>, <b>') + '</b>. Use apenas uma.');
+    dados.forEach(r => bad.add(r.id));
+  } else if (transps[0] === '(vazia)') {
+    issues.push('Transportadora não informada.');
+    dados.forEach(r => bad.add(r.id));
+  }
+  // Formulário com mais de um destino
+  (origemAtual === 'anexar' ? arquivos : []).filter(a => a.tipo === 'form' && !a.erro).forEach(a => {
+    const linhas = dados.filter(r => r.arq === a.id && r.loja);
+    const cont = {};
+    linhas.forEach(r => cont[r.loja] = (cont[r.loja] || 0) + 1);
+    const lojas = Object.keys(cont);
+    if (lojas.length > 1) {
+      const princ = lojas.sort((x, y) => cont[y] - cont[x])[0];
+      linhas.filter(r => String(r.loja) !== princ).forEach(r => bad.add(r.id));
+      issues.push(`O formulário <b>${esc(a.nome)}</b> tem mais de um destino: ` + lojas.map(l => `<b>${esc(CDS[l].sigla)}</b>`).join(', ') + '. Confirme o destino das linhas marcadas.');
+    }
+  });
+  // Voucher: NFs lidas x total informado; total de volumes
+  Object.entries(voucherTotais).forEach(([id, v]) => {
+    if (v.totalNFs && v.totalNFs !== dados.filter(r => r.arq === id).length)
+      issues.push(`Voucher <b>${esc(v.nome)}</b>: informa ${v.totalNFs} NF(s), mas a lista tem ${dados.filter(r => r.arq === id).length}.`);
+    if (!v.total) issues.push(`Voucher <b>${esc(v.nome)}</b>: total de volumes não encontrado. Informe o total abaixo.`);
+  });
+  return { issues, bad };
+}
+
+function validarEFluir() {
+  const { issues, bad } = validar();
+  if (issues.length) abrirCorrecao(issues, bad);
+  else abrirDatas();
+}
+
+// ── Validação (aba Anexar) ──
+function abrirValidacao() {
+  origemAtual = 'anexar';
+  if (!dadosAnexo.length) { showToast('Anexe pelo menos um PDF válido.', 'error'); return; }
+  dados = dadosAnexo; voucherTotais = vtAnexo; datasPadrao = datasAnexo;
+  abrirCorrecao([], new Set());
+}
+
+// ── Popup de correção ──
+let ultimasIssues = null;
+function abrirCorrecao(issues, bad) {
+  const val = origemAtual === 'anexar';
+  document.getElementById('fixTitle').textContent = val ? 'Validação' : 'Divergências encontradas — corrija os dados';
+  document.getElementById('fixBtn').textContent = val ? 'Validado' : 'Validar novamente';
+  document.getElementById('fixIssues').style.display = val ? 'none' : 'block';
+  document.getElementById('fixHint').style.display = val ? 'block' : 'none';
+  document.getElementById('fixIssues').innerHTML = '<b>Corrija os pontos abaixo:</b><br>• ' + issues.join('<br>• ');
+  const transps = [...new Set(dados.map(r => r.transportadora).filter(Boolean))];
+  document.getElementById('transpList').innerHTML = transps.map(t => `<option value="${esc(t)}">`).join('');
+  document.getElementById('bulkTransp').value = '';
+  const origem = r => r.tipo === 'manual' ? 'Manual' : esc((arquivos.find(a => a.id === r.arq) || {}).nome || '');
+  const ordem = [...dados].sort((a, b) => (bad.has(b.id) ? 1 : 0) - (bad.has(a.id) ? 1 : 0));
+  document.getElementById('fixTable').innerHTML =
+    `<thead><tr><th style="width:11%">Origem</th><th style="width:21%">Destino</th><th style="width:19%">Transportadora</th><th>Fornecedor</th><th style="width:100px">NF</th><th style="width:76px">Vol.</th><th style="width:44px"></th></tr></thead><tbody>` +
+    ordem.map(r => `<tr data-id="${r.id}" class="${bad.has(r.id) ? 'bad' : ''}">
+      <td class="src" title="${origem(r).replace(/<[^>]*>/g,'')}">${origem(r)}${!r.loja && r.lojaTxt ? `<br><i>lido: ${esc(r.lojaTxt)}</i>` : ''}</td>
+      <td><select class="f-loja">${opcoesCD(r.loja || '')}</select></td>
+      <td><input type="text" class="f-transp" list="transpList" value="${esc(r.transportadora)}"></td>
+      <td><input type="text" class="f-forn" list="listaFornecedores" autocomplete="off" value="${esc(r.fornecedor)}"></td>
+      <td><input type="text" class="f-nf" value="${esc(r.nf)}"></td>
+      <td>${r.tipo === 'voucher' ? '<span class="vt" style="display:block" title="O voucher só informa o total de volumes (informe abaixo)">—</span>' : `<input type="number" min="0" class="f-vol" value="${r.volVazio ? '' : r.vol}">`}</td>
+      <td class="c-del"><button class="btn-icon" title="Excluir linha" onclick="this.closest('tr').remove()">×</button></td></tr>`).join('') + '</tbody>';
+  const arqsPres = val ? arquivos.filter(a => dados.some(r => r.arq === a.id)) : [];
+  const ids = [...arqsPres.map(a => a.id), ...Object.keys(voucherTotais).filter(id => !arqsPres.some(a => a.id === id))];
+  document.getElementById('arqDatas').innerHTML = ids.length ? '<div class="arq-grid"><div class="arq-row h"><span>Arquivo</span><span>Data de entrega</span><span>Total de volumes</span></div>' + ids.map(id => {
+    const a = arquivos.find(x => x.id === id), v = voucherTotais[id];
+    const nome = a ? a.nome : v.nome;
+    const sig = a ? ([...new Set(dados.filter(r => r.arq === a.id && r.loja).map(r => CDS[r.loja].sigla))].join(', ') || 'destino não definido') : (v.loja ? nomeCD(v.loja) : 'destino não reconhecido');
+    const tag = (a ? a.tipo : 'voucher') === 'voucher' ? '<span class="tag tag-voucher">VOUCHER</span>' : '<span class="tag tag-form">FORMULÁRIO</span>';
+    return `<div class="arq-row"><div class="nm">${tag}<span class="t" title="${esc(nome)}">${esc(nome)}</span><small>${esc(sig)}</small></div>
+      ${a ? `<input type="date" class="f-adata" data-id="${id}" value="${datasArq[id] || ''}" aria-label="Data de entrega de ${esc(nome)}">` : '<span></span>'}
+      ${v ? `<input type="number" min="0" class="f-vtotal" data-id="${id}" value="${v.total || ''}" aria-label="Total de volumes de ${esc(nome)}">` : '<span style="color:var(--muted);text-align:center" title="Formulário informa volumes por NF">—</span>'}</div>`;
+  }).join('') + '</div>' : '';
+  document.getElementById('voucherTotals').innerHTML = '';
+  document.getElementById('fixModal').classList.add('show');
+}
+function aplicarTranspTodas() {
+  const v = document.getElementById('bulkTransp').value;
+  if (!v.trim()) return;
+  document.querySelectorAll('#fixTable .f-transp').forEach(i => i.value = v);
+}
+function salvarCorrecoes() {
+  const novos = [];
+  document.querySelectorAll('#fixTable tbody tr').forEach(tr => {
+    const r = dados.find(d => d.id === tr.dataset.id);
+    if (!r) return;
+    const lv = tr.querySelector('.f-loja').value;
+    r.loja = lv ? parseInt(lv, 10) : null;
+    r.transportadora = normTransp(tr.querySelector('.f-transp').value);
+    r.fornecedor = tr.querySelector('.f-forn').value.trim().toUpperCase();
+    r.nf = limpaNF(tr.querySelector('.f-nf').value);
+    const vi = tr.querySelector('.f-vol');
+    if (vi) { r.volVazio = vi.value.trim() === ''; r.vol = parseVol(vi.value); }
+    novos.push(r);
+  });
+  dados = novos;
+  document.querySelectorAll('.f-vtotal').forEach(i => { if (voucherTotais[i.dataset.id]) voucherTotais[i.dataset.id].total = parseVol(i.value); });
+  // Voucher: destino segue o das suas linhas
+  Object.entries(voucherTotais).forEach(([id, v]) => {
+    const l = dados.find(r => r.arq === id && r.loja); v.loja = l ? l.loja : null;
+    v.totalNFs = 0; // contagem já conferida pelo usuário
+  });
+  // Voucher sem linhas restantes não conta
+  Object.keys(voucherTotais).forEach(id => { if (!dados.some(r => r.arq === id)) delete voucherTotais[id]; });
+  if (origemAtual === 'anexar') {
+    dadosAnexo = dados; vtAnexo = voucherTotais;
+    document.querySelectorAll('.f-adata').forEach(i => datasArq[i.dataset.id] = i.value);
+    if (!dados.length) { fecharModal('fixModal'); showToast('Nenhuma linha restante.', 'error'); return; }
+    if (dados.some(r => !r.loja)) { showToast('Selecione o destino de todas as linhas.', 'error'); return; }
+    fecharModal('fixModal');
+    abrirDatas();
+    return;
+  }
+  fecharModal('fixModal');
+  if (dados.length === 0) { showToast('Nenhuma linha restante.', 'error'); return; }
+  validarEFluir();
+}
+
+// ── Popup de datas ──
+function abrirDatas() {
+  const val = origemAtual === 'anexar';
+  document.getElementById('dateTitle').textContent = val ? 'Confirmar geração da resposta' : 'Datas de agendamento por CD';
+  document.getElementById('dateBack').textContent = val ? 'Não, voltar para a validação' : 'Cancelar';
+  document.getElementById('dateBtn').textContent = val ? 'Sim, gerar resposta' : 'Gerar Resposta';
+  const lojas = [...new Set(dados.map(r => r.loja))].sort((a, b) => a - b);
+  document.getElementById('dateBody').innerHTML =
+    `<div class="td-box"><label id="tdLbl">Tipo de data</label>
+      <div class="seg" role="group" aria-labelledby="tdLbl">
+        <button type="button" class="on" id="tdSol" onclick="setTipoData('solicitada')">Data solicitada</button>
+        <button type="button" id="tdDis" onclick="setTipoData('disponivel')">Data disponível</button>
+        <button type="button" id="tdRea" onclick="setTipoData('reagendamento')">Reagendamento</button>
+      </div>
+      <input type="hidden" id="tipoData" value="solicitada">
+      <small id="tdDesc">Confirma a data pedida pelo solicitante.</small></div>` +
+    (origemAtual === 'anexar' ? `<p style="font-size:14px;margin-bottom:8px">Deseja gerar a resposta com <b>${dados.length} NF(s)</b> para <b>${lojas.length} CD(s)</b>? Confira as datas de entrega.</p>` : '<p style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Confirme ou altere a data de entrega de cada CD.</p>') +
+    (val
+      ? arquivos.filter(a => dados.some(r => r.arq === a.id)).map(a => {
+          const rs = dados.filter(r => r.arq === a.id);
+          const sig = [...new Set(rs.map(r => CDS[r.loja].sigla))].join(', ');
+          return `<div class="date-row"><div><b>${esc(sig)}</b> · ${rs.length} NF(s)<small>${esc(a.nome)}</small></div>
+            <input type="date" class="d-cd" data-key="${a.id}" value="${datasArq[a.id] || ''}"></div>`;
+        }).join('')
+      : lojas.map(l => `<div class="date-row"><div><b>${esc(CDS[l].sigla)}</b><small>${esc(CDS[l].razao)} (${esc(CDS[l].cidade)} - ${CDS[l].uf})</small></div>
+      <input type="date" class="d-cd" data-key="${l}" value="${datasPadrao[l] || ''}"></div>`).join(''));
+  document.getElementById('dateModal').classList.add('show');
+}
+function setTipoData(v) {
+  document.getElementById('tipoData').value = v;
+  document.getElementById('tdSol').classList.toggle('on', v === 'solicitada');
+  document.getElementById('tdDis').classList.toggle('on', v === 'disponivel');
+  document.getElementById('tdRea').classList.toggle('on', v === 'reagendamento');
+  document.getElementById('tdDesc').textContent = { solicitada: 'Confirma a data pedida pelo solicitante.', disponivel: 'Confirma a data disponível no CD.', reagendamento: 'Informa que a entrega foi reagendada.' }[v];
+}
+function confirmarDatas() {
+  const tipo = document.getElementById('tipoData');
+  if (!tipo.value) {
+    showToast('Selecione o tipo de data.', 'error');
+    return;
+  }
+  const datas = {};
+  let falta = false;
+  document.querySelectorAll('.d-cd').forEach(i => { if (!i.value) { falta = true; i.style.borderColor = 'var(--red)'; } else { datas[i.dataset.key] = i.value; i.style.borderColor = ''; } });
+  if (falta) { showToast('Informe todas as datas de entrega.', 'error'); return; }
+  guardarDatas();
+  fecharModal('dateModal');
+  gerarResposta(datas, document.getElementById('tipoData').value);
+}
+function guardarDatas() {
+  document.querySelectorAll('.d-cd').forEach(i => { if (!i.value) return; if (origemAtual === 'anexar') datasArq[i.dataset.key] = i.value; else datasPadrao[i.dataset.key] = i.value; });
+}
+function voltarDatas() {
+  guardarDatas();
+  fecharModal('dateModal');
+  if (origemAtual === 'anexar') abrirValidacao();
+}
+function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ══════════════════════════════════════════════
+// GERAÇÃO DA RESPOSTA (mesma estrutura)
+// ══════════════════════════════════════════════
+function gerarResposta(datas, tipoData) {
+  const transportadora = [...new Set(dados.map(r => r.transportadora).filter(Boolean))].join(' / ');
+  const BLUE = '#0070C0', BLACK = '#000000', RED = '#FF0000';
+  let preview = '', email = '', plain = '';
+
+  email += `<p style="margin:0;color:${BLACK}">Olá!</p>`;
+  const disp = tipoData === 'disponivel', rea = tipoData === 'reagendamento';
+  const abertura = rea ? 'Recebemos a solicitação e reagendamos a programação de entrega pela Transportadora' : disp ? 'Recebemos a solicitação e não foi possível atender a data solicitada, confirmamos a programação de entrega pela Transportadora' : 'Recebemos a solicitação e confirmamos a programação de entrega pela Transportadora';
+  const fecho = disp ? ' para a(s) seguinte(s) data(s):' : ':';
+  email += `<p style="margin:0;color:${BLACK}">${abertura} <b>${esc(transportadora)}</b>${fecho}</p>`;
+  email += `<p style="margin:0">&nbsp;</p>`;
+  preview += `<p>Olá!</p><p>${abertura} <b>${esc(transportadora)}</b>${fecho}</p><br>`;
+  plain += `Olá!\n${abertura} ${transportadora}${fecho}\n\n`;
+
+  // Blocos por CD, ordenados por data e código
+  const chave = r => origemAtual === 'anexar' ? r.arq : r.loja;
+  const histRows = [];
+  const blocos = {};
+  dados.forEach(r => {
+    const iso = datas[chave(r)], k = r.loja + '|' + iso;
+    (blocos[k] = blocos[k] || { loja: r.loja, iso, linhas: [], vt: 0 }).linhas.push(r);
+  });
+  Object.entries(voucherTotais).forEach(([id, v]) => {
+    if (!v.loja) return;
+    const k = v.loja + '|' + (origemAtual === 'anexar' ? datas[id] : datas[v.loja]);
+    if (blocos[k]) blocos[k].vt += v.total || 0;
+  });
+  const lista = Object.values(blocos).sort((a, b) => a.iso.localeCompare(b.iso) || a.loja - b.loja);
+
+  lista.forEach((bl, idx) => {
+    const loja = bl.loja;
+    const cd = CDS[loja];
+    const linhas = bl.linhas;
+    const date = isoToBR(bl.iso);
+
+    let total = linhas.filter(r => r.tipo !== 'voucher').reduce((s, r) => s + r.vol, 0) + bl.vt;
+
+    const forns = {};
+    linhas.forEach(r => (forns[r.fornecedor] = forns[r.fornecedor] || []).push(r));
+    linhas.forEach(r => histRows.push({
+      transportadora: r.transportadora || transportadora, cod: loja, destino: cd.sigla, cidadeUf: cd.cidade + ' - ' + cd.uf,
+      entrega: bl.iso, tipoData: rea ? 'Reagendamento' : disp ? 'Disponível' : 'Solicitada', fornecedor: r.fornecedor, nf: r.nf,
+      volNf: r.tipo === 'voucher' ? '' : r.vol, totalDestino: total,
+      origem: r.tipo === 'voucher' ? 'Voucher' : r.tipo === 'form' ? 'Formulário' : 'Manual' }));
+
+    if (idx > 0) {
+      const sep = '-------------------------------------------------------------';
+      email += `<p style="margin:0">&nbsp;</p><p style="margin:0;color:${BLACK}">${sep}</p><p style="margin:0">&nbsp;</p>`;
+      preview += `<br><p style="color:#94A3B8">${sep}</p><br>`;
+      plain += `\n${sep}\n\n`;
+    }
+
+    const destLine = `• Destino: <b style="color:${BLUE}">${esc(cd.sigla)} – ${esc(cd.razao)}</b> (${esc(cd.cidade)} - ${cd.uf})`;
+    const dataLine = `• Data de entrega: <b style="color:${RED}">${date}</b>`;
+    const totalLine = `• Total de Volumes: <b style="color:${RED}">${total} Volumes</b>`;
+    [destLine, dataLine, totalLine].forEach(l => { email += `<p style="margin:0">${l}</p>`; preview += `<p>${l}</p>`; });
+    plain += `• Destino: ${cd.sigla} – ${cd.razao} (${cd.cidade} - ${cd.uf})\n• Data de entrega: ${date}\n• Total de Volumes: ${total} Volumes\n`;
+
+    Object.entries(forns).forEach(([forn, items]) => {
+      const comVol = items.filter(i => i.tipo !== 'voucher');
+      const fornVol = comVol.reduce((s, i) => s + i.vol, 0);
+      const volTxt = comVol.length ? ` (${fornVol} Volumes)` : '';
+      const nfList = items.map(i => i.tipo === 'voucher' ? esc(i.nf) : `${esc(i.nf)} (${i.vol} Vol)`).join(' , ');
+      const nfPlain = items.map(i => i.tipo === 'voucher' ? i.nf : `${i.nf} (${i.vol} Vol)`).join(' , ');
+      const fornLine = `• Fornecedor: <b style="color:${BLUE}">${esc(forn)}</b>` + (volTxt ? ` <span style="color:${BLUE}">${volTxt.trim()}</span>` : '');
+      const nfLine = `• Notas Fiscais: ${nfList}`;
+      email += `<p style="margin:0">${fornLine}</p><p style="margin:0">${nfLine}</p>`;
+      preview += `<p>${fornLine}</p><p>${nfLine}</p>`;
+      plain += `• Fornecedor: ${forn}${volTxt}\n• Notas Fiscais: ${nfPlain}\n`;
+    });
+  });
+
+  // Informações importantes (uma vez, no final)
+  const rodape = `<p style="margin:14px 0 0;border-top:1px solid #D9D9D9;padding-top:8px;font-size:12px;color:#595959;line-height:1.45"><b>Informações importantes</b><br>` +
+    `• <b>Recebimento:</b> somente das 08h00 às 15h00. Veículos fora da janela não serão autorizados a descarregar.<br>` +
+    `• <b>Alterações e cancelamentos:</b> comunicar de imediato por e-mail.<br>` +
+    `• <b>No-show:</b> descumprir a agenda sem aviso prévio cancela a janela e exige nova solicitação, sujeita à disponibilidade de doca.<br>` +
+    `• <b>Dúvidas:</b> WhatsApp (somente mensagens) <a href="#" style="color:#0070C0">(00) 90000-0000 (fictício)</a></p>`;
+  email += rodape; preview += rodape;
+  plain += `\n-------------------------------------------------------------\nInformações importantes\n` +
+    `• Recebimento: somente das 08h00 às 15h00. Veículos fora da janela não serão autorizados a descarregar.\n` +
+    `• Alterações e cancelamentos: comunicar de imediato por e-mail.\n` +
+    `• No-show: descumprir a agenda sem aviso prévio cancela a janela e exige nova solicitação, sujeita à disponibilidade de doca.\n` +
+    `• Dúvidas: WhatsApp (somente mensagens) (00) 90000-0000 (fictício)\n`;
+
+  window._historico = { id: novoEnvioId(), registros: histRows, salvo: false };
+  window._emailHtml = email;
+  window._emailPlain = plain;
+  document.getElementById('outputPreview').innerHTML = preview;
+  const oc = document.getElementById('outputCard');
+  oc.style.display = 'block';
+  document.body.classList.add('confirmando');
+  oc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════
+// COPIAR / LIMPAR / AVISOS
+// ══════════════════════════════════════════════
+function copiarHtmlFallback(html) {
+  const el = document.createElement('div');
+  el.contentEditable = 'true';
+  el.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;background:#fff';
+  el.innerHTML = html;
+  document.body.appendChild(el);
+  const sel = window.getSelection(), rg = document.createRange();
+  rg.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(rg);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  sel.removeAllRanges(); el.remove();
+  return ok;
+}
+async function executarCopia() {
+  const h = window._emailHtml || '', p = window._emailPlain || '';
+  if (!h) { showToast('Gere a resposta primeiro.', 'error'); return false; }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([p], { type: 'text/plain' }) })]);
+    showToast('Resposta copiada — cole no e-mail!', 'success'); return true;
+  } catch (err) {}
+  // O iframe do Apps Script pode bloquear a Clipboard API: copia pela seleção do navegador (mantém formatação).
+  if (copiarHtmlFallback(h)) { showToast('Resposta copiada — cole no e-mail!', 'success'); return true; }
+  try { await navigator.clipboard.writeText(p); showToast('Resposta copiada (texto puro)', 'success'); return true; }
+  catch (e2) { showToast('Erro ao copiar. Selecione o texto manualmente.', 'error'); return false; }
+}
+// Botão "Copiar para e-mail" do card: copia e abre o popup de conclusão
+async function copiarResposta() {
+  const ok = await executarCopia();
+  if (!ok) return;
+  setHist('', '');
+  liberarConcluido(false);
+  abrirModal('copyModal', 'copyAgain');
+  salvarNoHistorico();
+}
+async function copiarDeNovo() {
+  const ok = await executarCopia();
+  if (ok) salvarNoHistorico();   // se o registro falhou antes, tenta de novo
+}
+// Concluído: limpa tudo e volta ao popup inicial
+function concluirFluxo() {
+  if (histSalvando) return;
+  const h = window._historico;
+  if (GS && h && !h.salvo && !confirm('Esta resposta ainda não foi registrada no histórico. Concluir assim mesmo?')) return;
+  fecharModal('copyModal');
+  limparInserir(true);
+  limparAnexar(true);
+  trocarAba('inserir');
+  abrirInicio();
+}
+function abrirModal(id, focoId) {
+  document.getElementById(id).classList.add('show');
+  const f = focoId && document.getElementById(focoId); if (f) setTimeout(() => f.focus(), 30);
+}
+// Botão Início: na aba Anexar, descarta os anexos para recomeçar do zero
+function irParaInicio() {
+  if (document.getElementById('painelAnexar').classList.contains('active')) limparAnexar(true);
+  abrirInicio();
+}
+function abrirInicio() { abrirModal('startModal', 'chManual'); }
+function escolherInicio(aba) {
+  fecharModal('startModal');
+  trocarAba(aba);
+  if (aba === 'inserir') setTimeout(() => document.getElementById('transpManual').focus(), 30);
+}
+// Fechar: clique no fundo ou Esc (só popups simples; os de validação não fecham por engano)
+document.querySelectorAll('.modal-bg[data-closable]').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('show'); }));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const abertos = [...document.querySelectorAll('.modal-bg.show[data-closable]')];
+  if (abertos.length) abertos[abertos.length - 1].classList.remove('show');
+});
+function esconderResposta() { document.body.classList.remove('confirmando'); document.getElementById('outputCard').style.display = 'none'; window._emailHtml = ''; window._emailPlain = ''; window._historico = null; }
+function limparInserir(silencioso) {
+  document.getElementById('transpManual').value = '';
+  document.getElementById('destinos').innerHTML = '';
+  setModo('unico'); if (!document.querySelector('.dest-block')) addDestino();
+  esconderResposta();
+  if (!silencioso) showToast('Dados apagados.', 'success');
+}
+function limparAnexar(silencioso) {
+  arquivos = []; dadosAnexo = []; vtAnexo = {}; datasAnexo = {}; datasArq = {}; renderArquivos();
+  document.getElementById('fileInput').value = '';
+  document.getElementById('alertBox').style.display = 'none';
+  esconderResposta();
+  if (!silencioso) showToast('Anexos removidos.', 'success');
+}
+function trocarAba(aba) {
+  [['inserir', 'tabInserir', 'painelInserir'], ['anexar', 'tabAnexar', 'painelAnexar'], ['consultar', 'tabConsultar', 'painelConsultar']].forEach(([k, t, p]) => {
+    document.getElementById(t).classList.toggle('active', k === aba);
+    document.getElementById(p).classList.toggle('active', k === aba);
+  });
+  esconderResposta();
+  if (aba === 'consultar' && !CONS.carregou) consultar();
+}
+function showAlert(html, tipo) {
+  const a = document.getElementById('alertBox');
+  a.className = 'alert ' + (tipo === 'warn' ? 'alert-warn' : 'alert-error');
+  a.innerHTML = html; a.style.display = 'block';
+}
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + (type || '');
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════
+// HISTÓRICO (planilha) E CONSULTA
+// ══════════════════════════════════════════════
+const GS = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+const srv = (fn, ...a) => new Promise((ok, ko) => {
+  if (!GS) return ko(new Error('disponível apenas no link do Apps Script (/exec).'));
+  GS.withSuccessHandler(ok).withFailureHandler(e => ko(new Error((e && e.message || String(e)).replace(/^Error:\s*/, '')))) [fn](...a);
+});
+const novoEnvioId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function setHist(tipo, msg) {
+  const el = document.getElementById('histStatus'); if (!el) return;
+  el.className = 'hist-line' + (tipo ? ' ' + tipo : ''); el.textContent = msg;
+}
+let histSalvando = false;
+// "Concluído" só fica disponível quando o registro terminou (com sucesso ou com erro, para permitir sair)
+function liberarConcluido(ok) {
+  const b = document.getElementById('copyDone'); if (!b) return;
+  b.disabled = !ok; b.title = ok ? '' : 'Aguarde o registro no histórico';
+}
+async function salvarNoHistorico() {
+  const h = window._historico;
+  if (!h) { liberarConcluido(true); return; }
+  if (h.salvo) { setHist('ok', '✓ Registrada no histórico.'); liberarConcluido(true); return; }
+  if (histSalvando) return;
+  if (!GS) { setHist('err', 'Histórico indisponível fora do Apps Script.'); liberarConcluido(true); return; }
+  histSalvando = true; liberarConcluido(false); setHist('', 'Registrando no histórico…');
+  try {
+    const r = await srv('salvarHistorico', h.registros, h.id);
+    h.salvo = true; CONS.carregou = false;
+    setHist('ok', r.duplicado ? '✓ Esta resposta já estava registrada no histórico.' : '✓ ' + r.gravados + (r.gravados === 1 ? ' nota registrada' : ' notas registradas') + ' no histórico.');
+  } catch (e) {
+    setHist('err', 'Não foi possível registrar no histórico: ' + e.message + ' Clique em Copiar para tentar de novo.');
+  } finally { histSalvando = false; liberarConcluido(true); }
+}
+
+const CONS = { rows: [], total: 0, limite: 0, mostrar: 100, carregou: false };
+document.getElementById('cDest').innerHTML = '<option value="">Todos os destinos</option>' +
+  Object.keys(CDS).map(c => `<option value="${c}">${String(c).padStart(3, '0')} · ${esc(CDS[c].sigla)} (${esc(CDS[c].cidade)} - ${CDS[c].uf})</option>`).join('');
+['cNf', 'cForn', 'cTransp'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') consultar(); }));
+
+async function consultar() {
+  const v = id => document.getElementById(id).value.trim();
+  const f = { nf: v('cNf'), dest: v('cDest'), forn: v('cForn'), transp: v('cTransp'), de: v('cDe'), ate: v('cAte') };
+  const btn = document.getElementById('cBuscar'), info = document.getElementById('cInfo');
+  btn.disabled = true; info.textContent = 'Buscando…';
+  try {
+    const r = await srv('buscarHistorico', f);
+    CONS.rows = r.rows; CONS.total = r.total; CONS.limite = r.limite; CONS.mostrar = 100; CONS.carregou = true;
+    renderConsulta();
+  } catch (e) {
+    info.textContent = ''; CONS.rows = []; CONS.total = 0;
+    document.getElementById('cWrap').innerHTML = '<div class="cempty">Não foi possível consultar: ' + esc(e.message) + '</div>';
+    document.getElementById('cMais').style.display = 'none';
+  } finally { btn.disabled = false; }
+}
+function renderConsulta() {
+  const rows = CONS.rows, n = Math.min(CONS.mostrar, rows.length), wrap = document.getElementById('cWrap');
+  document.getElementById('cInfo').textContent = CONS.total === 0 ? '' :
+    CONS.total.toLocaleString('pt-BR') + (CONS.total === 1 ? ' registro' : ' registros') +
+    (CONS.total > rows.length ? ' · exibindo os ' + rows.length.toLocaleString('pt-BR') + ' mais recentes (refine a busca)' : '');
+  if (!rows.length) { wrap.innerHTML = '<div class="cempty">Nenhum agendamento encontrado.</div>'; document.getElementById('cMais').style.display = 'none'; return; }
+  const vol = v => v === '' || v == null ? '—' : Number(v).toLocaleString('pt-BR');
+  wrap.innerHTML = '<table class="ctable"><thead><tr><th>Entrega</th><th>Destino</th><th>Fornecedor</th><th>NF</th><th class="n">Vol. NF</th><th class="n">Total destino</th><th>Transportadora</th><th>Data</th><th>Origem</th><th>Registrado em</th></tr></thead><tbody>' +
+    rows.slice(0, n).map(r => `<tr><td class="nw"><b>${esc(r[1])}</b></td><td class="nw">${esc(r[3])}<small>${esc(r[4])}</small></td><td>${esc(r[6])}</td><td class="nw"><b>${esc(r[7])}</b></td><td class="n">${vol(r[8])}</td><td class="n">${vol(r[9])}</td><td>${esc(r[5])}</td><td class="nw">${esc(r[10])}</td><td class="nw">${esc(r[11])}</td><td class="nw">${esc(r[0])}</td></tr>`).join('') + '</tbody></table>';
+  document.getElementById('cMais').style.display = rows.length > n ? 'flex' : 'none';
+}
+function mostrarMaisConsulta() { CONS.mostrar += 100; renderConsulta(); }
+function limparConsulta() {
+  ['cNf', 'cForn', 'cTransp', 'cDe', 'cAte', 'cDest'].forEach(id => document.getElementById(id).value = '');
+  consultar();
+}
+function exportarConsulta() {
+  if (!CONS.rows.length) { showToast('Não há registros para exportar.', 'error'); return; }
+  if (typeof XLSX === 'undefined') { showToast('Não foi possível carregar o gerador de XLSX. Verifique a conexão.', 'error'); return; }
+  const head = ['Data de entrega', 'Destino', 'Cidade/UF', 'Fornecedor', 'NF', 'Volumes da NF', 'Total de volumes do destino', 'Transportadora', 'Tipo de data', 'Origem', 'Registrado em'];
+  const aoa = [head, ...CONS.rows.map(r => [r[1], r[3], r[4], r[6], r[7], r[8], r[9], r[5], r[10], r[11], r[0]])];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [12, 12, 22, 40, 12, 10, 14, 28, 12, 11, 17].map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: 'A1:K' + aoa.length };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Histórico');
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  try { XLSX.writeFile(wb, 'Historico_Agendamentos_' + p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear() + '.xlsx'); }
+  catch (e) { showToast('Não foi possível baixar o arquivo.', 'error'); }
+}
+
+// ══════════════════════════════════════════════
+// CONFIGURAÇÃO DE ENVIO DE E-MAILS
+// ══════════════════════════════════════════════
+const CFGM = { carregado: false };
+const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]+$/;
+const splitEmails = t => String(t || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+function cfgStatus(tipo, msg) { const e = document.getElementById('cfgStatus'); e.className = tipo; e.textContent = msg; }
+function cfgContar() {
+  const n = [...document.querySelectorAll('#cfgBody tr')].filter(tr => splitEmails(tr.querySelector('.c-para').value).length).length;
+  document.getElementById('cfgConta').textContent = n + (n === 1 ? ' destino com e-mail' : ' destinos com e-mail');
+  document.querySelectorAll('#cfgBody tr').forEach(tr => tr.classList.toggle('on', splitEmails(tr.querySelector('.c-para').value).length > 0));
+}
+function cfgFiltrar() {
+  const q = norm0(document.getElementById('cfgFiltro').value).split(/\s+/).filter(Boolean);
+  document.querySelectorAll('#cfgBody tr').forEach(tr => { const t = norm0(tr.dataset.txt); tr.style.display = q.every(w => t.includes(w)) ? '' : 'none'; });
+}
+const norm0 = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function cfgMontar(dest) {
+  document.getElementById('cfgBody').innerHTML = Object.keys(CDS).map(Number).sort((a, b) => a - b).map(c => {
+    const d = dest[c] || { para: '', cc: '' }, x = CDS[c];
+    return `<tr data-cod="${c}" data-sigla="${esc(x.sigla)}" data-txt="${esc(c + ' ' + x.sigla + ' ' + x.razao + ' ' + x.cidade + ' ' + x.uf)}">
+      <td class="d" title="${esc(x.razao)}"><b>${esc(x.sigla)}</b><small>${esc(x.cidade)} - ${esc(x.uf)}</small></td>
+      <td><input type="text" class="c-para" value="${esc(d.para)}" placeholder="nome1@empresa.example, nome2@empresa.example" autocomplete="off" aria-label="E-mails de ${esc(x.sigla)}"></td>
+      <td><input type="text" class="c-cc" value="${esc(d.cc)}" placeholder="Opcional" autocomplete="off" aria-label="E-mails em cópia de ${esc(x.sigla)}"></td></tr>`;
+  }).join('');
+  document.querySelectorAll('#cfgBody input').forEach(i => i.addEventListener('input', () => { i.classList.remove('bad'); cfgContar(); }));
+  cfgContar(); cfgFiltrar();
+}
+async function abrirConfig() {
+  document.getElementById('cfgFiltro').value = '';
+  abrirModal('cfgModal', 'cfgFiltro'); cfgAba('dist');
+  cfgStatus('load', 'Carregando configuração…');
+  if (!GS) { cfgMontar({}); cfgStatus('err', 'Configuração disponível apenas no link do Apps Script (/exec).'); return; }
+  try {
+    const r = await srv('obterConfigEmail');
+    document.getElementById('cfgAtivo').checked = !!r.cfg.ativo;
+    document.getElementById('cfgHora').value = r.cfg.hora || '18:00';
+    document.getElementById('cfgPular').checked = !!r.cfg.pular;
+    document.getElementById('cfgFds').checked = !!r.cfg.fds;
+    cfgMontar(r.dest || {}); CFGM.carregado = true;
+    document.getElementById('outrosBody').innerHTML = ''; (r.outros || []).forEach(o => outroAdd(o, false)); outrosContar();
+    cfgStatus(r.ultimoEnvio ? 'ok' : '', r.ultimoEnvio ? 'Último envio automático: ' + r.ultimoEnvio.split('-').reverse().join('/') + '.' : '');
+  } catch (e) { cfgMontar({}); cfgStatus('err', 'Não foi possível carregar: ' + e.message); }
+}
+function cfgColetar() {
+  let invalido = null;
+  const destinos = [...document.querySelectorAll('#cfgBody tr')].map(tr => {
+    const para = tr.querySelector('.c-para'), cc = tr.querySelector('.c-cc');
+    [para, cc].forEach(i => { const ruim = splitEmails(i.value).find(e => !EMAIL_RE.test(e)); i.classList.toggle('bad', !!ruim); if (ruim && !invalido) invalido = { el: i, email: ruim }; });
+    if (cc.value.trim() && !para.value.trim()) { para.classList.add('bad'); if (!invalido) invalido = { el: para, email: null }; }
+    return { cod: +tr.dataset.cod, sigla: tr.dataset.sigla, para: para.value, cc: cc.value };
+  });
+  return { destinos, invalido };
+}
+async function cfgSalvarInterno() {
+  const hora = document.getElementById('cfgHora').value;
+  if (!/^\d{2}:\d{2}$/.test(hora)) { cfgStatus('err', 'Informe o horário de envio.'); document.getElementById('cfgHora').focus(); return false; }
+  const { destinos, invalido } = cfgColetar();
+  if (invalido) {
+    document.getElementById('cfgFiltro').value = ''; cfgFiltrar(); invalido.el.focus();
+    cfgStatus('err', invalido.email ? 'E-mail inválido: ' + invalido.email : 'Informe ao menos um e-mail em Para antes de usar Cópia.'); return false;
+  }
+  const ou = outrosColetar();
+  if (ou.invalido) { cfgAba('outros'); ou.invalido.el.focus(); cfgStatus('err', ou.invalido.msg); return false; }
+  await srv('salvarConfigEmail', { ativo: document.getElementById('cfgAtivo').checked, hora, pular: document.getElementById('cfgPular').checked, fds: document.getElementById('cfgFds').checked }, destinos, ou.lista);
+  return true;
+}
+async function salvarConfig() {
+  const b = document.getElementById('cfgSalvar'); b.disabled = true; cfgStatus('load', 'Salvando…');
+  try {
+    if (await cfgSalvarInterno()) {
+      const ativo = document.getElementById('cfgAtivo').checked;
+      cfgStatus('ok', '✓ Configuração salva. ' + (ativo ? 'Envio automático diário às ' + document.getElementById('cfgHora').value + '.' : 'Envio automático desativado.'));
+    }
+  } catch (e) { cfgStatus('err', 'Não foi possível salvar: ' + e.message); } finally { b.disabled = false; }
+}
+async function enviarAgora() {
+  if (!confirm('Enviar agora o resumo de hoje para os destinos com e-mail cadastrado?')) return;
+  const b = document.getElementById('cfgEnviar'), s = document.getElementById('cfgSalvar'); b.disabled = s.disabled = true; cfgStatus('load', 'Salvando e enviando…');
+  try {
+    if (!(await cfgSalvarInterno())) return;
+    const r = await srv('enviarResumoAgora');
+    const partes = [];
+    if (r.enviados.length) partes.push('✓ ' + r.enviados.length + (r.enviados.length === 1 ? ' e-mail enviado' : ' e-mails enviados') + ' (' + r.enviados.map(x => x.destino).join(', ') + ')');
+    if (r.semAgendamento.length) partes.push('Sem agendamentos hoje: ' + r.semAgendamento.join(', '));
+    if (r.erros.length) partes.push('Falhas: ' + r.erros.map(x => x.destino + ' (' + x.erro + ')').join('; '));
+    cfgStatus(r.erros.length ? 'err' : 'ok', partes.join(' · ') || 'Nada a enviar.');
+  } catch (e) { cfgStatus('err', 'Não foi possível enviar: ' + e.message); } finally { b.disabled = s.disabled = false; }
+}
+document.getElementById('cfgFiltro').addEventListener('input', cfgFiltrar);
+
+function cfgAba(a) {
+  document.getElementById('cfgPainelDist').style.display = a === 'dist' ? '' : 'none';
+  document.getElementById('cfgPainelOutros').style.display = a === 'outros' ? '' : 'none';
+  document.getElementById('cfgTabDist').classList.toggle('on', a === 'dist');
+  document.getElementById('cfgTabOutros').classList.toggle('on', a === 'outros');
+  const f = document.getElementById(a === 'dist' ? 'cfgFiltro' : 'outrosBody'); if (a === 'dist') f.focus();
+}
+function outroAdd(o, foco) {
+  o = o || { nome: '', email: '', enviar: true };
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="c"><input type="checkbox" class="o-env" ${o.enviar ? 'checked' : ''} aria-label="Enviar para este contato"></td>
+    <td><input type="text" class="o-nome" value="${esc(o.nome)}" placeholder="Nome" autocomplete="off" aria-label="Nome do contato"></td>
+    <td><input type="text" class="o-email" value="${esc(o.email)}" placeholder="nome@empresa.example" autocomplete="off" aria-label="E-mail do contato"></td>
+    <td><button type="button" class="btn btn-outline x" title="Remover contato" aria-label="Remover contato">×</button></td>`;
+  tr.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { i.classList.remove('bad'); outrosContar(); }));
+  tr.querySelector('.o-env').addEventListener('change', outrosContar);
+  tr.querySelector('.x').addEventListener('click', () => { tr.remove(); outrosContar(); });
+  document.getElementById('outrosBody').appendChild(tr); outrosContar();
+  if (foco !== false && !o.nome) tr.querySelector('.o-nome').focus();
+}
+function outrosContar() {
+  const tr = [...document.querySelectorAll('#outrosBody tr')], n = tr.filter(t => t.querySelector('.o-env').checked).length;
+  document.getElementById('outrosConta').textContent = tr.length ? n + ' de ' + tr.length + (tr.length === 1 ? ' marcado para envio' : ' marcados para envio') : '';
+  document.getElementById('cfgBadge').textContent = n || '';
+}
+function outrosColetar() {
+  let invalido = null;
+  const lista = [...document.querySelectorAll('#outrosBody tr')].map(tr => {
+    const nome = tr.querySelector('.o-nome'), em = tr.querySelector('.o-email');
+    const emOk = EMAIL_RE.test(em.value.trim());
+    nome.classList.toggle('bad', !nome.value.trim()); em.classList.toggle('bad', !emOk);
+    if (!invalido && !nome.value.trim()) invalido = { el: nome, msg: 'Informe o nome do contato em Outros.' };
+    if (!invalido && !emOk) invalido = { el: em, msg: 'E-mail inválido em Outros: ' + (em.value.trim() || '(em branco)') };
+    return { nome: nome.value.trim(), email: em.value.trim(), enviar: tr.querySelector('.o-env').checked };
+  });
+  const rep = lista.map(x => x.email.toLowerCase()).find((e, i, a) => e && a.indexOf(e) !== i);
+  if (!invalido && rep) invalido = { el: [...document.querySelectorAll('#outrosBody .o-email')].reverse().find(i => i.value.trim().toLowerCase() === rep), msg: 'E-mail repetido em Outros: ' + rep };
+  return { lista, invalido };
+}
+
+// ══════════════════════════════════════════════
+// MENUS SUSPENSOS PESQUISÁVEIS (por palavra, sem acento)
+// ══════════════════════════════════════════════
+(function () {
+  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const list = document.createElement('div'); list.className = 'ss-list'; list.setAttribute('role', 'listbox'); document.body.appendChild(list);
+  let cur = null, hl = -1, items = [];
+  const vd = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  const label = sel => { const o = sel.options[sel.selectedIndex]; return o && o.value !== '' ? o.text : ''; };
+  const ph = sel => (sel.options[0] && sel.options[0].value === '' ? sel.options[0].text : '');
+  function sync(sel) { const i = sel._ssInput; if (i) { i.value = label(sel); i.placeholder = ph(sel); } }
+  function render(q) {
+    const sel = cur.sel, ws = norm(q).split(/\s+/).filter(Boolean);
+    items = [...sel.options].filter(o => o.value !== '' && ws.every(w => norm(o.text).includes(w)));
+    const esc2 = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    list.innerHTML = (!ws.length && sel.options[0] && sel.options[0].value === '' ? `<div class="ss-opt" data-v="" role="option">${esc2(sel.options[0].text)}</div>` : '') +
+      (items.length ? items.map(o => `<div class="ss-opt${o.value === sel.value ? ' sel' : ''}" data-v="${esc2(o.value)}" role="option">${esc2(o.text)}</div>`).join('') : '<div class="ss-empty">Nenhum resultado.</div>');
+    hl = ws.length && items.length ? 0 : -1; opts().forEach((e, i) => e.classList.toggle('hl', i === hl));
+  }
+  function opts() { return [...list.querySelectorAll('.ss-opt')]; }
+  function mover(d) {
+    const o = opts(); if (!o.length) return;
+    hl = Math.max(0, Math.min(o.length - 1, (hl < 0 ? (d >= 0 ? -1 : o.length) : hl) + d));
+    o.forEach((e, i) => e.classList.toggle('hl', i === hl)); o[hl].scrollIntoView({ block: 'nearest' });
+  }
+  function abrir(w) {
+    cur = w; const r = w.input.getBoundingClientRect();
+    list.style.left = r.left + 'px'; list.style.width = Math.max(r.width, 260) + 'px';
+    const abaixo = innerHeight - r.bottom, h = 264;
+    if (abaixo < h && r.top > abaixo) { list.style.top = 'auto'; list.style.bottom = (innerHeight - r.top + 4) + 'px'; } else { list.style.bottom = 'auto'; list.style.top = (r.bottom + 4) + 'px'; }
+    render(''); list.classList.add('show'); w.input.select();
+  }
+  function fechar() { list.classList.remove('show'); if (cur) { sync(cur.sel); cur = null; } }
+  function escolher(v) {
+    const sel = cur.sel, antes = sel.value; vd.set.call(sel, v); sync(sel); const inp = cur.input; fechar();
+    if (antes !== v) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    inp.blur();
+  }
+  function enhance(sel) {
+    if (sel._ss) return; sel._ss = true;
+    const wrap = document.createElement('span'); wrap.className = 'ss';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-haspopup', 'listbox');
+    if (sel.id) { inp.id = sel.id + 'Ss'; document.querySelectorAll('label[for="' + sel.id + '"]').forEach(l => l.setAttribute('for', inp.id)); }
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); wrap.appendChild(inp); sel._ssInput = inp;
+    const w = { sel, input: inp };
+    Object.defineProperty(sel, 'value', { get() { return vd.get.call(this); }, set(v) { vd.set.call(this, v); sync(this); }, configurable: true });
+    new MutationObserver(() => sync(sel)).observe(sel, { childList: true });
+    inp.addEventListener('focus', () => { if (cur !== w) abrir(w); });
+    inp.addEventListener('click', () => { if (cur !== w) abrir(w); });
+    inp.addEventListener('input', () => { if (cur === w) render(inp.value); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (cur !== w) abrir(w); else mover(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Enter') { if (cur === w) { e.preventDefault(); e.stopPropagation(); const o = opts()[hl]; if (o) escolher(o.dataset.v); } }
+      else if (e.key === 'Escape') { if (cur === w) { e.stopPropagation(); e.preventDefault(); fechar(); } }
+      else if (e.key === 'Tab') { if (cur === w) { const o = opts()[hl]; if (o && inp.value.trim() && inp.value !== label(sel)) escolher(o.dataset.v); else fechar(); } }
+    }, true);
+    inp.addEventListener('blur', () => setTimeout(() => { if (cur === w && document.activeElement !== inp) fechar(); }, 120));
+    sync(sel);
+  }
+  list.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.ss-opt'); if (o && cur) escolher(o.dataset.v); });
+  addEventListener('resize', fechar); addEventListener('scroll', e => { if (!list.contains(e.target)) fechar(); }, true);
+  const todos = root => (root.matches && root.matches('select') ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll('select') : [])]);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) todos(n).forEach(enhance); }))).observe(document.body, { childList: true, subtree: true });
+  todos(document.body).forEach(enhance);
+})();
+
+addDestino();
+setTimeout(abrirInicio, 1900);   // depois da tela de carregamento
+</script><script src="../../shared/pdf-lite.js"></script>
+<script src="demo.js"></script>
+<script src="../../shared/demo-bar.js"></script>
+</body></html>

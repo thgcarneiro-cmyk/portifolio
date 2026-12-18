@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de E-mails dos CDs · Control Tower (demo)</title>
+<style>
+:root{
+  --azul:#0B3A5C; --azul2:#1E5F8E; --azul3:#6E9CC2; --azul4:#DCE8F2; --azul5:#F2F7FB; --vermelho:#CB2028;
+  --bg:#fff; --panel:#fff; --line:#E1E7EC; --line2:#EEF2F5; --hover:#F2F7FB;
+  --tx:#16222C; --tx2:#525759; --tx3:#64707A;
+  --ac:#0B3A5C; --ac-soft:#DCE8F2; --ac-tx:#0B3A5C;
+  --ok:#2E9A4F; --ok-soft:#E6F4EA; --warn:#B07800; --warn-soft:#FFF6E0;
+  --err:#CB2028; --err-soft:#FDECEC; --vago:#9AA1A4; --vago-soft:#F2F7FB;
+  --r:12px; --sh:none;
+  --mono:Consolas,"Cascadia Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hide{display:none!important}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ---------- Header ---------- */
+.top{background:#fff;border-bottom:3px solid var(--azul);padding:12px 22px;flex:none}
+.hlogo{height:40px;width:auto;flex:none;display:block}
+.hbar{width:2px;align-self:stretch;background:var(--azul4);border-radius:2px;flex:none}
+.tr{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}
+.logo svg.i{width:18px;height:18px}
+.tt{flex:1;min-width:0}
+.tt h1{margin:0;font-size:17px;color:var(--azul);display:flex;align-items:center;gap:8px}
+.tt p{margin:1px 0 0;color:var(--tx3);font-size:12.5px}
+.tb{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;background:var(--azul5);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--azul);font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.dng{color:var(--err)}
+.btn.dng:hover{background:var(--err-soft)}
+.btn.ic{width:32px;padding:0;justify-content:center}
+.btn.ghost{border-color:transparent;background:none;color:var(--tx2)}
+.btn.ghost:hover{background:var(--line2)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+.btn.big{height:40px;padding:0 18px;font-size:14px;font-weight:600}
+.srch{position:relative;width:280px}
+.srch svg{position:absolute;left:10px;top:8px;color:var(--tx3)}
+.srch input{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 30px 0 32px;background:var(--panel);outline:none}
+.srch kbd{position:absolute;right:8px;top:7px;font:600 10.5px var(--mono);color:var(--tx3);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.sel{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--panel);outline:none;max-width:220px}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(53,84,224,.12)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{height:30px;padding:0 10px;font-weight:500;color:var(--tx2);display:inline-flex;align-items:center;gap:6px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ac-soft);color:var(--ac-tx)}
+.sp{flex:1}
+.muted{color:var(--tx3);font-size:12px}
+.lbl{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+
+/* filtro distribuidoras */
+.dd{position:relative}
+.dd .btn b{font-weight:600}
+.ddp{position:absolute;top:38px;left:0;z-index:30;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(16,24,40,.16);padding:10px}
+.ddp input.inp{height:32px;margin-bottom:8px}
+.ddl{max-height:320px;overflow:auto;margin:0 -4px}
+.ddl label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer}
+.ddl label:hover{background:var(--hover)}
+.ddl code{font:600 11px var(--mono);color:var(--tx2)}
+.ddf{display:flex;gap:6px;border-top:1px solid var(--line2);margin-top:8px;padding-top:8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 9px;border-radius:7px;background:var(--ac-soft);color:var(--ac-tx);font-weight:600;font-size:12px}
+.fchip code{font:600 11px var(--mono)}
+.fchip button{display:inline-flex;padding:2px;border-radius:4px;opacity:.7}
+.fchip button:hover{opacity:1;background:rgba(53,84,224,.12)}
+.fchip svg.i{width:12px;height:12px}
+.fn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:20px;border:1px solid var(--line);background:#fff;font-weight:500;color:var(--tx3);font-size:12.5px}
+.fn i{width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.5}
+.fn.on{color:var(--tx);border-color:#cfd5df;box-shadow:var(--sh)}
+.fn.on i{opacity:1}
+
+.ddb .ddt{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.ddb.open{border-color:var(--azul);box-shadow:0 0 0 3px rgba(11,58,92,.12)}
+.fdot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.ddl label .muted{margin-left:auto}
+/* botão Assistente com brilho */
+.btn.wizb{position:relative;overflow:hidden;isolation:isolate;color:#fff;border:0;height:36px;padding:0 18px;
+  background:linear-gradient(135deg,#0B3A5C 0%,#1E5F8E 55%,#0B3A5C 100%);animation:wizGlow 2.8s ease-in-out infinite}
+.btn.wizb svg.i{animation:wizSpark 2.8s ease-in-out infinite}
+.btn.wizb::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;transform:skewX(-22deg);z-index:-1;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));animation:wizShine 2.8s ease-in-out infinite}
+.btn.wizb:hover{filter:brightness(1.12);animation-play-state:paused}
+@keyframes wizShine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes wizGlow{0%,100%{box-shadow:0 0 0 0 rgba(30,95,142,.0),0 2px 6px rgba(11,58,92,.25)}50%{box-shadow:0 0 0 5px rgba(30,95,142,.18),0 0 18px rgba(30,95,142,.45)}}
+@keyframes wizSpark{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-12deg) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.btn.wizb,.btn.wizb svg.i,.btn.wizb::after{animation:none}}
+/* boas-vindas */
+.mdl .c.login.bv{width:min(560px,94vw)}
+.bv h3{justify-content:center;font-size:19px}
+.bvtx{text-align:center;color:var(--tx2);font-size:14px;line-height:1.55;margin:6px 0 14px!important}
+.bvq{text-align:center;font-weight:700;color:var(--azul);margin:0 0 12px!important}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn.modo{height:auto;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;white-space:normal;padding:16px 16px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--azul)}
+.btn.modo:hover{border-color:var(--azul3);background:var(--azul5)}
+.btn.modo svg.i{width:26px;height:26px}
+.btn.modo b{font-size:16px}
+.btn.modo span{font-size:12.5px;font-weight:400;line-height:1.4;color:var(--tx2)}
+.btn.modo.wizb{border:0;color:#fff;height:auto;padding:16px 16px 18px;background:linear-gradient(135deg,#0B3A5C 0%,#1E5F8E 55%,#0B3A5C 100%)}
+.btn.modo.wizb span{color:#DCE8F2}
+.btn.modo.wizb:hover{background:linear-gradient(135deg,#0B3A5C 0%,#1E5F8E 55%,#0B3A5C 100%)}
+@media(max-width:520px){.modos{grid-template-columns:1fr}}
+.btn.girando svg.i{animation:rt .8s linear infinite}
+/* campo de e-mail com domínio */
+.mf{display:flex;align-items:stretch}
+.mf .mfu{flex:1;min-width:0;border-radius:8px 0 0 8px}
+.mf .mfd{width:auto;flex:none;max-width:58%;border-left:0;border-radius:0 8px 8px 0;background:var(--azul5);color:var(--azul);font-weight:600;padding:0 8px;cursor:pointer}
+/* nomes das linhas em texto */
+.cdn{font-weight:700;font-size:13.5px;color:var(--azul);white-space:nowrap}
+.cdn code{font:600 12px var(--mono);color:var(--tx3);margin-right:6px}
+.mdl .c.cind{width:min(500px,94vw)}
+.mdl .c.cind .r{flex-wrap:wrap}
+/* torre de controle */
+.top .tabs{margin-top:12px}
+.mx.tc{min-width:760px}
+.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 8px}
+.ps .s{display:block;font-size:11.5px;color:var(--azul2);font-weight:600;line-height:1.3}
+.ddg{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);padding:8px 8px 4px;border-top:1px solid var(--line2);margin-top:4px}
+.ddg:first-child{border-top:0;margin-top:0}
+.wsub{margin:-6px 0 12px;color:var(--tx2);font-size:13px}
+.sec2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--azul);margin:0 0 10px}
+.sec2 .muted{font-weight:400}
+/* assistente */
+.mdl .c.wiz{width:min(560px,94vw);padding:0;border-top:6px solid var(--azul);border-radius:14px;max-height:92vh;display:flex;flex-direction:column}
+.wzh{display:flex;align-items:center;padding:16px 20px 6px}
+.wzh h3{margin:0;flex:1;font-size:19px;display:flex;align-items:center;gap:8px;color:var(--azul)}
+.wzh h3 svg.i{width:20px;height:20px}
+.wst{display:flex;align-items:center;gap:8px;padding:8px 20px 4px;font-size:12px;color:var(--tx3);font-weight:600}
+.wst div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.wst span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line2);color:var(--tx3);font:700 11px var(--mono)}
+.wst span svg.i{width:12px;height:12px;stroke-width:3}
+.wst .on{color:var(--azul)}.wst .on span{background:var(--azul);color:#fff}
+.wst .ok{color:var(--ok)}.wst .ok span{background:var(--ok);color:#fff}
+.wst>i{flex:1;height:2px;background:var(--line);border-radius:2px;min-width:16px}
+.wb{padding:14px 20px 6px;overflow:auto;min-height:220px}
+.wq{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--tx);margin:4px 0 14px}
+.wq b{width:28px;height:28px;border-radius:50%;background:var(--azul4);color:var(--azul);display:grid;place-items:center;font:700 14px var(--mono);flex:none}
+.wdd{display:block}.wdd .ddb{width:100%;height:40px;font-size:14px}.wdd .ddb .ddt{flex:1;text-align:left;max-width:none}
+.wdd .ddp{position:static;width:100%;margin-top:8px;box-shadow:none}
+.wch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wf{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--azul5);border-radius:0 0 14px 14px}
+.wsum{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wbig{display:flex;align-items:baseline;gap:10px;padding:14px 16px;background:var(--azul5);border-bottom:1px solid var(--line)}
+.wbig b{font:700 34px/1 var(--mono);color:var(--azul)}.wbig span{color:var(--tx2);font-weight:600}
+.wrow{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line2);align-items:start}
+.wrow:last-child{border-bottom:0}
+.wrow .wl{font-size:11px;text-transform:uppercase;color:var(--tx3);font-weight:600;padding-top:3px}
+.wrow>div{display:flex;flex-wrap:wrap;gap:5px}
+.wtx{margin:0;font-size:14px;line-height:1.5;color:var(--tx);font-weight:600}
+.wwarn{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 12px;border-radius:8px;background:#FFF6E0;border:1px solid #F0D58A;color:#6B4E00;font-size:12.5px;line-height:1.45}
+.wwarn.err{background:#FDECEC;border-color:#F3C2C4;color:#8A1218}
+.wwarn svg.i{margin-top:1px}
+.wdone{text-align:center;padding:6px 0 4px}
+.wok{width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;display:inline-grid;place-items:center}
+.wok svg.i{width:30px;height:30px;stroke-width:3}
+.wdone h4{margin:10px 0 14px;font-size:18px;color:var(--azul)}
+.walert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:#FFF6E0;border:1px solid #F0D58A;border-left:6px solid var(--warn);color:#5A4100;font-size:14px;line-height:1.5}
+.walert svg.i{width:22px;height:22px;color:var(--warn);margin-top:2px}
+.walert kbd{font:600 11.5px var(--mono);border:1px solid #D9C27A;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+/* ---------- Corpo ---------- */
+.view{flex:1;overflow:auto;padding:18px 24px 110px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.empty{padding:40px;text-align:center;color:var(--tx3)}
+
+/* tabela de seleção */
+.mx{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;table-layout:fixed;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.mx th{position:sticky;top:-18px;z-index:3;background:var(--azul5);text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);font-size:12px;font-weight:700;color:var(--azul);vertical-align:middle}
+.mx th:first-child{border-top-left-radius:var(--r)}
+.mx th:last-child{border-top-right-radius:var(--r)}
+.mx td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+.mx tr:last-child td{border-bottom:0}
+.mx tr.rs td{background:var(--azul5)}
+.mx th.cdc{left:0;z-index:4}
+.mx td.cdc{width:150px;position:sticky;left:0;background:inherit;z-index:1}
+.mx tbody td.cdc{background:#fff}
+.mx tr.rs td.cdc{background:var(--azul5)}
+.hcb{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.hcb .sw{width:8px;height:8px;border-radius:3px}
+.hcb .n{font-weight:500;color:var(--tx3);font-size:11px}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--ac);cursor:pointer;margin:0;flex:none}
+.ps{display:flex;align-items:flex-start;gap:8px;padding:5px 7px;border-radius:7px;cursor:pointer;border:1px solid transparent;margin:1px 0}
+.ps:hover{background:var(--hover)}
+.ps.on{background:var(--azul4);border-color:var(--azul3)}
+.ps input{margin-top:2px}
+.ps .t{min-width:0;flex:1}
+.ps .n{display:block;font-weight:600;font-size:12.5px;line-height:1.3}
+.ps .e{display:block;font-size:11.5px;color:var(--tx3);overflow-wrap:anywhere;line-height:1.3;margin-top:1px}
+.ps.bad .e{color:var(--err)}
+.ps.dis{cursor:default;opacity:.6}
+.ps.dis:hover{background:none}
+.ps.hit .n{background:#fff3bf;border-radius:3px}
+.vg{color:var(--tx3);font-style:italic;font-size:12px;padding:6px 7px;display:block}
+.cd{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:6px;padding:2px 7px 2px 3px;background:var(--azul4);font-weight:700;font-size:12px;color:var(--azul)}
+.cd code{font:600 11px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--tx2)}
+.cd.off{opacity:.55;text-decoration:line-through}
+.cd.unk code{border-color:var(--err);color:var(--err)}
+.cdh{display:flex;align-items:center;gap:8px;cursor:pointer;padding-top:4px}
+.cdh small{display:block;color:var(--tx3);font-size:11px;font-weight:400;margin:3px 0 0 23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+
+/* barra de cópia */
+.cbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;background:var(--azul);color:#fff;border-radius:14px;padding:10px 10px 10px 18px;box-shadow:0 16px 40px rgba(16,24,40,.28);max-width:calc(100vw - 32px)}
+.cbar .ct{font-weight:600;white-space:nowrap}
+.cbar .ct b{font-size:18px;margin-right:4px}
+.cbar .pv{font-size:12px;color:#B8CCDD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.cbar .btn{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+.cbar .btn:hover{background:rgba(255,255,255,.2)}
+.cbar .btn.pri{background:#fff;border-color:#fff;color:var(--azul)}
+.cbar .btn.pri:hover{background:var(--azul4)}
+.cbar .btn.pri:disabled{background:rgba(255,255,255,.35);color:var(--azul)}
+.cbar.zero .pv{display:none}
+
+/* ---------- Configurações ---------- */
+.tabs{display:flex;gap:4px;margin-top:12px;background:var(--azul5);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:7px;font-weight:700;font-size:13px;color:var(--azul);white-space:nowrap}
+.tab:hover{background:var(--azul4)}
+.tab.on{background:var(--azul);color:#fff}
+.tab.on:hover{background:var(--azul)}
+.tab .sw{width:8px;height:8px;border-radius:3px}
+.tab .n{font-size:11px;color:var(--tx3);font-weight:600}
+.tab .w{font-size:10.5px;font-weight:700;padding:0 6px;border-radius:20px;background:var(--warn-soft);color:var(--warn)}
+.cfgbar{background:#fff8e6;border-bottom:1px solid #f3e2b5;color:#8a5a00;font-size:12px;padding:6px 24px;display:flex;align-items:center;gap:8px}
+.st{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center}
+.st svg.i{width:10px;height:10px;stroke-width:3}
+.st.ok{background:var(--ok);color:#fff}
+.st.alerta{border:2px solid var(--warn);color:var(--warn);font:800 9px Arial}
+.st.erro{border:2px solid var(--err);color:var(--err);font:800 9px Arial}
+.st.vago{border:2px dashed var(--vago)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:20px;padding:1px 8px;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.alerta{background:var(--warn-soft);color:var(--warn)}
+.tag.erro{background:var(--err-soft);color:var(--err)}
+.tag.vago{background:var(--vago-soft);color:var(--tx2)}
+.tag.fn{background:var(--line2);color:var(--tx2)}
+.tag.fn i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.list{overflow:hidden}
+.lh,.lr{display:grid;grid-template-columns:26px 150px minmax(200px,1.2fr) minmax(220px,1.4fr) 80px 170px 50px;align-items:center;gap:12px;padding:0 14px}
+.lh{height:36px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+.lh.noramal,.lr.noramal{grid-template-columns:26px 150px minmax(200px,1.2fr) minmax(220px,1.6fr) 170px 50px}
+.lr{min-height:52px;padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line2);cursor:pointer}
+.lr:last-child{border-bottom:0}
+.lr:hover{background:#fafbfd}
+.lr:hover .acts{opacity:1}
+.pp{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pp .p{display:flex;align-items:center;gap:6px;min-width:0}
+.pp .p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .p b{font-weight:600}
+.pp em{color:var(--tx3)}
+.mail{color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail.bad{color:var(--err)}
+.ramal{font:500 12.5px var(--mono);color:var(--tx2);display:flex;align-items:center;gap:5px}
+.upd{font-size:11.5px;color:var(--tx3);line-height:1.3}
+.upd b{color:var(--tx2);font-weight:500;display:block}
+.acts{display:flex;justify-content:flex-end;opacity:0;transition:opacity .12s}
+.acts .btn{height:28px;width:28px;border-color:transparent;background:none}
+.alrt{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.miss-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-top:1px dashed var(--line);background:#fcfcfd}
+.chipbtn{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--line);border-radius:7px;padding:3px 8px;font-size:12px;color:var(--tx2)}
+.chipbtn:hover{border-color:var(--ac);color:var(--ac)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;background:#fafbfc;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tbl tr.clk{cursor:pointer}
+.tbl tr.clk:hover td{background:#fafbfd}
+.dots{display:flex;gap:4px}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--line2);border:1px dashed #c8ced8}
+.dot.ok{background:var(--ok);border:0}
+.dot.alerta{background:var(--warn);border:0}
+.dot.erro{background:var(--err);border:0}
+.dot.vago{background:#fff;border:2px dashed var(--vago)}
+.chg{font-size:12px;white-space:pre-wrap;word-break:break-word}
+.chg s{color:var(--err);text-decoration-color:rgba(210,63,63,.5)}
+.chg ins{color:var(--ok);text-decoration:none}
+.ac{font:600 10.5px "Segoe UI",Arial;letter-spacing:.03em;padding:2px 7px;border-radius:5px;background:var(--line2);color:var(--tx2);white-space:nowrap}
+.ac.EDIÇÃO{background:var(--ac-soft);color:var(--ac-tx)}
+.ac.INCLUSÃO{background:var(--ok-soft);color:var(--ok)}
+.ac.EXCLUSÃO{background:var(--err-soft);color:var(--err)}
+.ac.VAGO{background:var(--warn-soft);color:var(--warn)}
+.av{width:24px;height:24px;border-radius:50%;background:#dfe5f5;color:var(--ac-tx);display:grid;place-items:center;font-size:10.5px;font-weight:700;flex:none}
+
+/* drawer */
+.dw{position:fixed;inset:0;z-index:50;display:none}
+.dw.open{display:block}
+.dw .bg{position:absolute;inset:0;background:rgba(16,22,34,.28);animation:fd .15s}
+.dw .pn{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);box-shadow:-12px 0 32px rgba(16,24,40,.14);display:flex;flex-direction:column;animation:sl .18s ease-out}
+@keyframes sl{from{transform:translateX(30px);opacity:.4}}
+@keyframes fd{from{opacity:0}}
+.dh{padding:18px 22px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.dh h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.dh p{margin:3px 0 0;font-size:12px;color:var(--tx3)}
+.db{flex:1;overflow:auto;padding:18px 22px}
+.df{padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:#fcfcfd}
+.fld{margin-bottom:14px}
+.fld>label{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:5px}
+.inp{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;outline:none}
+.inp.bad{border-color:var(--err)}
+.inp:disabled{background:var(--hover);color:var(--tx2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:110px 1fr 80px;gap:12px}
+.pr{border:1px solid var(--line);border-radius:10px;padding:10px 10px 4px;margin-bottom:8px;background:#fcfcfd}
+.pr .hd{display:flex;align-items:center;font-size:11.5px;font-weight:600;color:var(--tx3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.pr .hd button{margin-left:auto;color:var(--tx3);display:inline-flex;padding:2px;border-radius:5px}
+.pr .hd button:hover{color:var(--err);background:var(--err-soft)}
+.pr .fld{margin-bottom:6px}
+.hint{font-size:11.5px;margin-top:3px;min-height:16px;color:var(--tx3)}
+.hint.bad{color:var(--err)}
+.hint.warn{color:var(--warn)}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:6px}
+.box h5{margin:0 0 8px;font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.hist{font-size:12px}
+.hist .h{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line2)}
+.hist .h:first-of-type{border-top:0}
+.ck{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--tx2);margin:8px 0;cursor:pointer}
+.ck input{margin-top:2px}
+.tg,.fld>label.tg{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.tg input{display:none}
+.tg i{width:34px;height:20px;border-radius:20px;background:#cfd4dc;position:relative;transition:.15s}
+.tg i:after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg input:checked+i{background:var(--ok)}
+.tg input:checked+i:after{left:16px}
+.fs{margin-top:18px}
+.fs h4{margin:0 0 8px;font-size:12.5px;display:flex;align-items:center;gap:8px}
+.fs .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;cursor:pointer}
+.fs .it:hover{background:var(--hover)}
+.fs .it .pp{flex:1}
+
+/* toast / modal / loading */
+#toasts{position:fixed;right:20px;top:20px;z-index:90;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--azul);color:#fff;padding:10px 14px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:500;display:flex;gap:8px;align-items:center;max-width:440px;animation:sl .2s}
+.toast.err{background:var(--err)}
+.toast.ok{background:var(--ok)}
+.mdl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(16,22,34,.35)}
+.mdl{background:rgba(11,58,92,.35)!important}
+.mdl .c{width:min(420px,92vw);background:#fff;border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.mdl h3{color:var(--azul)}
+.mdl .c.login{width:min(440px,92vw);border-top:6px solid var(--azul);border-radius:14px;padding:26px 28px 22px}
+.login .lglogo{display:block;width:200px;max-width:70%;height:auto;margin:0 auto 14px}
+.login h3{justify-content:center;font-size:18px;margin-bottom:4px}
+.login .excl{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--vermelho);font-weight:700;font-size:14px;text-align:center;background:#FDECEC;border:1px solid #F3C2C4;border-radius:8px;padding:8px 10px;margin:10px 0 16px}
+.login .fld>label{font-size:12px;text-transform:uppercase;color:var(--tx3);letter-spacing:.03em}
+.mdl h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.mdl p{margin:0 0 16px;color:var(--tx2)}
+.mdl .r{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.mdl textarea{width:100%;height:140px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px var(--mono);resize:vertical;margin-bottom:12px}
+#loading{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(255,255,255,.88)}
+.ldlogo{width:min(260px,60vw);height:auto;margin-bottom:8px}
+.spin{width:34px;height:34px;border:4px solid #E6ECF1;border-top-color:var(--azul);border-radius:50%;animation:rt .8s linear infinite}
+@keyframes rt{to{transform:rotate(360deg)}}
+.spin.sm{width:14px;height:14px;border-width:2px;border-color:rgba(255,255,255,.35);border-top-color:#fff;display:inline-block;vertical-align:-2px}
+.ld{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--tx3);font-weight:500}
+</style>
+<link rel="stylesheet" href="../../shared/loadbar.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><image id="lgImg" width="900" height="295" href="data:image/png;base64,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"/></defs></svg>
+<div class="app">
+  <header class="top" id="top"></header>
+  <div class="cfgbar hide" id="cfgbar"></div>
+  <section class="view" id="view"></section>
+</div>
+
+<div class="cbar zero hide" id="cbar">
+  <span class="ct" id="cCount"></span>
+  <span class="pv" id="cPrev"></span>
+  <button class="btn" data-act="limparsel">Limpar</button>
+  <button class="btn pri big" data-act="copiarsel" id="bCopiar"></button>
+</div>
+
+<div class="dw" id="dw"><div class="bg" data-act="fechar"></div><div class="pn" id="pn"></div></div>
+<div id="toasts"></div>
+<div id="loading"><div class="ld"><svg class="ldlogo" viewBox="0 0 900 295" role="img" aria-label="Control Tower"><use href="#lgImg"/></svg><div class="spin"></div><span id="ldMsg">Carregando contatos…</span></div></div>
+
+<script src="../../shared/rng.js"></script>
+<script src="../../shared/mock-gas.js"></script>
+<script src="backend.js"></script>
+<script>
+/* =================== ÍCONES =================== */
+const P = {
+  users:'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+  user:'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z',
+  gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
+  clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', plus:'M12 5v14M5 12h14', alert:'M12 3l10 18H2zM12 10v4M12 17.5v.01',
+  search:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5', edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', copy:'M9 9h11v11H9zM5 15H4V4h11v1', mail:'M3 5h18v14H3zM3 6l9 7 9-7',
+  refresh:'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7', x:'M6 6l12 12M18 6L6 18', check:'M5 12l5 5L20 7',
+  phone:'M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z',
+  building:'M4 21V4h10v17M14 9h6v12M3 21h18M8 8h2M8 12h2M8 16h2', chev:'M6 9l6 6 6-6', back:'M15 18l-6-6 6-6',
+  lock:'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4', tower:'M12 13v8M9 21h6M8.5 9.5a3.5 3.5 0 017 0M5.5 8a6.5 6.5 0 0113 0M12 13a1.5 1.5 0 100-3 1.5 1.5 0 000 3z', next:'M9 18l6-6-6-6',
+  wand:'M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M17.8 6.2l1.4-1.4M12.2 6.2l-1.4-1.4M3 21l9-9M12.2 11.8l-1.4 1.4', list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'
+};
+const LOGO = '<svg class="hlogo" viewBox="0 0 900 295" role="img" aria-label="Control Tower"><use href="#lgImg"/></svg>';
+const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24"><path d="${P[n]||''}"/></svg>`;
+
+/* =================== ESTADO =================== */
+const S = {
+  d:null, auth:null, modo:'main',
+  busca:'', cds:new Set(), fns:new Set(), dvs:new Set(), tfs:new Set(), aba:'cds', sel:new Map(),
+  tab:null, cBusca:'', cCd:'', status:'todos', log:{aba:'',acao:'',cd:'',q:'',lim:200}
+};
+const $ = s => document.querySelector(s);
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nrm = v => String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const uniq = a => a.filter((x,i) => a.indexOf(x)===i);
+const RX_MAIL = /^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;   // aceita caracteres válidos como & (ex.: p&p@...)
+const STL = { ok:'Preenchido', alerta:'Com pendência', erro:'Com erro', vago:'Vago' };
+const SEP = '; ';
+
+function api(fn, ...a){ return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)); }
+function loading(on, msg){ $('#loading').classList.toggle('hide', !on); if (msg) $('#ldMsg').textContent = msg; }
+function toast(msg, tipo){
+  const t = document.createElement('div'); t.className = 'toast ' + (tipo||'');
+  t.innerHTML = ic(tipo==='err'?'alert':'check') + '<span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), tipo==='err' ? 7000 : 3500);
+}
+function modal(html, onClick, cls){
+  const m = document.createElement('div'); m.className = 'mdl'; m.innerHTML = `<div class="c ${cls||''}">${html}</div>`;
+  const close = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m) close(); else onClick && onClick(e, close, m); });
+  document.body.appendChild(m); return m;
+}
+function confirmar(titulo, msg, ok='Confirmar', perigo=false){
+  return new Promise(res => modal(`<h3>${esc(titulo)}</h3><p>${esc(msg)}</p><div class="r"><button class="btn" data-r="0">Cancelar</button><button class="btn pri" ${perigo?'style="background:var(--err);border-color:var(--err)"':''} data-r="1">${esc(ok)}</button></div>`,
+    (e, close) => { const b = e.target.closest('[data-r]'); if (b){ close(); res(b.dataset.r==='1'); } }));
+}
+
+/* Cópia: tenta o método síncrono (funciona dentro do iframe do Apps Script) e depois a API moderna.
+   Se o navegador bloquear tudo, abre uma caixa com o texto já selecionado para Ctrl+C. */
+function copiar(txt, msgOk){
+  let ok = false;
+  const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly',''); t.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+  document.body.appendChild(t); t.select();
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  t.remove();
+  if (ok) return toast(msgOk || 'Copiado.', 'ok');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast(msgOk || 'Copiado.', 'ok'), () => copiaManual(txt));
+  else copiaManual(txt);
+}
+function copiaManual(txt){
+  const m = modal(`<h3>${ic('copy')} Copie os e-mails</h3><p>O navegador bloqueou a cópia automática. Pressione <b>Ctrl+C</b> (ou ⌘+C) com o texto selecionado.</p><textarea readonly>${esc(txt)}</textarea><div class="r"><button class="btn pri" data-r="1">Fechar</button></div>`,
+    (e, close) => { if (e.target.closest('[data-r]')) close(); });
+  const ta = m.querySelector('textarea'); ta.focus(); ta.select();
+}
+function rel(ts){
+  if (!ts) return '';
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60) return 'agora'; if (s < 3600) return 'há ' + Math.floor(s/60) + ' min';
+  if (s < 86400) return 'há ' + Math.floor(s/3600) + ' h'; if (s < 86400*30) return 'há ' + Math.floor(s/86400) + ' d';
+  return new Date(ts).toLocaleDateString('pt-BR');
+}
+const quem = e => { const s = String(e||''); const m = s.match(/^(.+?)\s*</); return m ? m[1] : s.split('@')[0]; };
+const ini = e => { const p = quem(e).split(/[._\s-]+/).filter(Boolean); return ((p[0]||'?')[0] + ((p[1]||'')[0]||'')).toUpperCase(); };
+
+/* =================== DADOS =================== */
+function carregar(msg, silencioso){
+  if (!silencioso) loading(true, msg || 'Carregando contatos…');
+  const rb = document.querySelector('[data-act="reload"]'); if (silencioso && rb) { rb.disabled = true; rb.classList.add('girando'); }
+  return api('getDados', S.auth).then(d => {
+    S.d = prep(d);
+    if (!S.tab) S.tab = S.d.funcoes[0].id;
+    limparSelOrfa(); loading(false); render();
+    if (!S.iniciado) { S.iniciado = true; boasVindas(); }
+  }).catch(e => { loading(false); if (silencioso) { if (rb) { rb.disabled = false; rb.classList.remove('girando'); } toast('Não foi possível recarregar: ' + (e && e.message || e), 'err'); return; } $('#view').innerHTML = `<div class="card empty">${ic('alert')}<p><b>Não foi possível carregar os dados.</b><br>${esc(e && e.message || e)}</p><button class="btn" data-act="reload">${ic('refresh')} Tentar de novo</button></div>`; });
+}
+function prep(d){
+  d.cdMap = {}; d.cds.forEach(c => d.cdMap[c.codigo] = c);
+  d.fMap = {}; d.porCD = {}; d.regs = []; d.orfaos = {};
+  const dom = d.dominios.map(x => x.toLowerCase());
+  d.funcoes.forEach(f => {
+    d.fMap[f.id] = f;
+    f.registros.forEach(r => {
+      r.f = f.id; r.aba = f.aba;
+      r.alertas = alertas(r, f, d, dom);
+      r.status = !r.pessoas.length ? 'vago' : r.alertas.some(a => a.nv==='erro') ? 'erro' : r.alertas.some(a => a.nv==='aviso') ? 'alerta' : 'ok';
+      r.upd = d.ultimas[f.aba + '|' + r.cd] || null;
+      r.pessoas.forEach((p, i) => { p.ramal = r.ramal; p.cargo = f.rotulo.replace(/^Gerentes$/, 'Gerente').replace(/^Encarregados/, 'Encarregado'); p.k = f.id + '|' + r.cd + '|' + nrm(p.email || p.nome) + '|' + i; p.ok = RX_MAIL.test(p.email); p.dom = p.ok && dom.indexOf(p.email.split('@')[1].toLowerCase()) >= 0; });
+      (d.porCD[r.cd] = d.porCD[r.cd] || {})[f.id] = (d.porCD[r.cd][f.id] || []).concat(r);
+      if (r.cd && !d.cdMap[r.cd]) d.orfaos[r.cd] = r.empresa;
+      d.regs.push(r);
+    });
+  });
+  const T = d.torre = d.torre || { pessoas:[], divisoes:[], funcoes:[], gestores:[] };
+  const okMail = e => RX_MAIL.test(e), okDom = e => okMail(e) && dom.indexOf(e.split('@')[1].toLowerCase()) >= 0;
+  T.divisoes.forEach(v => { v.k = 'TG|' + nrm(v.divisao); v.ok = okMail(v.email); v.dom = okDom(v.email); });
+  T.pessoas.forEach(p => { p.k = 'TP|' + p.linha + '|' + nrm(p.email || p.nome); p.ok = okMail(p.email); p.dom = okDom(p.email); });
+  const fo = f => { const i = T.funcoes.indexOf(f); return i < 0 ? 99 : i; };
+  T.pessoas.sort((a,b) => fo(a.funcao) - fo(b.funcao) || a.nome.localeCompare(b.nome));
+  return d;
+}
+function alertas(r, f, d, dom){
+  const a = [], cd = d.cdMap[r.cd];
+  if (!r.cd) a.push({ nv:'erro', t:'CD inválido', m:'Coluna EMPRESA sem código de CD' });
+  else if (!cd) a.push({ nv:'erro', t:'CD não cadastrado', m:`CD ${r.cd} não está na configuração` });
+  else if (!cd.ativo) a.push({ nv:'aviso', t:'CD inativo', m:`CD ${r.cd} está inativo` });
+  if (!r.pessoas.length) a.push({ nv:'vago', t:'Posição vaga', m:'Sem contato cadastrado' });
+  r.pessoas.forEach(p => {
+    if (!p.nome) a.push({ nv:'aviso', t:'Sem nome', m:`E-mail ${p.email} sem nome` });
+    if (!p.email) a.push({ nv:'aviso', t:'Sem e-mail', m:`${p.nome} sem e-mail` });
+    else if (!RX_MAIL.test(p.email)) a.push({ nv:'erro', t:'E-mail inválido', m:p.email });
+    else if (dom.indexOf(p.email.split('@')[1].toLowerCase()) < 0) a.push({ nv:'erro', t:'Domínio fora do padrão', m:p.email });
+  });
+  if (f.temRamal && r.pessoas.length && !r.ramal) a.push({ nv:'aviso', t:'Sem ramal', m:'Ramal não informado' });
+  return a;
+}
+
+/* =================== RENDER =================== */
+function render(){ renderTop(); renderView(); syncBar(); }
+function renderView(){ $('#view').innerHTML = S.modo==='main' ? (S.aba==='torre' ? vTorre() : vMain()) : vCfg(); if (S.modo==='main') syncSel(); }
+
+function renderTop(){
+  const top = $('#top');
+  $('#cfgbar').classList.toggle('hide', S.modo!=='cfg');
+  if (S.modo === 'main') {
+    const fs = S.d.funcoes.filter(f => !f.erro);
+    top.innerHTML = `
+    <div class="tr">
+      ${LOGO}<div class="hbar"></div>
+      <div class="tt"><h1>Contatos - Departamento de Logística</h1><p>Filtre, marque os destinatários e copie os e-mails</p></div>
+      <div class="srch"><span>${ic('search')}</span><input id="q" placeholder="Buscar nome, e-mail ou CD…" autocomplete="off" value="${esc(S.busca)}"><kbd>/</kbd></div>
+      <button class="btn wizb" data-act="wiz">${ic('wand')} Assistente</button>
+      <button class="btn" data-act="cfg">${ic('gear')} Configurações</button>
+    </div>
+    <div class="tabs">
+      <button class="tab ${S.aba==='cds'?'on':''}" data-act="aba" data-t="cds">${ic('building')} Distribuidoras</button>
+      <button class="tab ${S.aba==='torre'?'on':''}" data-act="aba" data-t="torre">${ic('tower')} Torre de Controle Logístico</button>
+    </div>
+    <div class="tb">
+      ${S.aba==='cds' ? `<span class="lbl">Distribuidoras</span>
+      ${msel('cd','building')}
+      <span style="width:10px"></span>
+      <span class="lbl">Funções</span>
+      ${msel('fn','users')}` : `<span class="lbl">Divisões</span>
+      ${msel('dv','tower')}
+      <span style="width:10px"></span>
+      <span class="lbl">Funções</span>
+      ${msel('tf','users')}`}
+      ${S.cds.size || S.fns.size || S.dvs.size || S.tfs.size ? `<button class="btn ghost" data-act="limparfiltros">${ic('x')} Limpar filtros</button>` : ''}
+      <div class="sp"></div>
+      <button class="btn" data-act="selvis">${ic('check')} Selecionar todos visíveis</button>
+    </div>`;
+  } else {
+    const fs = S.d.funcoes;
+    const t = S.tab, f = S.d.fMap[t];
+    top.innerHTML = `
+    <div class="tr">
+      ${LOGO}<div class="hbar"></div>
+      <button class="btn ic" data-act="sair" title="Voltar">${ic('back')}</button>
+      <div class="tt"><h1>${ic('gear')} Configurações</h1><p>Edição de contatos, cadastro de CDs e log de alterações · <span class="muted">${esc(S.d.usuario)}</span></p></div>
+      <button class="btn ic" data-act="reload" title="Recarregar">${ic('refresh')}</button>
+      ${t==='log' ? '' : `<button class="btn pri" data-act="${t==='cds'?'novocd':t==='torre'?'novotc':'novo'}">${ic('plus')} ${t==='cds'?'Novo CD':'Novo contato'}</button>`}
+      <button class="btn" data-act="sair">Sair das configurações</button>
+    </div>
+    <div class="tabs">
+      ${fs.map(x => `<button class="tab ${t===x.id?'on':''}" data-act="tab" data-t="${x.id}">${esc(x.rotulo)}</button>`).join('')}
+      <span style="flex:1"></span>
+      <button class="tab ${t==='torre'?'on':''}" data-act="tab" data-t="torre">${ic('tower')} Torre de Controle</button>
+      <button class="tab ${t==='cds'?'on':''}" data-act="tab" data-t="cds">${ic('building')} CDs</button>
+      <button class="tab ${t==='log'?'on':''}" data-act="tab" data-t="log">${ic('clock')} Log</button>
+    </div>
+    ${t!=='log' ? `<div class="tb">
+      <div class="srch"><span>${ic('search')}</span><input id="cq" placeholder="Buscar…" autocomplete="off" value="${esc(S.cBusca)}"></div>
+      ${t!=='cds' && t!=='torre' ? `<select class="sel" id="ccd"><option value="">Todos os CDs</option>${S.d.cds.map(c => `<option value="${c.codigo}" ${S.cCd===c.codigo?'selected':''}>${c.codigo} · ${esc(c.sigla)}${c.ativo?'':' (inativo)'}</option>`).join('')}</select>
+      <div class="seg">${[['todos','Todos'],['ok','Preenchidos'],['alerta','Pendências'],['vago','Vagos']].map(([k,l]) => `<button class="${S.status===k?'on':''}" data-act="st" data-k="${k}">${l}</button>`).join('')}</div>` : ''}
+      <button class="btn ghost" data-act="cfglimpar">${ic('x')} Limpar</button>
+    </div>` : ''}
+    `;
+    const ug = S.d.ultimaGeral;
+    $('#cfgbar').innerHTML = `${ic('lock')} Modo de edição — as alterações gravam direto na planilha e ficam registradas no log.${ug ? ` &nbsp;·&nbsp; Última atualização: <b>${esc(ug.quando)}</b> por ${esc(quem(ug.quem))} (${esc(ug.funcao)}${ug.cd?' · '+esc(ug.cd):''})` : ''}`;
+  }
+}
+
+function sigla(c){ const x = S.d.cdMap[c]; return x ? x.sigla : String(S.d.orfaos[c]||'').replace(/^\d+\s*/,''); }
+function cdsAtivos(){ return S.d.cds.filter(c => c.ativo); }
+function cdsFaltando(fid){ return cdsAtivos().filter(c => !(S.d.porCD[c.codigo] && S.d.porCD[c.codigo][fid])); }
+
+/* ---------- Lista suspensa com seleção múltipla (filtros e assistente) ---------- */
+const MS = {};
+function msItems(key){
+  if (key === 'cd' || key === 'wcd') return cdsAtivos().map(c => ({ v:c.codigo, code:c.codigo, label:c.sigla, sub:c.uf || c.descricao || '' }));
+  if (key === 'dv') return torreDivs().map(d => ({ v:d, label:d }));
+  if (key === 'tf') return S.d.torre.funcoes.map(f => ({ v:f, label:f }));
+  if (key === 'wtc') return torreWizItens();
+  return S.d.funcoes.filter(f => !f.erro).map(f => ({ v:f.id, label:f.rotulo }));
+}
+function msSet(key){ return ({ cd:S.cds, fn:S.fns, dv:S.dvs, tf:S.tfs })[key] || ({ wcd:W.cds, wfn:W.fns, wtc:W.tc })[key]; }
+function msLabel(key){
+  const set = msSet(key), n = set.size, items = msItems(key), wiz = key[0] === 'w';
+  if (!n) return key === 'wtc' ? 'Nenhum (opcional)' : wiz ? 'Selecione…' : 'Todas';
+  if (n === items.length) return 'Todas (' + n + ')';
+  if (n === 1) { const it = items.find(i => set.has(i.v)); return it ? (it.code ? it.code + ' ' + it.label : it.label) : '1 selecionada'; }
+  return n + ' selecionadas';
+}
+function msel(key, icon){
+  const st = MS[key] = MS[key] || { open:false, q:'' };
+  const marcados = msItems(key).filter(i => msSet(key).has(i.v)).map(i => (i.code ? i.code + ' ' : '') + i.label).join('\n');
+  return `<div class="dd ${key[0]==='w'?'wdd':''}" data-dd="${key}"><button class="btn ddb ${st.open?'open':''}" data-act="ms-tg" data-key="${key}" title="${esc(marcados)}">${ic(icon)}<span class="ddt">${esc(msLabel(key))}</span>${ic('chev')}</button>${st.open ? msPanel(key) : ''}</div>`;
+}
+function msList(key){
+  const st = MS[key], set = msSet(key), q = nrm(st.q);
+  const lst = msItems(key).filter(i => !q || nrm([i.code, i.label, i.sub].join(' ')).indexOf(q) >= 0);
+  let g = null;
+  return lst.map(i => (i.grp && i.grp !== g ? `<div class="ddg">${esc(g = i.grp)}</div>` : '') + `<label><input type="checkbox" data-ms="${key}" data-v="${i.v}" ${set.has(i.v)?'checked':''}>${i.cor?`<i class="fdot" style="background:${i.cor}"></i>`:''}${i.code?`<code>${i.code}</code>`:''}<b>${esc(i.label)}</b>${i.sub?`<span class="muted">${esc(i.sub)}</span>`:''}</label>`).join('') || '<div class="muted" style="padding:8px">Nada encontrado.</div>';
+}
+function msPanel(key){
+  const st = MS[key], busca = msItems(key).length > 8;
+  return `<div class="ddp">${busca ? `<input class="inp" data-msq="${key}" placeholder="Filtrar…" value="${esc(st.q)}" autocomplete="off">` : ''}
+    <div class="ddl">${msList(key)}</div>
+    <div class="ddf"><button class="btn" data-act="ms-all" data-key="${key}">${st.q ? 'Marcar filtradas' : 'Marcar todas'}</button><button class="btn" data-act="ms-none" data-key="${key}">Limpar</button></div></div>`;
+}
+function msChips(key){
+  const set = msSet(key);
+  return msItems(key).filter(i => set.has(i.v)).map(i => `<span class="fchip">${i.cor?`<i class="fdot" style="background:${i.cor}"></i>`:''}${i.code?`<code>${i.code}</code>`:''}${esc(i.label)}<button data-act="ms-rm" data-key="${key}" data-v="${i.v}" title="Remover">${ic('x')}</button></span>`).join('');
+}
+function msRefresh(key){
+  if (key[0] === 'w') renderWiz(); else { renderTop(); renderView(); }
+  const n = document.querySelector(`[data-msq="${key}"]`);
+  if (n && MS[key] && MS[key].open && MS[key].foco) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+}
+function msFecharTodas(exceto){
+  const abertas = Object.keys(MS).filter(k => MS[k].open && k !== exceto);
+  abertas.forEach(k => { MS[k].open = false; MS[k].q = ''; });
+  return abertas;
+}
+
+/* ---------- Boas-vindas ---------- */
+function boasVindas(){
+  modal(`<svg class="lglogo" viewBox="0 0 900 295" role="img" aria-label="Control Tower"><use href="#lgImg"/></svg>
+    <h3>Contatos - Departamento de Logística</h3>
+    <p class="bvtx">Este utilitário ajuda você a <b>enviar e-mails para as distribuidoras</b>: escolha os CDs e os destinatários, copie os endereços prontos e cole no campo “Para” do seu e-mail.</p>
+    <p class="bvq">Como você prefere começar?</p>
+    <div class="modos">
+      <button class="btn modo" data-bv="manual">${ic('list')}<b>Modo Manual</b><span>Filtre e marque os destinatários direto na tabela de contatos.</span></button>
+      <button class="btn modo wizb" data-bv="wiz">${ic('wand')}<b>Modo Assistente</b><span>Responda algumas perguntas e copie os e-mails em poucos cliques.</span></button>
+    </div>`, (e, close) => {
+      const b = e.target.closest('[data-bv]'); if (!b) return;
+      close(); if (b.dataset.bv === 'wiz') abrirWiz();
+    }, 'login bv');
+}
+
+/* ---------- Assistente ---------- */
+let W = null;
+function abrirWiz(){
+  msFecharTodas();
+  W = { step:1, cds:new Set(), fns:new Set(), tc:new Set(), m:null };
+  MS.wcd = { open:true, q:'' }; MS.wfn = { open:false, q:'' }; MS.wtc = { open:false, q:'' };
+  W.m = modal('', (e, close) => {
+    const b = e.target.closest('[data-w]'); if (!b || b.disabled) return;
+    const a = b.dataset.w;
+    if (a === 'fechar') { close(); W = null; return; }
+    if (a === 'volt') { W.step--; }
+    if (a === 'prox') { W.step++; }
+    if (a === 'copiar' || a === 'recopiar') { const c = wizCalc(); if (!c.em.length) return; copiar(c.em.join(SEP), c.em.length + ' e-mail(s) copiados.'); W.step = 5; }
+    MS.wcd.open = W.step === 1 && !W.cds.size; MS.wfn.open = W.step === 2 && !W.fns.size; MS.wtc.open = W.step === 3 && !W.tc.size;
+    renderWiz();
+  }, 'wiz');
+  renderWiz();
+}
+const listaTxt = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+function wizCalc(){
+  const cds = cdsAtivos().filter(c => W.cds.has(c.codigo));
+  const fs = S.d.funcoes.filter(f => !f.erro && W.fns.has(f.id));
+  const em = [], falt = [], fora = [];
+  cds.forEach(c => fs.forEach(f => {
+    const ps = pessoasCel(c.codigo, f.id).filter(p => p.ok);
+    if (!ps.length) falt.push(c.codigo + ' ' + c.sigla + ' · ' + f.curto);
+    ps.forEach(p => { const e = p.email.trim().toLowerCase(); em.push(e); if (!p.dom) fora.push(e); });
+  }));
+  const tc = torreWizItens().filter(i => W.tc.has(i.v));
+  tc.forEach(i => { em.push(i.email); if (!i.dom) fora.push(i.email); });
+  return { cds, fs, tc, em:uniq(em), falt, fora:uniq(fora) };
+}
+/* opções da Torre no Assistente: e-mail de grupo das divisões + gerente geral, coordenadores e supervisores por nome */
+function torreWizItens(){
+  const T = S.d.torre;
+  const dv = T.divisoes.filter(d => d.ok).map(d => ({ v:'D|' + d.divisao, label:d.divisao, sub:d.email, email:d.email.toLowerCase(), dom:d.dom, grp:'Divisões · e-mail do grupo', txt:d.divisao + ' (grupo)' }));
+  const gs = T.pessoas.filter(p => p.ok && T.gestores.indexOf(p.funcao) >= 0).map(p => ({ v:'P|' + p.linha, label:p.nome, sub:p.funcao + ' · ' + p.divisao, email:p.email.toLowerCase(), dom:p.dom, grp:'Gerência, coordenação e supervisão', txt:p.nome }));
+  return dv.concat(gs);
+}
+function renderWiz(){
+  if (!W || !document.body.contains(W.m)) return;
+  const st = W.step, passos = ['CDs','Destinatários','Torre de Controle','Confirmação'];
+  const stepper = `<div class="wst">${passos.map((t,i) => `<div class="${i+1<st?'ok':i+1===st?'on':''}"><span>${i+1<st?ic('check'):i+1}</span>${t}</div>`).join('<i></i>')}</div>`;
+  let corpo = '', pe = '';
+  if (st === 1) {
+    corpo = `<div class="wq"><b>1</b>Para quais CDs você quer enviar o e-mail?</div>${msel('wcd','building')}`;
+    pe = `<button class="btn" data-w="fechar">Cancelar</button><div class="sp"></div><button class="btn pri" data-w="prox" ${W.cds.size?'':'disabled'}>Próximo ${ic('next')}</button>`;
+  } else if (st === 2) {
+    corpo = `<div class="wq"><b>2</b>Para quem você quer enviar o e-mail?</div>${msel('wfn','users')}`;
+    pe = `<button class="btn" data-w="volt">${ic('back')} Voltar</button><div class="sp"></div><button class="btn pri" data-w="prox" ${W.fns.size?'':'disabled'}>Próximo ${ic('next')}</button>`;
+  } else if (st === 3) {
+    corpo = `<div class="wq"><b>3</b>Deseja adicionar algum contato da Torre de Controle Logístico?</div>
+      <p class="wsub">Opcional. Escolha o e-mail de grupo de uma divisão ou gestores da Torre. Se não precisar, é só clicar em Próximo.</p>
+      ${torreWizItens().length ? msel('wtc','tower') : '<div class="wwarn">' + ic('alert') + '<div>Ainda não há contatos da Torre de Controle cadastrados.</div></div>'}`;
+    pe = `<button class="btn" data-w="volt">${ic('back')} Voltar</button><div class="sp"></div><button class="btn pri" data-w="prox">${W.tc.size ? 'Próximo' : 'Pular'} ${ic('next')}</button>`;
+  } else if (st === 4) {
+    const c = wizCalc();
+    corpo = `<div class="wq"><b>4</b>Confira antes de copiar</div>
+      <div class="wsum"><div class="wbig"><b>${c.em.length}</b><span>e-mail(s) serão copiados</span></div>
+        <div class="wrow"><span class="wl">CDs (${c.cds.length})</span><p class="wtx">${esc(listaTxt(c.cds.map(x => x.codigo + ' ' + x.sigla)))}</p></div>
+        <div class="wrow"><span class="wl">Destinatários</span><p class="wtx">${esc(listaTxt(c.fs.map(f => f.rotulo)))}</p></div>
+        <div class="wrow"><span class="wl">Torre de Controle</span><p class="wtx">${c.tc.length ? esc(listaTxt(c.tc.map(i => i.txt))) : '<span class="muted" style="font-size:14px;font-weight:400">Nenhum contato</span>'}</p></div></div>
+      ${c.falt.length ? `<div class="wwarn">${ic('alert')}<div><b>${c.falt.length} posição(ões) sem e-mail cadastrado ficaram de fora:</b><br>${c.falt.map(esc).join(' · ')}</div></div>` : ''}
+      ${c.fora.length ? `<div class="wwarn err">${ic('alert')}<div><b>Atenção:</b> ${c.fora.length} e-mail(s) com domínio fora do padrão: ${c.fora.map(esc).join(', ')}</div></div>` : ''}
+      ${!c.em.length ? `<div class="wwarn err">${ic('alert')}<div>Nenhum e-mail encontrado para essa combinação. Volte e escolha outros CDs ou destinatários.</div></div>` : ''}`;
+    pe = `<button class="btn" data-w="volt">${ic('back')} Voltar</button><div class="sp"></div><button class="btn pri big" data-w="copiar" ${wizCalc().em.length?'':'disabled'}>${ic('copy')} Copiar e-mails</button>`;
+  } else {
+    const c = wizCalc();
+    corpo = `<div class="wdone"><span class="wok">${ic('check')}</span><h4>${c.em.length} e-mail(s) copiados!</h4></div>
+      <div class="walert">${ic('mail')}<div><b>Agora é só colar.</b><br>Abra o seu e-mail e cole (<kbd>Ctrl</kbd> + <kbd>V</kbd>) no campo <b>“Para”</b>. Os endereços já estão separados por ponto e vírgula.</div></div>`;
+    pe = `<button class="btn" data-w="recopiar">${ic('copy')} Copiar novamente</button><div class="sp"></div><button class="btn pri" data-w="fechar">Concluir</button>`;
+  }
+  W.m.querySelector('.c').innerHTML = `<div class="wzh"><h3>${ic('wand')} Assistente</h3><button class="btn ic" data-w="fechar" title="Fechar">${ic('x')}</button></div>${st<5?stepper:''}<div class="wb">${corpo}</div><div class="wf">${pe}</div>`;
+}
+
+/* ---------- Tela principal ---------- */
+function visFns(){ return S.d.funcoes.filter(f => !f.erro && (!S.fns.size || S.fns.has(f.id))); }
+function pessoaHit(p){ return S.busca && nrm(p.nome + ' ' + p.email).indexOf(nrm(S.busca)) >= 0; }
+function visCDs(){
+  const fs = visFns();
+  const q = nrm(S.busca);
+  return cdsAtivos().filter(c => !S.cds.size || S.cds.has(c.codigo)).filter(c => {
+    if (!q) return true;
+    if (nrm(c.codigo+' '+c.sigla+' '+c.descricao+' '+c.uf).indexOf(q) >= 0) return true;
+    return fs.some(f => ((S.d.porCD[c.codigo]||{})[f.id]||[]).some(r => r.pessoas.some(pessoaHit)));
+  });
+}
+function pessoasCel(cd, fid){ return ((S.d.porCD[cd]||{})[fid]||[]).flatMap(r => r.pessoas); }
+const selecionavel = p => p.ok;
+
+function vMain(){
+  const fs = visFns(), cds = visCDs();
+  if (!fs.length) return `<div class="card empty">Selecione ao menos uma função no filtro acima.</div>`;
+  if (!cds.length) return `<div class="card empty">Nenhuma distribuidora encontrada com esses filtros.</div>`;
+  let h = `<table class="mx"><thead><tr><th class="cdc">Distribuidora</th>`;
+  fs.forEach(f => {
+    const n = cds.reduce((s,c) => s + pessoasCel(c.codigo, f.id).filter(selecionavel).length, 0);
+    h += `<th><label class="hcb" title="Marcar/desmarcar todos os ${esc(f.rotulo)} visíveis"><input type="checkbox" data-col="${f.id}">${esc(f.rotulo)} <span class="n">${n}</span></label></th>`;
+  });
+  h += `</tr></thead><tbody>`;
+  cds.forEach(c => {
+    h += `<tr data-row="${c.codigo}"><td class="cdc"><label class="cdh" title="Marcar/desmarcar todos deste CD"><input type="checkbox" data-rowcb="${c.codigo}"><span class="cdn"><code>${c.codigo}</code>${esc(c.sigla)}</span></label>${c.descricao?`<small>${esc(c.descricao)}</small>`:''}</td>`;
+    fs.forEach(f => {
+      const ps = pessoasCel(c.codigo, f.id);
+      h += '<td>';
+      if (!ps.length) h += `<span class="vg">—</span>`;
+      ps.forEach(p => { h += psLabel(p.k, p.email, p.nome || '(sem nome)', p.cargo + (p.ramal ? ' · ramal ' + p.ramal : ''), p.ok, p.dom, pessoaHit(p)); });
+      h += '</td>';
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+/* ---------- Tela principal: Torre de Controle ---------- */
+function torreDivs(){ const T = S.d.torre; return uniq(T.divisoes.map(d => d.divisao).concat(T.pessoas.map(p => p.divisao).filter(Boolean))); }
+function torreVis(){
+  const T = S.d.torre, q = nrm(S.busca);
+  return torreDivs().filter(dv => !S.dvs.size || S.dvs.has(dv)).map(dv => {
+    const g = T.divisoes.find(d => d.divisao === dv) || { divisao:dv, email:'', k:'TG|' + nrm(dv), ok:false };
+    const ps = T.pessoas.filter(p => p.divisao === dv && (!S.tfs.size || S.tfs.has(p.funcao)));
+    if (!g.email && !ps.length) return null;
+    if (q && nrm(dv + ' ' + g.email).indexOf(q) < 0 && !ps.some(p => nrm(p.nome + ' ' + p.email + ' ' + p.funcao).indexOf(q) >= 0)) return null;
+    return { dv, g, ps };
+  }).filter(Boolean);
+}
+function torreKeys(filter){
+  const out = [];
+  torreVis().forEach(o => {
+    if (o.g.ok && (!filter || filter(o.dv, 'grp'))) out.push({ k:o.g.k, email:o.g.email });
+    o.ps.filter(p => p.ok).forEach(p => { if (!filter || filter(o.dv, 'eq')) out.push(p); });
+  });
+  return out;
+}
+function confirmarIndividual(k){
+  const T = S.d.torre, p = T.pessoas.find(x => x.k === k); if (!p) return;
+  const g = T.divisoes.find(d => d.divisao === p.divisao);
+  const temGrupo = g && g.ok;
+  const marcar = (key, email) => { S.sel.set(key, email.trim().toLowerCase()); syncSel(); syncBar(); };
+  modal(`<h3>${ic('alert')} Selecionar e-mail individual?</h3>
+    <p>Você marcou <b>${esc(p.nome)}</b> (${esc(p.funcao)} · ${esc(p.divisao)}).</p>
+    ${temGrupo ? `<div class="walert" style="margin-bottom:16px;font-size:13.5px">${ic('mail')}<div><b>Recomendado:</b> envie para o e-mail do grupo da divisão <b>${esc(p.divisao)}</b>:<br>${esc(g.email)}<br><span style="font-size:12.5px">Assim toda a equipe recebe, inclusive quem estiver ausente.</span></div></div>`
+      : `<div class="wwarn" style="margin:0 0 16px">${ic('alert')}<div>A divisão ${esc(p.divisao)} ainda não tem e-mail de grupo cadastrado.</div></div>`}
+    <div class="r">
+      <button class="btn" data-r="0">Cancelar</button>
+      <button class="btn" data-r="ind">Selecionar individual</button>
+      ${temGrupo ? `<button class="btn pri" data-r="grp">${ic('check')} Usar e-mail do grupo</button>` : ''}
+    </div>`, (e, close) => {
+      const b = e.target.closest('[data-r]'); if (!b) return; close();
+      if (b.dataset.r === 'ind') marcar(p.k, p.email);
+      if (b.dataset.r === 'grp') { marcar(g.k, g.email); toast('E-mail do grupo ' + p.divisao + ' selecionado.', 'ok'); }
+    }, 'cind');
+}
+function psLabel(k, email, nome, sub, ok, dom, hit){
+  return `<label class="ps ${ok?'':'dis'} ${ok && !dom ? 'bad' : ''} ${hit?'hit':''}" title="${esc(!email ? 'Sem e-mail cadastrado' : !ok ? 'E-mail inválido — corrija em Configurações' : !dom ? 'Atenção: domínio fora do padrão' : email)}">
+    <input type="checkbox" data-k="${esc(k)}" data-e="${esc(email)}" ${ok?'':'disabled'}>
+    <span class="t"><span class="n">${esc(nome)}</span>${sub?`<span class="s">${esc(sub)}</span>`:''}<span class="e">${email ? esc(email).replace('@','<wbr>@') : 'sem e-mail'}</span></span></label>`;
+}
+function vTorre(){
+  const L = torreVis(), q = nrm(S.busca);
+  if (!S.d.torre.divisoes.some(d => d.email) && !S.d.torre.pessoas.length) return `<div class="card empty">Nenhum contato da Torre de Controle cadastrado ainda. Cadastre em Configurações → Torre de Controle.</div>`;
+  if (!L.length) return `<div class="card empty">Nenhum contato encontrado com esses filtros.</div>`;
+  const nG = L.filter(o => o.g.ok).length, nE = L.reduce((s,o) => s + o.ps.filter(p => p.ok).length, 0);
+  let h = `<table class="mx tc"><thead><tr><th class="cdc">Divisão</th>
+    <th style="width:32%"><label class="hcb" title="Marcar/desmarcar os e-mails de grupo visíveis"><input type="checkbox" data-tcol="grp">E-mail da divisão (grupo) <span class="n">${nG}</span></label></th>
+    <th><span class="hcb" style="cursor:default">Equipe <span class="n">e-mails individuais</span></span></th></tr></thead><tbody>`;
+  L.forEach(o => {
+    h += `<tr><td class="cdc"><label class="cdh" title="Marcar/desmarcar o e-mail do grupo da divisão"><input type="checkbox" data-trow="${esc(o.dv)}"><span class="cdn">${esc(o.dv)}</span></label></td>
+      <td>${o.g.email ? psLabel(o.g.k, o.g.email, 'Grupo ' + o.dv, '', o.g.ok, o.g.dom, q && nrm(o.g.email).indexOf(q) >= 0) : '<span class="vg">sem e-mail de grupo</span>'}</td>
+      <td><div class="eqg">${o.ps.map(p => psLabel(p.k, p.email, p.nome, p.funcao + (p.ramal ? ' · ramal ' + p.ramal : ''), p.ok, p.dom, q && nrm(p.nome + ' ' + p.email).indexOf(q) >= 0)).join('') || '<span class="vg">—</span>'}</div></td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+/* seleção */
+function visKeys(filter){
+  const out = [];
+  visCDs().forEach(c => visFns().forEach(f => { if (filter && !filter(c.codigo, f.id)) return; pessoasCel(c.codigo, f.id).filter(selecionavel).forEach(p => out.push(p)); }));
+  return out;
+}
+function toggleGrupo(ps){
+  const all = ps.length && ps.every(p => S.sel.has(p.k));
+  ps.forEach(p => all ? S.sel.delete(p.k) : S.sel.set(p.k, p.email.trim().toLowerCase()));
+  syncSel(); syncBar();
+}
+function setTri(cb, ps){
+  const n = ps.filter(p => S.sel.has(p.k)).length;
+  cb.checked = ps.length > 0 && n === ps.length; cb.indeterminate = n > 0 && n < ps.length; cb.disabled = !ps.length;
+}
+function syncSel(){
+  if (S.modo !== 'main') return;
+  document.querySelectorAll('[data-k]').forEach(cb => { const on = S.sel.has(cb.dataset.k); cb.checked = on; cb.closest('.ps').classList.toggle('on', on); });
+  document.querySelectorAll('[data-col]').forEach(cb => setTri(cb, visKeys((c,f) => f === cb.dataset.col)));
+  document.querySelectorAll('[data-rowcb]').forEach(cb => { setTri(cb, visKeys(c => c === cb.dataset.rowcb)); cb.closest('tr').classList.toggle('rs', cb.checked || cb.indeterminate); });
+  document.querySelectorAll('[data-tcol]').forEach(cb => setTri(cb, torreKeys((d,t) => t === cb.dataset.tcol)));
+  document.querySelectorAll('[data-trow]').forEach(cb => { setTri(cb, torreKeys((d,k) => d === cb.dataset.trow && k === 'grp')); cb.closest('tr').classList.toggle('rs', cb.checked || cb.indeterminate); });
+}
+function emailsSel(){ return uniq([...S.sel.values()].filter(e => RX_MAIL.test(e))); }
+function syncBar(){
+  const bar = $('#cbar');
+  bar.classList.toggle('hide', S.modo !== 'main');
+  const em = emailsSel();
+  bar.classList.toggle('zero', !em.length);
+  $('#cCount').innerHTML = em.length ? `<b>${em.length}</b> e-mail(s) selecionado(s)` : `<span style="color:#B8CCDD;font-weight:500">Marque os destinatários na tabela</span>`;
+  $('#cPrev').textContent = em.join(SEP);
+  $('#bCopiar').innerHTML = ic('copy') + 'Copiar e-mails';
+  $('#bCopiar').disabled = !em.length;
+  bar.querySelector('[data-act="limparsel"]').classList.toggle('hide', !em.length);
+}
+function limparSelOrfa(){
+  const ks = new Set(); S.d.regs.forEach(r => r.pessoas.forEach(p => ks.add(p.k)));
+  S.d.torre.pessoas.forEach(p => ks.add(p.k)); S.d.torre.divisoes.forEach(d => ks.add(d.k));
+  [...S.sel.keys()].forEach(k => { if (!ks.has(k)) S.sel.delete(k); });
+}
+function copiarSel(){
+  const em = emailsSel();
+  if (!em.length) return;
+  const fora = em.filter(e => S.d.dominios.indexOf(e.split('@')[1]) < 0);
+  copiar(em.join(SEP), em.length + ' e-mail(s) copiados — cole no campo Para ou Cc.');
+  if (fora.length) setTimeout(() => toast('Atenção: ' + fora.length + ' e-mail(s) com domínio fora do padrão: ' + fora.join(', '), 'err'), 300);
+}
+
+/* ---------- Configurações ---------- */
+function abrirLogin(){
+  let nm = ''; try { nm = localStorage.getItem('contatosCD.nome') || ''; } catch(e) {}
+  const auth = { nome: nm || 'Visitante da demo', senha: 'demo123' };
+  api('getDados', auth).then(d => { S.auth = auth; S.d = prep(d); S.modo = 'cfg'; limparSelOrfa(); render(); });
+  return;
+  let nome = ''; try { nome = localStorage.getItem('contatosCD.nome') || ''; } catch(e) {}
+  const m = modal(`<svg class="lglogo" viewBox="0 0 900 295" role="img" aria-label="Control Tower"><use href="#lgImg"/></svg>
+    <h3>${ic('lock')} Configurações</h3>
+    <div class="excl">${ic('alert')} Uso exclusivo do departamento de Logística</div>
+    <div class="fld"><label>Seu nome (aparece no log)</label><input class="inp" id="lgNome" value="${esc(nome)}" placeholder="Ex.: Recrutador(a)"></div>
+    <div class="fld"><label>Senha</label><input class="inp" id="lgSenha" type="password" autocomplete="current-password" value="demo123"><div class="hint">Demo: senha <b>demo123</b> já preenchida.</div></div>
+    <div class="hint bad" id="lgErr"></div>
+    <div class="r"><button class="btn" data-r="0">Cancelar</button><button class="btn pri" data-r="1">${ic('check')} Entrar</button></div>`,
+    (e, close) => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r==='0') return close(); entrar(close, b); }, 'login');
+  const ok = m.querySelector(nome ? '#lgSenha' : '#lgNome'); setTimeout(() => ok.focus(), 50);
+  m.addEventListener('keydown', e => { if (e.key === 'Enter') m.querySelector('[data-r="1"]').click(); if (e.key === 'Escape') m.remove(); });
+}
+function entrar(close, b){
+  const nome = $('#lgNome').value.trim(), senha = $('#lgSenha').value;
+  if (!nome) { $('#lgErr').textContent = 'Informe seu nome.'; return $('#lgNome').focus(); }
+  if (!senha) { $('#lgErr').textContent = 'Informe a senha.'; return $('#lgSenha').focus(); }
+  const antes = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin sm"></span> Entrando…'; $('#lgErr').textContent = '';
+  const volta = () => { b.disabled = false; b.innerHTML = antes; };
+  const auth = { nome, senha };
+  api('verificarSenha', auth).then(r => {
+    if (!r.ok) { volta(); $('#lgErr').textContent = 'Senha incorreta.'; $('#lgSenha').select(); return; }
+    try { localStorage.setItem('contatosCD.nome', nome); } catch(e) {}
+    return api('getDados', auth).then(d => { S.auth = auth; S.d = prep(d); S.modo = 'cfg'; limparSelOrfa(); close(); render(); });
+  }).catch(e => { volta(); $('#lgErr').textContent = e && e.message || String(e); });
+}
+function sairCfg(){ S.modo = 'main'; S.auth = null; S.d.log = []; S.d.ultimas = {}; S.d.ultimaGeral = null; render(); }
+
+function vCfg(){
+  if (S.tab === 'cds') return vCDs();
+  if (S.tab === 'torre') return vTorreCfg();
+  if (S.tab === 'log') return vLog();
+  return vFuncao();
+}
+function casaBuscaCfg(r){
+  if (!S.cBusca) return true;
+  const cd = S.d.cdMap[r.cd];
+  const hay = nrm([r.empresa, r.cd, cd && cd.sigla, r.ramal].concat(r.pessoas.map(p => p.nome + ' ' + p.email)).join(' '));
+  return nrm(S.cBusca).split(/\s+/).every(t => hay.indexOf(t) >= 0);
+}
+function cdChip(cod, act=true){
+  const c = S.d.cdMap[cod];
+  return `<span class="cd ${c?(c.ativo?'':'off'):'unk'}" ${act&&cod?`data-act="cd" data-cd="${cod}" style="cursor:pointer"`:''}><code>${esc(cod||'???')}</code>${esc(sigla(cod)||'?')}</span>`;
+}
+function stIcon(st){
+  if (st==='ok') return `<span class="st ok" title="Preenchido">${ic('check')}</span>`;
+  if (st==='alerta') return `<span class="st alerta" title="Com pendência">!</span>`;
+  if (st==='erro') return `<span class="st erro" title="Com erro">!</span>`;
+  return `<span class="st vago" title="Vago"></span>`;
+}
+function fnTag(f){ return `<span class="tag fn">${esc(f.curto)}</span>`; }
+function updEl(u){ return u ? `<div class="upd"><b>${esc(rel(u.ts))}</b>${esc(quem(u.quem))}</div>` : '<span class="upd">sem registro</span>'; }
+const rk = r => `data-f="${r.f}" data-l="${r.linha}"`;
+
+function vFuncao(){
+  const f = S.d.fMap[S.tab];
+  if (f.erro) return `<div class="card empty">${ic('alert')}<p><b>${esc(f.erro)}</b><br>Confira o nome da aba em CFG.FUNCOES no Code.gs.</p></div>`;
+  const regs = f.registros.filter(r => (!S.cCd || r.cd===S.cCd) && casaBuscaCfg(r) &&
+    (S.status==='todos' || (S.status==='alerta' ? (r.status==='alerta'||r.status==='erro') : r.status===S.status)))
+    .sort((a,b) => (a.cd||'zzz').localeCompare(b.cd||'zzz') || a.linha-b.linha);
+  const falt = (S.status==='todos'||S.status==='vago') && !S.cBusca ? cdsFaltando(f.id).filter(c => !S.cCd || c.codigo===S.cCd) : [];
+  const nr = f.temRamal ? '' : 'noramal';
+  let h = `<div class="card list"><div class="lh ${nr}"><span></span><span>CD</span><span>Contato</span><span>E-mail</span>${f.temRamal?'<span>Ramal</span>':''}<span>Atualização</span><span></span></div>`;
+  if (!regs.length) h += `<div class="empty">Nenhum registro com esses filtros.</div>`;
+  regs.forEach(r => {
+    const al = r.alertas.filter(a => a.nv!=='vago');
+    h += `<div class="lr ${nr}" data-act="edit" ${rk(r)}>${stIcon(r.status)}<div>${cdChip(r.cd)}</div>
+      <div class="pp">${r.pessoas.length ? r.pessoas.map(p => `<div class="p"><span><b>${esc(p.nome||'(sem nome)')}</b></span></div>`).join('') : '<em>Posição vaga</em>'}
+        ${al.length ? `<div class="alrt">${uniq(al.map(a=>a.t)).map(t => `<span class="tag ${al.find(a=>a.t===t).nv==='erro'?'erro':'alerta'}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+      <div class="pp">${r.pessoas.length ? r.pessoas.map(p => `<div class="p"><span class="mail ${p.dom?'':'bad'}">${esc(p.email||'—')}</span></div>`).join('') : '<span class="muted">—</span>'}</div>
+      ${f.temRamal ? `<div class="ramal">${r.ramal ? ic('phone')+esc(r.ramal) : '<span class="muted">—</span>'}</div>` : ''}
+      ${updEl(r.upd)}<div class="acts"><button class="btn ic" data-act="edit" ${rk(r)} title="Editar">${ic('edit')}</button></div></div>`;
+  });
+  if (falt.length) h += `<div class="miss-row"><span class="muted">${ic('alert')} CDs ativos sem linha nesta aba:</span>${falt.map(c => `<button class="chipbtn" data-act="novo" data-f="${f.id}" data-cd="${c.codigo}">${ic('plus')}<b>${c.codigo}</b> ${esc(c.sigla)}</button>`).join('')}</div>`;
+  return h + '</div>';
+}
+
+function vCDs(){
+  const d = S.d, fs = d.funcoes;
+  const lst = d.cds.filter(c => !S.cBusca || nrm([c.codigo,c.sigla,c.descricao,c.uf].join(' ')).indexOf(nrm(S.cBusca))>=0);
+  let h = '';
+  const orf = Object.keys(d.orfaos);
+  if (orf.length) h += `<div class="card" style="padding:12px 14px;margin-bottom:14px;border-color:#f3c4c4;background:#fff8f8">${ic('alert')} <b>CDs usados nas abas mas não cadastrados:</b> ${orf.map(k => `<button class="chipbtn" data-act="novocd" data-cd="${k}">${ic('plus')}${esc(d.orfaos[k])}</button>`).join(' ')}</div>`;
+  h += `<div class="card"><table class="tbl"><thead><tr><th>Código</th><th>Sigla</th><th>Descrição</th><th>UF</th><th>Situação</th><th>Cobertura por função</th><th>Última alteração</th><th></th></tr></thead><tbody>`;
+  if (!lst.length) h += `<tr><td colspan="8" class="empty">Nenhum CD.</td></tr>`;
+  lst.forEach(c => {
+    const dots = fs.map(f => { const rs = (d.porCD[c.codigo]||{})[f.id]; const st = !rs ? '' : rs.every(r=>r.status==='vago') ? 'vago' : rs.some(r=>r.status==='erro') ? 'erro' : rs.some(r=>r.status==='alerta') ? 'alerta' : 'ok';
+      return `<span class="dot ${st}" title="${esc(f.rotulo)}: ${st ? STL[st] : 'sem linha'}"></span>`; }).join('');
+    const u = ultCD(c.codigo);
+    h += `<tr class="clk" data-act="cd" data-cd="${c.codigo}"><td><code style="font:600 12px var(--mono)">${c.codigo}</code></td><td><b>${esc(c.sigla)}</b></td><td>${esc(c.descricao)||'<span class="muted">—</span>'}</td><td>${esc(c.uf)||'<span class="muted">—</span>'}</td>
+      <td>${c.ativo ? '<span class="tag ok">Ativo</span>' : '<span class="tag vago">Inativo</span>'}</td><td><div class="dots">${dots}</div></td>
+      <td>${u ? `<div class="upd"><b>${esc(u.quando)}</b>${esc(quem(u.quem))}</div>` : '<span class="muted">—</span>'}</td>
+      <td style="text-align:right"><button class="btn ic" data-act="cd" data-cd="${c.codigo}" title="Abrir">${ic('edit')}</button></td></tr>`;
+  });
+  return h + `</tbody></table></div><p class="muted" style="margin-top:10px">Legenda: ${['ok','alerta','erro','vago'].map(s=>`<span class="dot ${s}" style="display:inline-block;vertical-align:-3px"></span> ${STL[s]}`).join(' &nbsp; ')} &nbsp; <span class="dot" style="display:inline-block;vertical-align:-3px"></span> Sem linha na aba · CDs inativos não aparecem na tela principal.</p>`;
+}
+function ultCD(cod){
+  let u = null;
+  Object.keys(S.d.ultimas).forEach(k => { if (k.split('|')[1]===cod && (!u || S.d.ultimas[k].ts > u.ts)) u = S.d.ultimas[k]; });
+  return u;
+}
+
+function vLog(){
+  const L = S.log, d = S.d;
+  const abas = uniq(d.log.map(e => e.funcao)).sort(), acoes = uniq(d.log.map(e => e.acao)).sort();
+  const lst = d.log.filter(e => (!L.aba || e.funcao===L.aba) && (!L.acao || e.acao===L.acao) && (!L.cd || e.cd===L.cd) &&
+    (!L.q || nrm([e.quem,e.cd,e.campo,e.antes,e.depois].join(' ')).indexOf(nrm(L.q))>=0));
+  let h = `<div class="tb" style="margin:0 0 14px">
+    <div class="srch"><span>${ic('search')}</span><input id="logq" placeholder="Buscar no log…" value="${esc(L.q||'')}"></div>
+    <select class="sel" data-lf="aba"><option value="">Todas as abas</option>${abas.map(a=>`<option ${L.aba===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+    <select class="sel" data-lf="acao"><option value="">Todas as ações</option>${acoes.map(a=>`<option ${L.acao===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+    <select class="sel" data-lf="cd"><option value="">Todos os CDs</option>${d.cds.map(c=>`<option value="${c.codigo}" ${L.cd===c.codigo?'selected':''}>${c.codigo} · ${esc(c.sigla)}</option>`).join('')}</select>
+    <button class="btn ghost" data-act="loglimpar">${ic('x')} Limpar</button>
+    <div class="sp"></div><span class="muted">${lst.length} registro(s) · aba <b>Log_Contatos</b></span></div>`;
+  h += `<div class="card"><table class="tbl"><thead><tr><th style="width:130px">Data/hora</th><th>Usuário</th><th>Ação</th><th>Aba</th><th>CD</th><th>Campo</th><th>Alteração</th></tr></thead><tbody>`;
+  if (!lst.length) h += `<tr><td colspan="7" class="empty">${d.log.length ? 'Nenhum registro com esses filtros.' : 'Ainda não há alterações registradas.'}</td></tr>`;
+  lst.slice(0, L.lim).forEach(e => {
+    h += `<tr><td><div class="upd"><b>${esc(e.quando)}</b>${esc(rel(e.ts))}</div></td><td><span style="display:inline-flex;gap:6px;align-items:center"><span class="av">${esc(ini(e.quem))}</span>${esc(quem(e.quem))}</span></td>
+      <td><span class="ac ${esc(e.acao)}">${esc(e.acao)}</span></td><td>${esc(e.funcao)}</td><td>${e.cd?cdChip(e.cd):''}</td><td>${esc(e.campo)}<div class="muted">linha ${esc(e.linha)}</div></td>
+      <td class="chg">${e.antes?`<s>${esc(e.antes)}</s>`:''}${e.antes&&e.depois?'<br>':''}${e.depois?`<ins>${esc(e.depois)}</ins>`:''}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  if (lst.length > L.lim) h += `<div style="padding:12px;text-align:center"><button class="btn" data-act="logmais">Mostrar mais</button></div>`;
+  return h + '</div>';
+}
+
+function vTorreCfg(){
+  const T = S.d.torre, q = nrm(S.cBusca);
+  const divs = T.divisoes.filter(d => !q || nrm(d.divisao + ' ' + d.email).indexOf(q) >= 0);
+  const ps = T.pessoas.filter(p => !q || nrm([p.nome, p.funcao, p.divisao, p.email, p.ramal].join(' ')).indexOf(q) >= 0)
+    .slice().sort((a,b) => torreDivs().indexOf(a.divisao) - torreDivs().indexOf(b.divisao) || T.funcoes.indexOf(a.funcao) - T.funcoes.indexOf(b.funcao) || a.nome.localeCompare(b.nome));
+  const mail = (e, dom) => e ? `<span class="mail ${dom?'':'bad'}">${esc(e)}</span>` : '<span class="muted">—</span>';
+  return `<div class="sec2">${ic('tower')} Divisões <span class="muted">· o e-mail do grupo aparece no Assistente e na tela principal</span></div>
+  <div class="card"><table class="tbl"><thead><tr><th style="width:200px">Divisão</th><th>E-mail do grupo</th><th style="width:120px">Integrantes</th><th style="width:60px"></th></tr></thead><tbody>
+    ${divs.map(d => `<tr class="clk" data-act="edtdiv" data-l="${d.linha}"><td><b>${esc(d.divisao)}</b></td><td>${mail(d.email, d.dom)}</td><td>${T.pessoas.filter(p => p.divisao === d.divisao).length}</td><td style="text-align:right"><button class="btn ic" data-act="edtdiv" data-l="${d.linha}" title="Editar">${ic('edit')}</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Nenhuma divisão.</td></tr>'}
+  </tbody></table></div>
+  <div class="sec2" style="margin-top:20px">${ic('users')} Equipe <span class="muted">· ${T.pessoas.length} pessoa(s)</span></div>
+  <div class="card"><table class="tbl"><thead><tr><th>Nome</th><th>Função</th><th>Divisão</th><th>E-mail</th><th>Ramal</th><th style="width:60px"></th></tr></thead><tbody>
+    ${ps.map(p => `<tr class="clk" data-act="edtc" data-l="${p.linha}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.funcao)}</td><td>${esc(p.divisao)}</td><td>${mail(p.email, p.dom)}</td><td><span class="ramal">${esc(p.ramal)||'<span class="muted">—</span>'}</span></td><td style="text-align:right"><button class="btn ic" data-act="edtc" data-l="${p.linha}" title="Editar">${ic('edit')}</button></td></tr>`).join('') || `<tr><td colspan="6" class="empty">${T.pessoas.length ? 'Nenhum contato com essa busca.' : 'Nenhum contato cadastrado. Clique em “Novo contato”.'}</td></tr>`}
+  </tbody></table></div>`;
+}
+
+/* =================== DRAWERS (configurações) =================== */
+let ED = null;
+function abrirDrawer(html){ $('#pn').innerHTML = html; $('#dw').classList.add('open'); const f = $('#pn').querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 60); }
+function fecharDrawer(){ $('#dw').classList.remove('open'); $('#pn').innerHTML = ''; ED = null; }
+/* campo de e-mail: parte do usuário + lista suspensa de domínios */
+function mailField(key, valor, extra){
+  const v = String(valor||'').trim(), at = v.lastIndexOf('@');
+  const user = at >= 0 ? v.slice(0, at) : v, dom = at >= 0 ? v.slice(at + 1).toLowerCase() : '';
+  const doms = S.d.dominios.slice(); if (dom && doms.indexOf(dom) < 0) doms.push(dom);
+  const sel = dom || S.d.dominios[0];
+  return `<div class="mf" data-mf="${key}"><input class="inp mfu" value="${esc(user)}" placeholder="nome.sobrenome" autocomplete="off" ${extra||''}>
+    <select class="inp mfd">${doms.map(d => `<option value="${esc(d)}" ${d===sel?'selected':''}>@${esc(d)}${S.d.dominios.indexOf(d)<0?' (fora do padrão)':''}</option>`).join('')}</select></div>`;
+}
+function mfVal(key){
+  const w = document.querySelector(`[data-mf="${key}"]`); if (!w) return '';
+  const u = w.querySelector('.mfu').value.trim();
+  return u ? (u + '@' + w.querySelector('.mfd').value).toLowerCase() : '';
+}
+/* se a pessoa colar o e-mail inteiro na parte do usuário, separa e escolhe o domínio */
+function mfColar(inp){
+  const v = inp.value, at = v.indexOf('@'); if (at < 0) return;
+  const dom = v.slice(at + 1).trim().toLowerCase(), sel = inp.parentNode.querySelector('.mfd');
+  inp.value = v.slice(0, at).trim();
+  if (!dom) return;
+  if (![...sel.options].some(o => o.value === dom)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(dom)}">@${esc(dom)} (fora do padrão)</option>`);
+  sel.value = dom;
+}
+function mfOnChange(w){
+  const k = w.dataset.mf;
+  if (k === 't') mailHint('tEh', mfVal('t'));
+  else if (k === 'd') mailHint('dEh', mfVal('d'));
+  else if (k[0] === 'p' && ED) { ED.pessoas[+k.slice(1)].email = mfVal(k); validarPessoas(); }
+}
+function mailHint(id, v){
+  const h = $('#' + id); if (!h) return 0;
+  const e = String(v||'').trim().toLowerCase();
+  let cls = '', msg = '';
+  if (!e) { cls = 'warn'; msg = 'Sem e-mail informado'; }
+  else if (!RX_MAIL.test(e)) { cls = 'bad'; msg = 'Formato de e-mail inválido'; }
+  else if (S.d.dominios.indexOf(e.split('@')[1]) < 0) { cls = 'warn'; msg = 'Domínio fora do padrão: ' + e.split('@')[1] + ' — escolha um domínio da lista'; }
+  else msg = '✓ e-mail válido';
+  const u = document.querySelector(`[data-mf="${id === 'tEh' ? 't' : 'd'}"] .mfu`); if (u) u.classList.toggle('bad', cls === 'bad');
+  h.className = 'hint ' + cls; h.textContent = msg; return cls === 'bad' ? 1 : 0;
+}
+function abrirTorre(linha){
+  const T = S.d.torre, r = linha ? T.pessoas.find(p => p.linha === +linha) : null;
+  ED = { tipo:'torre', r };
+  abrirDrawer(`
+  <div class="dh"><div style="flex:1"><h2>${r ? 'Editar contato' : 'Novo contato'} · Torre de Controle</h2><p>${r ? 'Aba "Torre_Controle" · linha ' + r.linha : 'O contato será incluído na aba Torre_Controle'}</p></div>
+    <button class="btn ic" data-act="fechar">${ic('x')}</button></div>
+  <div class="db">
+    <div class="fld"><label>Nome</label><input class="inp" id="tNome" value="${esc(r ? r.nome : '')}" placeholder="Nome completo" autofocus></div>
+    <div class="g2">
+      <div class="fld"><label>Função</label><select class="inp" id="tFunc"><option value="">Selecione…</option>${T.funcoes.map(f => `<option ${r && r.funcao===f?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+      <div class="fld"><label>Divisão</label><select class="inp" id="tDiv"><option value="">Selecione…</option>${T.divisoes.map(d => `<option ${r && r.divisao===d.divisao?'selected':''}>${esc(d.divisao)}</option>`).join('')}</select></div>
+    </div>
+    <div class="fld"><label>E-mail individual</label>${mailField('t', r ? r.email : '')}<div class="hint" id="tEh"></div></div>
+    <div class="fld" style="max-width:200px"><label>Ramal</label><input class="inp" id="tRamal" value="${esc(r ? r.ramal : '')}" inputmode="numeric"></div>
+    <div class="box"><h5>${ic('tower')} E-mail da divisão</h5><div id="tDivMail" class="muted"></div></div>
+  </div>
+  <div class="df">${r ? `<button class="btn dng" data-act="deltc">${ic('trash')} Excluir</button>` : ''}<div class="sp"></div>
+    <button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" data-act="salvartc">${ic('check')} Salvar</button></div>`);
+  mailHint('tEh', mfVal('t')); torreDivMail();
+}
+function torreDivMail(){ const el = $('#tDivMail'); if (!el) return; const d = S.d.torre.divisoes.find(x => x.divisao === $('#tDiv').value);
+  el.innerHTML = !d ? 'Selecione a divisão.' : d.email ? esc(d.email) + ' <span class="muted">· editado em Divisões</span>' : 'Esta divisão ainda não tem e-mail de grupo. Cadastre em Divisões.'; }
+function salvarTorreForm(){
+  const p = { linha: ED.r ? ED.r.linha : null, orig: ED.r ? ED.r.orig : null, nome: $('#tNome').value.trim(), funcao: $('#tFunc').value, divisao: $('#tDiv').value, email: mfVal('t'), ramal: $('#tRamal').value.trim() };
+  if (!p.nome) return toast('Informe o nome.', 'err');
+  if (!p.funcao) return toast('Selecione a função.', 'err');
+  if (!p.divisao) return toast('Selecione a divisão.', 'err');
+  if (mailHint('tEh', p.email)) return toast('Corrija o e-mail antes de salvar.', 'err');
+  enviar('salvarTorre', p);
+}
+function abrirDivisao(linha){
+  const T = S.d.torre, d = T.divisoes.find(x => x.linha === +linha); if (!d) return;
+  const ps = T.pessoas.filter(p => p.divisao === d.divisao);
+  ED = { tipo:'div', r:d };
+  abrirDrawer(`
+  <div class="dh"><div style="flex:1"><h2>Divisão ${esc(d.divisao)}</h2><p>Aba "Torre_Divisoes" · linha ${d.linha}</p></div><button class="btn ic" data-act="fechar">${ic('x')}</button></div>
+  <div class="db">
+    <div class="fld"><label>E-mail do grupo</label>${mailField('d', d.email, 'autofocus')}<div class="hint" id="dEh"></div></div>
+    <div class="fs"><h4>${ic('users')} Integrantes (${ps.length})</h4>
+      ${ps.map(p => `<div class="it" data-act="edtc" data-l="${p.linha}"><div class="pp"><div class="p"><b>${esc(p.nome)}</b><span class="muted">${esc(p.funcao)}</span></div><div class="p"><span class="muted">${esc(p.email||'sem e-mail')}</span></div></div>${ic('edit')}</div>`).join('') || '<div class="muted">Ninguém cadastrado nesta divisão.</div>'}</div>
+  </div>
+  <div class="df"><div class="sp"></div><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" data-act="salvardiv">${ic('check')} Salvar</button></div>`);
+  mailHint('dEh', d.email);
+}
+function salvarDivForm(){
+  const email = mfVal('d');
+  if (email && mailHint('dEh', email)) return toast('Corrija o e-mail antes de salvar.', 'err');
+  enviar('salvarDivisao', { linha: ED.r.linha, orig: ED.r.orig, email });
+}
+function achaReg(fid, linha){ return S.d.fMap[fid].registros.find(r => r.linha === +linha); }
+
+function abrirContato({ f, linha, cd }){
+  const fid = f || (S.d.fMap[S.tab] ? S.tab : S.d.funcoes[0].id);
+  const r = linha ? achaReg(fid, linha) : null;
+  ED = { tipo:'contato', f:fid, r, cd: r ? r.cd : (cd || S.cCd || ''), pessoas: r ? r.pessoas.map(p => ({ nome:p.nome, email:p.email })) : [{ nome:'', email:'' }], ramal: r ? r.ramal : '' };
+  if (!ED.pessoas.length) ED.pessoas.push({ nome:'', email:'' });
+  renderContato();
+}
+function renderContato(){
+  const fn = S.d.fMap[ED.f], r = ED.r;
+  const cdOpts = S.d.cds.filter(c => c.ativo || c.codigo===ED.cd).map(c => `<option value="${c.codigo}" ${ED.cd===c.codigo?'selected':''}>${c.codigo} · ${esc(c.sigla)}${c.ativo?'':' (inativo)'}</option>`).join('');
+  const hist = r ? S.d.log.filter(e => e.funcao===fn.aba && e.cd===r.cd).slice(0, 6) : [];
+  abrirDrawer(`
+  <div class="dh"><div style="flex:1"><h2>${r ? 'Editar contato' : 'Novo contato'}</h2><p>${r ? `Aba "${esc(fn.aba)}" · linha ${r.linha}` : 'A linha será inserida na aba na posição do CD'}</p></div>
+    <button class="btn ic" data-act="fechar">${ic('x')}</button></div>
+  <div class="db">
+    <div class="g2">
+      <div class="fld"><label>Função</label><select class="inp" id="eF" ${r?'disabled':''}>${S.d.funcoes.filter(x=>!x.erro).map(x => `<option value="${x.id}" ${x.id===ED.f?'selected':''}>${esc(x.rotulo)}</option>`).join('')}</select></div>
+      <div class="fld"><label>CD</label><select class="inp" id="eCD"><option value="">Selecione…</option>${cdOpts}</select></div>
+    </div>
+    ${r && r.alertas.length ? `<div class="alrt" style="margin:-4px 0 12px">${r.alertas.map(a => `<span class="tag ${a.nv==='erro'?'erro':a.nv==='aviso'?'alerta':'vago'}" title="${esc(a.m)}">${esc(a.t)}</span>`).join('')}</div>` : ''}
+    <div class="fld"><label>Pessoas nesta posição <span class="muted" style="font-weight:400">· várias pessoas ficam na mesma célula, uma por linha</span></label>
+      <div id="ePess">${ED.pessoas.map((p,i) => pessoaRow(p,i)).join('')}</div>
+      <button class="btn" data-act="addp">${ic('plus')} Adicionar pessoa</button></div>
+    ${fn.temRamal ? `<div class="fld" style="max-width:200px"><label>Ramal</label><input class="inp" id="eRamal" value="${esc(ED.ramal)}" inputmode="numeric" placeholder="ex.: 3101"></div>` : ''}
+    ${r ? `<div class="box"><h5>${ic('clock')} Última atualização</h5>
+      ${r.upd ? `<div><b>${esc(r.upd.quando)}</b> · ${esc(r.upd.quem)} <span class="ac ${esc(r.upd.acao)}">${esc(r.upd.acao)}</span></div>` : '<div class="muted">Sem alterações registradas pelo painel para este CD nesta aba.</div>'}
+      ${hist.length ? `<div class="hist" style="margin-top:10px">${hist.map(e => `<div class="h"><span class="muted">${esc(e.quando)}</span><span><b>${esc(e.campo)}</b> · ${esc(quem(e.quem))}<div class="chg">${e.antes?`<s>${esc(e.antes)}</s> `:''}${e.depois?`→ <ins>${esc(e.depois)}</ins>`:''}</div></span></div>`).join('')}</div>` : ''}
+    </div>` : ''}
+  </div>
+  <div class="df">
+    ${r && r.pessoas.length ? `<button class="btn dng" data-act="vagar">${ic('user')} Marcar vago</button>` : ''}
+    ${r ? `<button class="btn dng" data-act="delrow">${ic('trash')} Excluir linha</button>` : ''}
+    <div class="sp"></div><button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" data-act="salvar">${ic('check')} Salvar</button>
+  </div>`);
+  validarPessoas();
+}
+function pessoaRow(p, i){
+  return `<div class="pr"><div class="hd">Pessoa ${i+1}${ED.pessoas.length>1?`<button data-act="rmp" data-i="${i}" title="Remover">${ic('x')}</button>`:''}</div>
+    <div class="fld"><input class="inp" data-pk="nome" data-i="${i}" value="${esc(p.nome)}" placeholder="Nome completo" ${i===0?'autofocus':''}></div>
+    <div class="fld">${mailField('p' + i, p.email)}<div class="hint" id="h${i}"></div></div></div>`;
+}
+function lerPessoasForm(){ $('#pn').querySelectorAll('[data-pk]').forEach(el => { ED.pessoas[+el.dataset.i][el.dataset.pk] = el.value; }); ED.pessoas.forEach((p,i) => { if (document.querySelector(`[data-mf="p${i}"]`)) p.email = mfVal('p' + i); }); }
+function validarPessoas(){
+  let erros = 0;
+  ED.pessoas.forEach((p,i) => {
+    const w = $('#pn').querySelector(`[data-mf="p${i}"]`), h = $('#h'+i);
+    if (!w || !h) return;
+    const el = w.querySelector('.mfu'), e = mfVal('p' + i);
+    let cls = '', msg = '';
+    if (!e) { if ((ED.pessoas[i].nome||'').trim()) { cls = 'warn'; msg = 'Sem e-mail informado'; } }
+    else if (!RX_MAIL.test(e)) { cls = 'bad'; msg = 'Formato de e-mail inválido'; erros++; }
+    else if (S.d.dominios.indexOf(e.split('@')[1]) < 0) { cls = 'warn'; msg = 'Domínio fora do padrão: ' + e.split('@')[1] + ' — escolha um domínio da lista'; }
+    else msg = '✓ e-mail válido';
+    el.classList.toggle('bad', cls==='bad'); h.className = 'hint ' + cls; h.textContent = msg;
+  });
+  return erros;
+}
+function salvarContato(){
+  lerPessoasForm();
+  const fid = $('#eF').value, cd = $('#eCD').value;
+  if (!cd) return toast('Selecione o CD.', 'err');
+  if (validarPessoas()) return toast('Corrija os e-mails inválidos antes de salvar.', 'err');
+  const p = { funcao: fid, linha: ED.r ? ED.r.linha : null, orig: ED.r ? ED.r.orig : null, cd, pessoas: ED.pessoas.filter(x => x.nome.trim() || x.email.trim()), ramal: $('#eRamal') ? $('#eRamal').value : '' };
+  if (!ED.r) {
+    const ja = (S.d.porCD[cd]||{})[fid];
+    if (ja && ja.length) return confirmar('CD já tem linha nesta aba', `O CD ${cd} já possui ${ja.length} linha(s) em "${S.d.fMap[fid].aba}". Incluir mais uma linha mesmo assim?`, 'Incluir mesmo assim').then(ok => ok && enviar('salvarContato', p));
+  }
+  enviar('salvarContato', p);
+}
+function enviar(fn, p){
+  const pn = $('#pn'), btns = [...pn.querySelectorAll('button')];
+  const b = pn.querySelector('[data-act="salvar"],[data-act="salvarcd"],[data-act="salvartc"],[data-act="salvardiv"]'), antes = b ? b.innerHTML : '';
+  btns.forEach(x => x.disabled = true);
+  if (b) b.innerHTML = '<span class="spin sm"></span> Salvando dados…';
+  api(fn, p, S.auth).then(res => { S.d = prep(res.dados); limparSelOrfa(); fecharDrawer(); render(); toast(res.msg, 'ok'); })
+    .catch(e => { btns.forEach(x => x.disabled = false); if (b) b.innerHTML = antes; toast(e && e.message || String(e), 'err'); });
+}
+
+function abrirCD(cod, novo){
+  const c = novo ? { codigo: cod || '', sigla: cod && S.d.orfaos[cod] ? S.d.orfaos[cod].replace(/^\d+\s*/,'') : '', descricao:'', uf:'', ativo:true } : S.d.cdMap[cod];
+  if (!c) return toast('CD não encontrado na configuração.', 'err');
+  ED = { tipo:'cd', novo:!!novo, c };
+  const fs = S.d.funcoes, por = S.d.porCD[c.codigo] || {};
+  const u = novo ? null : ultCD(c.codigo);
+  abrirDrawer(`
+  <div class="dh"><div style="flex:1"><h2>${novo ? 'Novo CD' : `<code style="font:600 14px var(--mono);color:var(--tx3)">${c.codigo}</code> ${esc(c.sigla)}`}</h2>
+    <p>${novo ? 'Cadastre o CD para usá-lo em todas as abas de função' : (u ? 'Última alteração ' + esc(u.quando) + ' por ' + esc(quem(u.quem)) : 'Sem alterações registradas')}</p></div>
+    <button class="btn ic" data-act="fechar">${ic('x')}</button></div>
+  <div class="db">
+    <div class="g3">
+      <div class="fld"><label>Código</label><input class="inp" id="cCod" value="${esc(c.codigo)}" ${novo?'autofocus':'disabled'} maxlength="3" placeholder="000" inputmode="numeric" style="font-family:var(--mono)"></div>
+      <div class="fld"><label>Sigla</label><input class="inp" id="cSig" value="${esc(c.sigla)}" placeholder="ex.: CT-NE1" ${novo?'':'autofocus'}></div>
+      <div class="fld"><label>UF</label><input class="inp" id="cUF" value="${esc(c.uf)}" maxlength="2" placeholder="CE"></div>
+    </div>
+    <div class="fld"><label>Descrição / cidade</label><input class="inp" id="cDesc" value="${esc(c.descricao)}" placeholder="ex.: CD Fortaleza"></div>
+    <div class="fld"><label class="tg"><input type="checkbox" id="cAtv" ${c.ativo?'checked':''}><i></i><span>CD ativo</span></label>
+      <div class="hint">CDs inativos não aparecem na tela principal.</div></div>
+    <label class="ck"><input type="checkbox" id="cPad"> <span><b>Padronizar a coluna EMPRESA</b> em todas as abas para “<span id="cRot">${esc(c.codigo+' '+c.sigla)}</span>”</span></label>
+    <label class="ck"><input type="checkbox" id="cLin" ${novo?'checked':''}> <span><b>Criar linha vaga</b> nas abas de função onde este CD ainda não aparece</span></label>
+    ${novo ? '' : `<div class="fs"><h4>${ic('users')} Contatos deste CD</h4>
+      ${fs.map(f => { const rs = por[f.id];
+        if (!rs) return `<div class="it" data-act="novo" data-f="${f.id}" data-cd="${c.codigo}" style="border-style:dashed">${stIcon('vago')}<div class="pp"><span class="muted">${esc(f.rotulo)} — sem linha nesta aba</span></div>${ic('plus')}</div>`;
+        return rs.map(r => `<div class="it" data-act="edit" ${rk(r)}>${stIcon(r.status)}<div class="pp"><div class="p">${fnTag(f)}${f.temRamal&&r.ramal?`<span class="ramal">${ic('phone')}${esc(r.ramal)}</span>`:''}</div>
+          ${r.pessoas.length ? r.pessoas.map(p => `<div class="p"><b>${esc(p.nome||'(sem nome)')}</b><span class="muted">${esc(p.email)}</span></div>`).join('') : '<em>Posição vaga</em>'}</div>${ic('edit')}</div>`).join('');
+      }).join('')}</div>`}
+  </div>
+  <div class="df">${novo ? '' : `<button class="btn dng" data-act="delcd">${ic('trash')} Excluir CD</button>`}<div class="sp"></div>
+    <button class="btn" data-act="fechar">Cancelar</button><button class="btn pri" data-act="salvarcd">${ic('check')} Salvar CD</button></div>`);
+}
+function salvarCDForm(){
+  const p = { novo: ED.novo, codigo: $('#cCod').value.trim(), sigla: $('#cSig').value.trim(), descricao: $('#cDesc').value.trim(), uf: $('#cUF').value.trim(),
+    ativo: $('#cAtv').checked, padronizar: $('#cPad').checked, criarLinhas: $('#cLin').checked };
+  if (!/^\d{1,3}$/.test(p.codigo)) return toast('Código deve ter até 3 dígitos.', 'err');
+  if (!p.sigla) return toast('Informe a sigla.', 'err');
+  enviar('salvarCD', p, p.criarLinhas || p.padronizar ? 'Salvando CD e atualizando as abas…' : 'Salvando CD…');
+}
+
+/* =================== EVENTOS =================== */
+document.addEventListener('click', e => {
+  if (e.target.isConnected) { const dd = e.target.closest('[data-dd]'), fechadas = msFecharTodas(dd ? dd.dataset.dd : null);
+    if (fechadas.some(k => k[0] !== 'w')) renderTop(); if (fechadas.some(k => k[0] === 'w')) renderWiz(); }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, ds = el.dataset;
+  switch (a) {
+    /* tela principal */
+    case 'ms-tg': { const k = ds.key; MS[k].open = !MS[k].open; MS[k].q = ''; MS[k].foco = true; msRefresh(k); MS[k].foco = false; break; }
+    case 'ms-ok': MS[ds.key].open = false; MS[ds.key].q = ''; msRefresh(ds.key); break;
+    case 'ms-all': { const k = ds.key, q = nrm(MS[k].q); msItems(k).filter(i => !q || nrm([i.code,i.label,i.sub].join(' ')).indexOf(q) >= 0).forEach(i => msSet(k).add(i.v)); MS[k].foco = true; msRefresh(k); MS[k].foco = false; break; }
+    case 'ms-none': msSet(ds.key).clear(); msRefresh(ds.key); break;
+    case 'ms-rm': msSet(ds.key).delete(ds.v); msRefresh(ds.key); break;
+    case 'limparfiltros': S.cds.clear(); S.fns.clear(); S.dvs.clear(); S.tfs.clear(); renderTop(); renderView(); break;
+    case 'aba': S.aba = ds.t; msFecharTodas(); renderTop(); renderView(); $('#view').scrollTop = 0; break;
+    case 'wiz': abrirWiz(); break;
+    case 'selvis': (S.aba==='torre' ? torreKeys((d,k) => k === 'grp') : visKeys()).forEach(p => S.sel.set(p.k, p.email.trim().toLowerCase())); syncSel(); syncBar(); break;
+    case 'limparsel': S.sel.clear(); syncSel(); syncBar(); break;
+    case 'copiarsel': copiarSel(); break;
+    case 'cfg': abrirLogin(); break;
+    /* configurações */
+    case 'sair': sairCfg(); break;
+    case 'tab': S.tab = ds.t; S.status = 'todos'; renderTop(); renderView(); $('#view').scrollTop = 0; break;
+    case 'st': S.status = ds.k; renderTop(); renderView(); break;
+    case 'edit': abrirContato({ f: ds.f, linha: +ds.l }); break;
+    case 'novo': abrirContato({ f: ds.f, cd: ds.cd }); break;
+    case 'cd': abrirCD(ds.cd); break;
+    case 'novocd': abrirCD(ds.cd || '', true); break;
+    case 'fechar': fecharDrawer(); break;
+    case 'reload': S.d ? carregar('', true) : carregar(); break;
+    case 'novotc': abrirTorre(null); break;
+    case 'edtc': abrirTorre(ds.l); break;
+    case 'edtdiv': abrirDivisao(ds.l); break;
+    case 'salvartc': salvarTorreForm(); break;
+    case 'salvardiv': salvarDivForm(); break;
+    case 'deltc': confirmar('Excluir contato?', `${ED.r.nome} será removido da Torre de Controle. Isso fica registrado no log.`, 'Excluir', true)
+        .then(ok => ok && enviar('excluirTorre', { linha: ED.r.linha, orig: ED.r.orig })); break;
+    case 'cfglimpar': S.cBusca = ''; S.cCd = ''; S.status = 'todos'; renderTop(); renderView(); break;
+    case 'loglimpar': S.log = { aba:'', acao:'', cd:'', q:'', lim:200 }; renderView(); break;
+    case 'logmais': S.log.lim += 200; renderView(); break;
+    case 'addp': lerPessoasForm(); ED.pessoas.push({ nome:'', email:'' }); $('#ePess').innerHTML = ED.pessoas.map((p,i) => pessoaRow(p,i)).join(''); validarPessoas(); $('#pn').querySelector(`[data-pk="nome"][data-i="${ED.pessoas.length-1}"]`).focus(); break;
+    case 'rmp': lerPessoasForm(); ED.pessoas.splice(+ds.i, 1); $('#ePess').innerHTML = ED.pessoas.map((p,i) => pessoaRow(p,i)).join(''); validarPessoas(); break;
+    case 'salvar': salvarContato(); break;
+    case 'salvarcd': salvarCDForm(); break;
+    case 'vagar': confirmar('Marcar posição como vaga?', 'Nome e e-mail serão apagados; a linha do CD (e o ramal) continuam na aba.', 'Marcar vago', true)
+        .then(ok => ok && enviar('excluirContato', { funcao: ED.r.f, linha: ED.r.linha, orig: ED.r.orig, modo:'vago' }, 'Atualizando…')); break;
+    case 'delrow': confirmar('Excluir a linha?', `A linha ${ED.r.linha} da aba "${ED.r.aba}" será removida da planilha. Isso fica registrado no log.`, 'Excluir linha', true)
+        .then(ok => ok && enviar('excluirContato', { funcao: ED.r.f, linha: ED.r.linha, orig: ED.r.orig, modo:'excluir' }, 'Excluindo…')); break;
+    case 'delcd': confirmar('Excluir CD da configuração?', 'Só é possível se nenhuma aba de função tiver linhas deste CD. Para CDs desativados, prefira desmarcar “CD ativo”.', 'Excluir CD', true)
+        .then(ok => ok && enviar('excluirCD', ED.c.codigo, 'Excluindo CD…')); break;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k && t.checked && t.dataset.k.indexOf('TP|') === 0) { t.checked = false; confirmarIndividual(t.dataset.k); return; }
+  if (t.dataset.k) { t.checked ? S.sel.set(t.dataset.k, t.dataset.e.trim().toLowerCase()) : S.sel.delete(t.dataset.k); syncSel(); syncBar(); return; }
+  if (t.dataset.col) { toggleGrupo(visKeys((c,f) => f === t.dataset.col)); return; }
+  if (t.dataset.rowcb) { toggleGrupo(visKeys(c => c === t.dataset.rowcb)); return; }
+  if (t.dataset.tcol) { toggleGrupo(torreKeys((d,k) => k === t.dataset.tcol)); return; }
+  if (t.dataset.trow) { toggleGrupo(torreKeys((d,k) => d === t.dataset.trow && k === 'grp')); return; }
+  if (t.dataset.ms) { const k = t.dataset.ms; t.checked ? msSet(k).add(t.dataset.v) : msSet(k).delete(t.dataset.v); const sc = (document.querySelector(`[data-dd="${k}"] .ddl`)||{}).scrollTop; MS[k].foco = !!MS[k].q; msRefresh(k); MS[k].foco = false; const l = document.querySelector(`[data-dd="${k}"] .ddl`); if (l && sc) l.scrollTop = sc; return; }
+  if (t.id === 'ccd') { S.cCd = t.value; renderView(); }
+  if (t.dataset.lf) { S.log[t.dataset.lf] = t.value; S.log.lim = 200; renderView(); }
+  if (t.id === 'eF' && ED) { lerPessoasForm(); ED.f = t.value; ED.cd = $('#eCD').value; renderContato(); }
+  if (t.id === 'eCD' && ED) ED.cd = t.value;
+  if (t.id === 'tDiv') torreDivMail();
+  if (t.classList && t.classList.contains('mfd')) mfOnChange(t.closest('.mf'));
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { clearTimeout(window._qt); window._qt = setTimeout(() => { S.busca = t.value.trim(); renderView(); }, 160); }
+  if (t.dataset.msq) { const k = t.dataset.msq, dd = t.closest('[data-dd]'); MS[k].q = t.value; dd.querySelector('.ddl').innerHTML = msList(k); dd.querySelector('[data-act="ms-all"]').textContent = t.value ? 'Marcar filtradas' : 'Marcar todas'; }
+  if (t.id === 'cq') { clearTimeout(window._cq); window._cq = setTimeout(() => { S.cBusca = t.value.trim(); renderView(); }, 160); }
+  if (t.id === 'logq') { clearTimeout(window._lq); window._lq = setTimeout(() => { S.log.q = t.value.trim(); S.log.lim = 200; const pos = t.selectionStart; renderView(); const n = $('#logq'); n.focus(); n.setSelectionRange(pos,pos); }, 200); }
+  if (t.classList && t.classList.contains('mfu')) { mfColar(t); mfOnChange(t.closest('.mf')); }
+  if (t.dataset.pk && ED) { ED.pessoas[+t.dataset.i][t.dataset.pk] = t.value; if (t.dataset.pk==='email') validarPessoas(); }
+  if ((t.id === 'cSig' || t.id === 'cCod') && $('#cRot')) $('#cRot').textContent = ('000' + ($('#cCod').value.replace(/\D/g,'')||'')).slice(-3) + ' ' + $('#cSig').value.trim().toUpperCase();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (W && document.body.contains(W.m) && document.querySelectorAll('.mdl').length === 1) { if (MS.wcd.open || MS.wfn.open) { msFecharTodas(); renderWiz(); } else { W.m.remove(); W = null; } return; } if (document.querySelector('.mdl')) return; if ($('#dw').classList.contains('open')) return fecharDrawer(); if (msFecharTodas().length) renderTop(); }
+  if (e.key === '/' && S.modo === 'main' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && ED) { e.preventDefault(); ({ cd:salvarCDForm, torre:salvarTorreForm, div:salvarDivForm })[ED.tipo] ? ({ cd:salvarCDForm, torre:salvarTorreForm, div:salvarDivForm })[ED.tipo]() : salvarContato(); }
+});
+
+carregar();
+</script>
+<script src="../../shared/demo-bar.js"></script>
+</body>
+</html>

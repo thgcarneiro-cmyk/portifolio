@@ -1,0 +1,13 @@
+/* Telas de abertura: só uma barrinha de carregamento */
+#splash > :not(#splashErr):not(.err),
+#dropzone.landing > :not(#err):not(.err):not(p:has(#btnRetry)),
+#loading .ld > * { display: none !important; }
+#splash::after, #dropzone.landing::after, #loading .ld::after, .ctbar {
+  content: ""; display: block; width: 240px; max-width: 70vw; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, transparent 0 0) , #DCE8F2; position: relative; overflow: hidden;
+  background-image: linear-gradient(90deg, #0B3A5C, #1E5F8E); background-size: 40% 100%; background-repeat: no-repeat;
+  animation: ctbar 1.1s ease-in-out infinite;
+}
+#splash:has(#splashErr:not(:empty))::after, #dropzone.landing:has(#err:not(:empty))::after { display: none; }
+.ctbar-wrap { display: flex; justify-content: center; align-items: center; min-height: 50vh; }
+@keyframes ctbar { 0% { background-position: -100% 0; } 100% { background-position: 250% 0; } }

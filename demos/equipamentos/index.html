@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos de Responsabilidade · Coletores · Control Tower (demo)</title>
+<style>
+:root{--azul:#0B3A5C;--azul2:#1E5F8E;--azul3:#6E9CC2;--azul4:#DCE8F2;--azul5:#F2F7FB;--vermelho:#CB2028;--verde:#2E9A4F;--cinza:#9AA1A4;--text:#16222C;--muted:#64707A;--line:#E1E7EC;--line2:#EEF2F5;--num:Consolas,"Cascadia Mono",monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:14px "Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text)}
+.hidden{display:none!important}.num{font-family:var(--num)}.sp{flex:1}.muted{color:var(--muted)}
+header{background:#fff;border-bottom:3px solid var(--azul);padding:12px 22px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+.hlogo{height:40px;width:auto}header .bar{width:2px;align-self:stretch;background:var(--azul4)}
+header h1{font-size:17px;margin:0;color:var(--azul);flex:1}header h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.tabs:empty{display:none}.tabs{display:flex;gap:4px;background:var(--azul5);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:7px 16px;border-radius:7px;font-weight:700;font-size:13px;color:var(--azul);cursor:pointer}.tab.on{background:var(--azul);color:#fff}
+.tab.pulse:not(.on){background:var(--vermelho);color:#fff;animation:pl 1s ease-in-out infinite}@keyframes pl{50%{background:#F8C9CB;color:var(--vermelho)}}
+main{padding:16px 22px;max-width:1600px;margin:0 auto}
+.btn{background:var(--azul);color:#fff;border:0;text-decoration:none;display:inline-block;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit}.btn.red{background:var(--vermelho)}.btn.ghost{background:#fff;color:var(--azul);border:1px solid var(--line)}.btn.sm{padding:4px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+.btn.icon{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}.btn.icon svg{width:18px;height:18px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;background:var(--azul5);padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:14px}
+.filters label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px;font-weight:600}
+select,input,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:14px inherit;font-family:inherit}
+.filters select,.filters input,.filters .btn{height:36px}.filters .btn{padding-top:0;padding-bottom:0}
+#fCd{width:230px;font-weight:700;color:var(--azul);border-color:var(--azul3)}#q{width:190px}#fF{width:160px}#fS{width:120px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:8px 10px;cursor:pointer}.kpi .v{font:700 22px/1.1 var(--num);color:var(--c)}.kpi .l{font-size:11.5px;font-weight:600}.kpi.on{outline:2px solid var(--azul)}
+.kpi.alerta{background:#FDECEC;animation:al 1.4s ease-in-out infinite}@keyframes al{50%{background:#F8C9CB}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.card>h2{color:var(--azul);font-size:15px;margin:0;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.sub{font-weight:400;color:var(--muted);font-size:12px}
+.cbody{padding:12px 16px}.twrap{overflow-x:auto}.empty{padding:22px;text-align:center;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--azul5);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}tr.r{cursor:pointer}tr.r:hover td{background:var(--azul5)}tr.lt td{background:#FDECEC}tr.lt:hover td{background:#F8DADC}tr.dn td{opacity:.6}
+.bd{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.tm{font-size:11.5px;color:var(--muted);margin-top:3px}
+#modal,#modal2{position:fixed;inset:0;background:rgba(11,58,92,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}#modal2{z-index:60}
+.mb{background:#fff;border-radius:14px;border-top:6px solid var(--azul);width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px 22px}.mb.wide{width:min(1000px,100%)}.mb h3{margin:0 0 14px;color:var(--azul);display:flex;align-items:center;gap:10px}.mb h4{margin:18px 0 8px;color:var(--azul)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.fg .w2{grid-column:1/-1}.fg label{display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}.fg input,.fg select,.fg textarea{width:100%}.fg textarea{min-height:64px}
+.fg input[type=file]{padding:6px;background:var(--azul5)}
+.fs{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;background:var(--azul5)}.fs legend{font-weight:700;color:var(--azul);padding:0 6px;font-size:13px}
+.chk{display:flex;gap:16px;flex-wrap:wrap;padding:6px 0}.fg label.ck{display:inline-flex;gap:6px;align-items:center;text-transform:none;font-size:13px;color:var(--text);margin:0;cursor:pointer}.fg label.ck input{width:auto}
+.req{color:var(--vermelho)}
+.mf{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.err{color:var(--vermelho);font-weight:600;font-size:13px;margin-top:10px;white-space:pre-wrap}
+.vw{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0}.vw dt{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;padding-top:2px}.vw dd{margin:0}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}@media(max-width:780px){.tg{grid-template-columns:1fr}.fg{grid-template-columns:1fr}}
+.tcard{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:10px 12px}
+.tcard h5{margin:0 0 8px;color:var(--azul);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ev{border-left:3px solid var(--azul3);background:var(--azul5);border-radius:6px;padding:6px 10px;margin-top:6px;font-size:12.5px}.ev.cur{border-left-color:var(--c)}
+.ev .mt{color:var(--muted);font-size:11.5px;margin-top:3px}.ev .d{white-space:pre-wrap}
+.cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cdc{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer}.cdc:hover{box-shadow:0 4px 14px rgba(11,58,92,.14)}
+.cdc b.t{color:var(--azul);font-size:14px}.cdc .row{display:flex;justify-content:space-between;font-size:12px;margin-top:3px}.cdc .row span:last-child{font-family:var(--num);font-weight:700}
+.prog{height:8px;background:#F8C9CB;border-radius:4px;overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:var(--verde)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:0 14px;height:34px;font-weight:600;color:var(--azul);cursor:pointer;font-family:inherit}.seg button.on{background:var(--azul);color:#fff}
+.cfg-form{border:1px solid var(--azul3);background:var(--azul5);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:600;background:#E3F4E8;color:#1D6B36}.tag.off{background:#EEF0F1;color:#6B7378}
+tr.off td{color:var(--cinza)}
+.load{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted)}
+.spin{width:38px;height:38px;border:4px solid var(--azul4);border-top-color:var(--azul);border-radius:50%;animation:gr 1s linear infinite}@keyframes gr{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--azul);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:90}.toast.on{opacity:1}
+.addl{display:flex;gap:8px;margin-top:10px}.addl input{flex:1}
+.btn.gerar{background:#2E9A4F;color:#fff;position:relative;overflow:hidden}.btn.gerar:hover{background:#268443}
+.btn.gerar::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);transform:skewX(-20deg);animation:cint 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes cint{0%,62%{left:-60%}100%{left:130%}}.btn.gerar:disabled::after{animation:none}
+@media (prefers-reduced-motion:reduce){.btn.gerar::after{animation:none}}
+input.inv,select.inv,textarea.inv,.chk.inv{border-color:var(--vermelho)!important;background:#FDECEC}input.okc{border-color:#2E9A4F}.chk.inv{border:1px solid;border-radius:8px;padding:6px 8px}
+.cpfmsg{font-size:11.5px;color:var(--vermelho);font-weight:600;margin-top:3px}
+.trm-zoom{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:8px}.trm-zoom b{font:600 12px var(--num);min-width:46px;text-align:center;color:var(--azul)}
+.mb.xwide{width:min(1320px,100%)}.trm{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:18px;align-items:start}@media(max-width:900px){.trm{grid-template-columns:1fr}}
+.trm-prev{background:#E9EEF2;border-radius:10px;padding:14px;max-height:68vh;overflow:auto}.trm-prev svg{display:block;margin:0 auto;height:auto;box-shadow:0 4px 18px rgba(11,58,92,.18)}
+#printArea{display:none}
+@media print{@page{size:A4;margin:0}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing #printArea svg{width:210mm;height:297mm;display:block}}
+.aviso{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FDECEC;border:1px solid #F3B7BA;border-left:5px solid var(--vermelho);border-radius:10px;padding:9px 14px;margin-bottom:12px;font-size:13px}
+tr.flash td{animation:fl 1s ease-in-out 3}@keyframes fl{50%{background:#F8C9CB}}
+.cdc .row.pk{cursor:pointer;border-radius:4px;margin:3px -4px 0;padding:0 4px}.cdc .row.pk:hover{background:#FDECEC}
+.modo{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}.modo b{color:var(--azul)}
+.modo .chip{background:var(--azul5);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;display:flex;gap:8px;align-items:center}
+.modo .chip.torre{background:#FFF6E5;border-color:#F0C36D}
+.entrada{text-align:center}.entrada select{width:100%;font-size:15px;font-weight:700;color:var(--azul);border-color:var(--azul3);padding:10px}
+.entrada .ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:18px 0 12px}.entrada .ou:before,.entrada .ou:after{content:'';flex:1;border-top:1px solid var(--line)}
+.modo .quem{display:flex;flex-direction:column;line-height:1.15;text-align:left}.modo .quem small{font-size:11px;color:var(--muted)}
+.entrada .e1{grid-template-columns:1fr;text-align:left}.entrada .e1 select{font-size:14px}
+.lnk{background:none;border:0;color:var(--azul2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-family:inherit;font-weight:600;font-size:12.5px;margin-top:10px;padding:4px}.lnk:hover{color:var(--vermelho)}
+.okm{color:#1D6B36;font-weight:600;font-size:13px;margin-top:8px}.okm:empty{display:none}
+tr.adm td{background:#FFF8EA}#lDe,#lAte{width:140px}#lU{width:190px}#lCd{width:120px}#lA{width:230px}#lq{width:170px}tr.neg td:nth-child(5){color:var(--vermelho);font-weight:600}
+.btn.busy{cursor:progress;opacity:.85}.btn.busy::before{content:'';display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gr .8s linear infinite}
+.btn.dest{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;width:100%;margin:12px 0 6px;padding:12px 16px;font-size:15px;border-radius:10px;box-shadow:0 4px 14px rgba(11,58,92,.25)}
+.btn.dest .mais{font-size:20px;line-height:1;font-weight:800}.btn.dest small{flex-basis:100%;font-weight:400;font-size:11.5px;opacity:.85;text-align:center}
+.btn.dest:hover{filter:brightness(1.12)}
+.btn.brilho{position:relative;overflow:hidden}.btn.brilho::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:cint 3.2s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.btn.brilho::after{animation:none}}
+select:disabled{background:var(--azul5);opacity:1;color:var(--azul)}
+.sl{color:var(--azul2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:600}.sl:hover{color:var(--vermelho)}
+.filters .acoes{position:relative;margin-left:auto}.filters .acoes>.btn{min-width:120px}.acoes .seta{display:inline-block;margin-left:8px;transition:transform .2s}.acoes.on .seta{transform:rotate(180deg)}
+.acoes-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(11,58,92,.18);padding:8px;flex-direction:column;gap:6px;min-width:300px}
+.acoes.on .acoes-menu{display:flex;animation:abre .15s ease-out}@keyframes abre{from{opacity:0;transform:translateY(-4px)}}
+.acoes-menu .btn{height:38px;width:100%;text-align:left;white-space:nowrap}.btn.verde{background:#2E9A4F}.btn.verde:hover{background:#268443}
+.xfechar{border:1px solid var(--line);background:#fff;color:var(--muted);width:34px;height:34px;border-radius:8px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;flex:none}.xfechar:hover{background:#FDECEC;color:var(--vermelho);border-color:#F3B7BA}
+.cfgw{position:relative}.cfgw.on .acoes-menu{display:flex;animation:abre .15s ease-out;min-width:240px}#btnCfg.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.roxo{background:#6B4FA0}.btn.roxo:hover{background:#5A4188}.acoes-menu .btn .bd{margin-left:6px;background:#fff;color:#CB2028}
+.fgrid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fthumb{position:relative;width:120px;height:120px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--azul5);display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+.fthumb img{width:100%;height:100%;object-fit:cover}.fthumb .xfechar{position:absolute;top:4px;right:4px;width:26px;height:26px;font-size:12px}.fthumb.carr{cursor:default}.fthumb .spin{width:22px;height:22px;border-width:3px}
+.fthumb.mini{width:56px;height:56px;border-radius:6px;cursor:zoom-in}.fthumb.mini .spin{width:16px;height:16px;border-width:2px}.fthumb.vazio{width:56px;height:56px;border-radius:6px;font-size:10px;color:var(--muted);text-align:center;cursor:default;line-height:1.2}
+.galeria{display:flex;align-items:center;gap:12px;justify-content:center}.gimg{flex:1;min-height:300px;display:flex;align-items:center;justify-content:center}.gimg img{max-width:100%;max-height:72vh;border-radius:8px}
+.gseta{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--azul);font-size:30px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(11,58,92,.15);padding:0 0 4px}.gseta:hover{background:var(--azul);color:#fff}
+.gpontos{display:flex;gap:8px;justify-content:center;margin-top:12px}.gpontos button{width:10px;height:10px;border-radius:50%;border:0;background:var(--azul4);cursor:pointer;padding:0}.gpontos button.on{background:var(--azul)}
+.cdet{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:780px){.cdet{grid-template-columns:1fr}}
+.cdc .hint{font-size:11px;color:var(--vermelho);font-weight:600;margin-top:6px}
+</style>
+<link rel="stylesheet" href="../../shared/loadbar.css">
+</head>
+<body>
+<header>
+<svg class="hlogo" viewBox="0 0 900 295"></svg>
+<div class="bar"></div>
+<h1>Termos de Responsabilidade · Coletores</h1>
+<div id="modo" class="modo"></div>
+<div class="tabs" id="tabs"></div>
+<div class="cfgw hidden" id="cfgW"><button class="btn ghost icon" id="btnCfg" title="Histórico de uso e Configurações" aria-haspopup="true" aria-expanded="false" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="acoes-menu"><button class="btn ghost" id="cfgHist">🕘 Histórico de uso</button><button class="btn ghost" id="cfgCfg">⚙ Configurações <small class="muted">(pede senha)</small></button></div></div>
+</header>
+<main id="main"><div class="ctbar-wrap"><div class="ctbar"></div></div></main>
+<div id="modal" class="hidden"></div>
+<div id="modal2" class="hidden"></div>
+<div class="toast" id="toast"></div>
+<script src="../../shared/rng.js"></script>
+<script src="../../shared/mock-gas.js"></script>
+<script src="backend.js"></script>
+<script>
+"use strict";
+/* ================= utilitários ================= */
+const $=s=>document.querySelector(s);
+const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'), p3=n=>String(n).padStart(3,'0');
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const fd=s=>s&&/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';
+const fdh=s=>s&&s.length>=16?fd(s)+' '+s.slice(11,16):fd(s);
+const cpfFmt=c=>c&&c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):(c||'');
+const cpfMask=c=>c&&c.length===11?'***.'+c.slice(3,6)+'.'+c.slice(6,9)+'-**':'';
+const cnpjFmt=c=>(c||'').padStart(14,'0').replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+const sem=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const has=(txt,q)=>!q||sem(txt).includes(sem(q));
+const bd=(t,c)=>`<span class="bd" style="background:${c}">${h(t)}</span>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+const MAX_PDF=5*1024*1024;
+const ST_COR={Assinado:'#2E9A4F',Pendente:'#CB2028',Devolvido:'#9AA1A4','Não devolvido':'#B45309','Em manutenção':'#6B4FA0'};
+const TERMO='Termo de Responsabilidade';
+const ASSINA=['Termo assinado','Novo termo assinado','Troca de equipamento'];
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+/* ================= servidor ================= */
+const gsOk=()=>typeof google!=='undefined'&&google.script&&google.script.run;
+/* Toda chamada leva o contexto de acesso {tok} (sessão do usuário que entrou com a senha) */
+let CTX=null,MODO='',USR={};
+function api0(fn,...args){return new Promise((ok,err)=>{
+  if(!gsOk())return err(new Error('Abra o painel pelo link do app da Web do Apps Script.'));
+  google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{
+    /* o Apps Script entrega a mensagem com prefixo ("Error: ", "Exception: "): tira antes de interpretar */
+    const m=String((e&&e.message)||e).replace(/^(?:(?:Uncaught\s+)?(?:Script)?(?:Error|Exception|Erro|Exceção)\s*:\s*)+/i,'');
+    if(/^SESSAO_EXPIRADA/.test(m)){sessaoFim();setTimeout(()=>entrada(m.replace(/^\w+: ?/,'')),50)}
+    else if(/^TROCAR_SENHA/.test(m))setTimeout(()=>trocarSenhaV(true),50);
+    err(new Error(m.replace(/^(SESSAO_EXPIRADA|TROCAR_SENHA|TERMO_NAO_ENCONTRADO|DIVERGÊNCIA): ?/,'')))})[fn](...args)})}
+const api=(fn,...args)=>api0(fn,CTX,...args);
+
+/* ================= estado ================= */
+let D=null,EV={},INFO=new Map(),tab='unidade',TAB_INI=false,CD=+LS('termosCd')||null,FLASH=false;
+const F={q:'',f:'',s:'Ativo'};let K='';
+const cdsAtivos=()=>D.cds.filter(c=>c.ativo&&c.cidade).sort((a,b)=>a.cod-b.cod);
+const cdLabel=c=>c?p3(c.cod)+' '+c.sigla+' · '+c.cidade+(c.uf?'/'+c.uf:''):'';
+const cdDe=cod=>D.cds.find(c=>c.cod===+cod);
+
+/* situação do Termo de Responsabilidade a partir do histórico (o último evento manda; correção só corrige os dados).
+   Registros antigos (COLETOR / ACESSORIOS separados) entram no mesmo termo. */
+function estado(evs){
+  const o={st:'Pendente',data:'',serie:'',aces:'',fileId:'',arquivo:'',evs:[]};
+  for(const e of evs){ if(e.termo==='CADASTRO')continue; o.evs.push(e);
+    if(ASSINA.includes(e.tipo)){o.st='Assinado';o.data=e.data;o.fileId=e.fileId;o.arquivo=e.arquivo;
+      if(e.termo!=='ACESSORIOS')o.serie=e.serie;if(e.termo!=='COLETOR')o.aces=e.acessorios}
+    else if(e.tipo==='Devolução do equipamento'){o.st='Devolvido';o.data=e.data}
+    else if(e.tipo==='Equipamento não devolvido'){o.st='Não devolvido';o.data=e.data}
+    else if(e.tipo==='Enviado para manutenção'){o.st='Em manutenção'}
+    else if(e.tipo==='Retorno de manutenção'){o.st='Assinado';if(e.serie)o.serie=e.serie}
+    else if(e.tipo==='Recolhido ao estoque'){o.st='Devolvido';o.data=e.data}
+    else if(e.tipo==='Correção'){if(e.data)o.data=e.data;if(e.serie)o.serie=e.serie;if(e.acessorios)o.aces=e.acessorios;if(e.fileId){o.fileId=e.fileId;o.arquivo=e.arquivo}} }
+  return o}
+function setDados(d){
+  D=d;EV={};INFO=new Map();
+  for(const e of D.eventos.slice().sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:0))(EV[e.colab]=EV[e.colab]||[]).push(e);
+  for(const c of D.colabs){const ev=EV[c.id]||[],t=estado(ev);
+    INFO.set(c.id,{t,cad:ev.filter(e=>e.termo==='CADASTRO'),pend:c.situacao!=='Inativo'&&t.st==='Pendente',
+      nd:t.st==='Não devolvido'||(c.situacao==='Inativo'&&t.st==='Assinado')})} /* nd = equipamento não devolvido (ou desligado sem registro de devolução) */
+  D.chamados=D.chamados||[];D.defeitos=D.defeitos||[];D.coletores=D.coletores||[];D.colHist=D.colHist||[];D.tratativas=D.tratativas||[];D.modelos=D.modelos||[];D.prazo=D.prazo||30;marcaDuplicidades();
+  if(CD&&!cdsAtivos().some(c=>c.cod===CD))CD=null}
+const ativo=c=>c.situacao!=='Inativo';
+
+/* ================= render ================= */
+function tabsR(){const pend=D?D.colabs.some(c=>{const i=INFO.get(c.id);return i.pend||i.nd||i.dupN}):false,atr=D?D.chamados.some(chAtrasado):false;
+  $('#tabs').innerHTML=[['consolidado','Consolidado'],['unidade','Colaboradores'],['coletores','Coletores'],['chamados','Chamados']].filter(([k])=>k!=='consolidado'||MODO==='torre').map(([k,l])=>`<button class="tab ${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('');$('#btnCfg').classList.toggle('on',tab==='historico')}
+function render(){
+  tabsR();
+  $('#main').innerHTML=(tab==='unidade'?barU():tab==='chamados'?barH():tab==='coletores'?barK():tab==='historico'?barL():barC())+'<div id="cont"></div>';
+  if(tab==='historico'){bindL();return draw()}
+  const FO=tab==='chamados'?FH:tab==='coletores'?FK:F;
+  [['q','q'],['fF','f'],['fS','s'],['fHs','s'],['kS','s'],['kM','m']].forEach(([id,k])=>{const e=$('#'+id);if(e)e[e.type==='search'?'oninput':'onchange']=()=>{FO[k]=e.value;draw()}});
+  const s=$('#fCd');if(s)s.onchange=()=>{CD=+s.value||null;LS('termosCd',CD||'');K='';render()};
+  draw()}
+function draw(){tabsR();$('#cont').innerHTML=tab==='unidade'?unidadeV():tab==='chamados'?chamadosV():tab==='coletores'?coletoresTabV():tab==='historico'?historicoV():consolidadoV();if(tab==='coletores')fotosLazy($('#cont'))}
+const sel=(id,l,a,v,todos)=>`<div><label>${l}</label><select id="${id}">${todos!=null?`<option value="">${todos}</option>`:''}${a.map(o=>{const[val,t]=Array.isArray(o)?o:[o,o];return`<option value="${h(val)}" ${String(val)===String(v)?'selected':''}>${h(t)}</option>`}).join('')}</select></div>`;
+const cdFixo=()=>`<div><label>CD</label><select id="fCd" disabled title="O gestor vê somente o CD do seu cadastro"><option>${h(cdLabel(cdDe(CD)))}</option></select></div>`;
+function barU(){return`<div class="filters">${MODO==='torre'?sel('fCd','Selecione o CD',cdsAtivos().map(c=>[c.cod,cdLabel(c)]),CD||'','— escolha a unidade —'):cdFixo()}
+  <div><label>Buscar</label><input type="search" id="q" value="${h(F.q)}" placeholder="Nome, produtivo, CPF ou nº de série"></div>
+  ${sel('fF','Função',D.funcoes.map(f=>f.nome),F.f,'Todas')}${sel('fS','Situação',[['Ativo','Ativos'],['Inativo','Desligados']],F.s,'Todos')}
+  <button class="btn ghost" id="clr" title="Limpa o CD, a busca, os filtros e os indicadores selecionados">Limpar Filtros</button><span class="sp"></span>
+  <div class="acoes" id="acoes"><button class="btn gerar" id="acoesB" aria-haspopup="true" aria-expanded="false" ${CD?'':'disabled title="Escolha o CD primeiro"'}>Ações<span class="seta">▾</span></button>
+   <div class="acoes-menu" role="menu"><button class="btn verde" id="imp" role="menuitem">Gerar Termo</button>
+   <button class="btn red" id="new" role="menuitem">+ Cadastrar Colaborador</button>
+   <button class="btn roxo" id="col" role="menuitem">Cadastrar Coletor${colIncompletos(CD)?`<span class="bd" title="Coletores com cadastro incompleto">${colIncompletos(CD)}</span>`:''}</button>
+   <button class="btn" id="upd" role="menuitem">Registrar Movimentação de Equipamento</button></div></div></div>`}
+/* menu "Ações": abre e fecha os três botões da unidade */
+function acoesMenu(on){const a=$('#acoes');if(!a)return;on=on==null?!a.classList.contains('on'):on;a.classList.toggle('on',on);$('#acoesB').setAttribute('aria-expanded',on)}
+document.addEventListener('click',e=>{if(!e.target.closest('#acoes'))acoesMenu(false)});
+function barC(){return`<div class="filters"><div><label>Buscar CD</label><input type="search" id="q" value="${h(F.q)}" placeholder="Código, sigla ou cidade"></div><button class="btn ghost" id="clr">Limpar Filtros</button><span class="sp"></span><button class="btn" id="xlsx">Exportar XLSX</button></div>`}
+const kp=a=>`<div class="kpis">${a.map(([l,v,c,al,k])=>`<div class="kpi ${al?'alerta':''} ${k&&K===k?'on':''}" data-k="${k||''}" style="--c:${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`;
+function termoCel(t,c){
+  const semDev=c&&!ativo(c)&&t.st==='Assinado';
+  const det=semDev?'desligado sem registro de devolução':t.st==='Assinado'?[fd(t.data),t.serie?'Série '+t.serie:'',t.aces].filter(Boolean).join(' · '):t.st==='Devolvido'?'equipamento devolvido em '+fd(t.data):t.st==='Não devolvido'?'não devolvido · '+fd(t.data):t.st==='Em manutenção'?'coletor em manutenção'+(t.serie?' · Série '+t.serie:''):'sem termo registrado';
+  const dup=c&&INFO.get(c.id).dupN?' '+bd('Série duplicada','#CB2028'):'';
+  return bd(semDev?'Sem devolução':t.st,semDev?ST_COR['Não devolvido']:ST_COR[t.st])+dup+`<div class="tm" ${semDev?'style="color:#CB2028;font-weight:600"':''}>${h(det)}</div>`}
+function unidadeV(){
+  if(!CD)return`<div class="card"><div class="empty" style="padding:50px">Selecione a sua unidade (CD) no filtro acima para ver e registrar os termos.</div></div>`;
+  const I=c=>INFO.get(c.id),base=D.colabs.filter(c=>c.cd===CD&&(!F.f||c.funcao===F.f)&&has([c.nome,c.produtivo,c.cpf,cpfFmt(c.cpf),I(c).t.serie].join(' '),F.q));
+  const at=base.filter(ativo),ass=at.filter(c=>I(c).t.st==='Assinado'),pen=at.filter(c=>I(c).t.st==='Pendente'),dev=at.filter(c=>I(c).t.st==='Devolvido'),nd=base.filter(c=>I(c).nd),dup=base.filter(c=>I(c).dupN),man=base.filter(c=>I(c).t.st==='Em manutenção');
+  const k=kp([['Colaboradores ativos',at.length,'#1E5F8E',0,'ativos'],['Com termo assinado',ass.length,'#2E9A4F',0,'assinado'],
+    ['Sem termo de responsabilidade',pen.length,'#CB2028',pen.length>0,'pendente'],['Equipamento não devolvido',nd.length,'#B45309',nd.length>0,'naodev'],
+    ['Série em duplicidade',dup.length,'#CB2028',dup.length>0,'dup'],['Em manutenção',man.length,'#6B4FA0',0,'manut'],
+    ['Equipamento devolvido',dev.length,'#9AA1A4',0,'devolvido'],['Desligados',base.length-at.length,'#9AA1A4',0,'inativos']]);
+  const pall=base.filter(c=>I(c).pend||I(c).nd||I(c).dupN);
+  let a=K==='pendencias'?pall:K==='dup'?dup:K==='manut'?man:K==='ativos'?at:K==='assinado'?ass:K==='pendente'?pen:K==='naodev'?nd:K==='devolvido'?dev:K==='inativos'?base.filter(c=>!ativo(c)):base.filter(c=>!F.s||c.situacao===F.s||(F.s==='Ativo'&&ativo(c)));
+  const al=c=>!!(I(c).pend||I(c).nd||I(c).dupN);
+  a=a.slice().sort((x,y)=>(al(y)-al(x))||x.nome.localeCompare(y.nome,'pt-BR'));
+  const av=['pendencias','pendente','naodev','dup'].includes(K)?`<div class="aviso"><b style="color:var(--vermelho)">⚠ Pendências deste CD:</b><span>${pen.length} sem Termo de Responsabilidade · ${nd.length} com equipamento não devolvido · ${dup.length} com série em duplicidade</span><span>— mostrando ${K==='pendente'?'só os sem termo':K==='naodev'?'só os com equipamento não devolvido':K==='dup'?'só os com série em duplicidade':'todos com pendência'}, destacados em vermelho.</span><span class="sp"></span><button class="btn ghost sm" data-kall>Mostrar todos</button></div>`:'';
+  return k+av+`<div class="card"><h2>${h(cdLabel(cdDe(CD)))}<span class="sub">${a.length} colaborador${a.length!==1?'es':''} · clique na linha para ver o histórico e atualizar</span></h2>`+
+   (a.length?`<div class="twrap"><table><tr><th>Colaborador</th><th>Função</th><th>Termo de Responsabilidade</th><th>Última atualização</th><th></th></tr>${a.map(c=>{const i=I(c);
+    return`<tr class="r ${al(c)?'lt':''} ${FLASH&&al(c)?'flash':''} ${ativo(c)?'':'dn'}" data-c="${h(c.id)}"><td><b>${h(c.nome)}</b>${ativo(c)?'':' '+bd('Desligado','#9AA1A4')}<div class="tm">Produtivo <span class="num">${h(c.produtivo)}</span>${c.cpf?' · CPF <span class="num">'+cpfMask(c.cpf)+'</span>':''}</div></td><td>${h(c.funcao)}</td><td>${termoCel(i.t,c)}</td><td class="num">${fdh(c.atualizado)}</td><td style="text-align:right"><button class="btn ghost sm" data-c="${h(c.id)}">Ver / Atualizar</button></td></tr>`}).join('')}</table></div>`
+   :'<div class="empty">Nenhum colaborador com estes filtros.</div>')+'</div>'}
+function resumoCd(cd){const cs=D.colabs.filter(c=>c.cd===cd.cod),at=cs.filter(ativo),I=c=>INFO.get(c.id);
+  return{cd,at:at.length,ass:at.filter(c=>I(c).t.st==='Assinado').length,pend:at.filter(c=>I(c).pend).length,nd:cs.filter(c=>I(c).nd).length,dup:cs.filter(c=>I(c).dupN).length,
+    chAb:D.chamados.filter(x=>x.cd===cd.cod&&x.situacao!=='Concluído').length,chAt:D.chamados.filter(x=>x.cd===cd.cod&&chAtrasado(x)).length,chMan:D.chamados.filter(x=>x.cd===cd.cod&&x.situacao!=='Concluído').length,dev:at.filter(c=>I(c).t.st==='Devolvido').length,ult:cs.reduce((m,c)=>c.atualizado>m?c.atualizado:m,'')}}
+function consolidadoV(){
+  const rs=cdsAtivos().filter(c=>has(cdLabel(c),F.q)).map(resumoCd),tot=k=>rs.reduce((s,r)=>s+r[k],0),at=tot('at'),ass=tot('ass'),pend=tot('pend'),nd=tot('nd'),dup=tot('dup'),chAt=tot('chAt'),chMan=tot('chMan');
+  const k=kp([['CDs ativos',rs.length,'#1E5F8E',0,'c:todos'],['Colaboradores ativos',at,'#1E5F8E',0,'c:at'],['Com termo assinado',ass+(at?' ('+Math.round(ass/at*100)+'%)':''),'#2E9A4F',0,'c:ass'],
+    ['Sem termo de responsabilidade',pend,'#CB2028',pend>0,'c:pend'],['Equipamento não devolvido',nd,'#B45309',nd>0,'c:nd'],['Série em duplicidade',dup,'#CB2028',dup>0,'c:dup'],['Em Manutenção',chMan,'#6B4FA0',0,'c:chMan'],['CDs sem nenhum cadastro',rs.filter(r=>!r.at).length,'#9AA1A4',0,'c:sem']]);
+  /* clique num indicador: mostra só os CDs com aquela pendência (clique de novo para mostrar todos) */
+  const CK={'c:at':['at','com colaboradores ativos'],'c:ass':['ass','com termo assinado'],'c:pend':['pend','sem Termo de Responsabilidade'],'c:nd':['nd','com equipamento não devolvido'],'c:dup':['dup','com série em duplicidade'],'c:chMan':['chMan','com coletores em manutenção'],'c:sem':[null,'sem nenhum cadastro']}[K];
+  const vis=CK?rs.filter(r=>CK[0]?r[CK[0]]>0:!r.at):rs;
+  const av=CK?`<div class="aviso" style="background:var(--azul5);border-color:var(--line);border-left-color:var(--azul)"><b style="color:var(--azul)">Filtro:</b><span>${vis.length} CD${vis.length!==1?'s':''} ${CK[1]}${['c:pend','c:nd','c:dup'].includes(K)?' · clique no CD para ver os colaboradores com a pendência':K==='c:chMan'?' · clique no CD para ver os chamados em aberto':''}</span><span class="sp"></span><button class="btn ghost sm" data-kall>Mostrar todos</button></div>`:'';
+  return k+av+`<div class="card"><h2>Situação por CD<span class="sub">${CK?vis.length+' de '+rs.length+' CDs · ':''}clique em um CD para abrir a unidade</span></h2><div class="cbody"><div class="cdgrid">${vis.map(r=>{const pc=r.at?r.ass/r.at*100:0;
+    return`<div class="cdc" data-cd="${r.cd.cod}" data-pend="${r.pend||r.nd||r.dup?1:0}" title="${r.pend||r.nd||r.dup?'Clique para ver as pendências deste CD':'Clique para abrir a unidade'}" style="--c:${r.pend||r.nd||r.dup||r.chAt?'#CB2028':!r.at?'#9AA1A4':'#2E9A4F'}"><b class="t">${p3(r.cd.cod)} ${h(r.cd.sigla)}</b> <span class="muted">${h(r.cd.cidade)}/${h(r.cd.uf)}</span>
+      <div class="prog"><i style="width:${pc.toFixed(1)}%"></i></div>
+      <div class="row"><span>Ativos</span><span>${r.at}</span></div><div class="row"><span>Com termo assinado</span><span>${r.ass} (${pc.toFixed(0)}%)</span></div>
+      <div class="row ${r.pend?'pk':''}" ${r.pend?'data-cdk="pendente" title="Ver os colaboradores sem termo"':''}><span>Sem termo${r.pend?' ›':''}</span><span style="color:${r.pend?'#CB2028':'inherit'}">${r.pend}</span></div>
+      <div class="row ${r.nd?'pk':''}" ${r.nd?'data-cdk="naodev" title="Ver os colaboradores com equipamento não devolvido"':''}><span>Equipamento não devolvido${r.nd?' ›':''}</span><span style="color:${r.nd?'#CB2028':'inherit'}">${r.nd}</span></div>
+      ${r.dup?`<div class="row pk" data-cdk="dup" title="Ver os colaboradores com série em duplicidade"><span>Série em duplicidade ›</span><span style="color:#CB2028">${r.dup}</span></div>`:''}
+      <div class="row ${r.chAb?'pk':''}" ${r.chAb?'data-cdk="chamados" title="Ver os chamados em aberto deste CD"':''}><span>Chamados em aberto${r.chAb?' ›':''}</span><span style="color:${r.chAt?'#CB2028':'inherit'}">${r.chAb}${r.chAt?' ('+r.chAt+' atrasado'+(r.chAt>1?'s':'')+')':''}</span></div>
+      <div class="row"><span>Última atualização</span><span>${r.ult?fdh(r.ult):'—'}</span></div>${r.pend||r.nd||r.dup?'<div class="hint">⚠ Clique para ver as pendências</div>':''}</div>`}).join('')||'<div class="empty">Nenhum CD.</div>'}</div></div></div>`}
+
+/* ================= modais ================= */
+function abrir(x,html,wide){const m=$(x);m.innerHTML=`<div class="mb ${wide?'wide':''}">${html}</div>`;m.classList.remove('hidden');m.onmousedown=e=>{if(e.target===m)fechar(x)};return m}
+function fechar(x){$(x).classList.add('hidden');$(x).innerHTML=''}
+/* botão ocupado: texto no gerúndio + girador, para a tela não parecer parada */
+function ocupado(btn,on,txt){if(!btn)return;btn.disabled=on;btn.classList.toggle('busy',on);if(on){if(btn._t==null)btn._t=btn.textContent;btn.textContent=txt||'Salvando…'}else if(btn._t!=null){btn.textContent=btn._t;btn._t=null}}
+function lerPdf(inp,rot){const f=inp&&inp.files&&inp.files[0];if(!f)return Promise.resolve(null);
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return Promise.reject(new Error('O arquivo do '+rot+' precisa ser PDF.'));
+  if(f.size>MAX_PDF)return Promise.reject(new Error('O PDF do '+rot+' tem '+(f.size/1048576).toFixed(1)+' MB. O limite é 5 MB.'));
+  return new Promise((ok,err)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result),b=s.slice(s.indexOf(',')+1);
+    if(atob(b.slice(0,8)).slice(0,5)!=='%PDF-')err(new Error('O arquivo do '+rot+' não é um PDF válido.'));else ok({nome:f.name,b64:b})};
+    r.onerror=()=>err(new Error('Não consegui ler o arquivo do '+rot+'.'));r.readAsDataURL(f)})}
+const fileF=(id,req)=>`<div class="w2"><label>Arquivo digitalizado (PDF até 5 MB)${req?' <span class="req">*</span>':''}</label><input type="file" id="${id}" accept="application/pdf,.pdf"></div>`;
+const acesF=(pfx,marc)=>{const m=new Set((marc||'').split(',').map(s=>s.trim()).filter(Boolean));
+  return`<div class="w2"><label>Acessórios entregues</label><div class="chk">${D.acessorios.filter(a=>a.ativo||m.has(a.nome)).map(a=>`<label class="ck"><input type="checkbox" name="${pfx}" value="${h(a.nome)}" ${m.has(a.nome)?'checked':''}>${h(a.nome)}</label>`).join('')}</div></div>`};
+const marcados=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);
+const funcSel=(id,v)=>`<select id="${id}"><option value="">—</option>${D.funcoes.filter(f=>f.ativo||f.nome===v).map(f=>`<option ${f.nome===v?'selected':''}>${h(f.nome)}</option>`).join('')}</select>`;
+
+/* ---- novo colaborador: só o cadastro (o termo é registrado em seguida ou depois) ---- */
+function novoColab(){const cd=cdDe(CD);
+  abrir('#modal',`<h3>Cadastrar Colaborador</h3><p class="note" style="margin:-8px 0 12px">${h(cdLabel(cd))}</p><div class="fg">
+   <div class="w2"><label>Nome completo <span class="req">*</span></label><input id="nNome" autocomplete="off"></div>
+   <div><label>Nº do produtivo <span class="req">*</span></label><input id="nProd" autocomplete="off"></div>
+   <div><label>CPF</label><input id="nCpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></div>
+   <div class="w2"><label>Função <span class="req">*</span></label>${funcSel('nFun','')}</div>
+   <div class="w2"><label>Observação</label><textarea id="nObs"></textarea></div></div>
+   <p class="note">Aqui é feito só o cadastro. A entrega do coletor e o ${TERMO} assinado são registrados depois, pelo botão "Registrar Movimentação de Equipamento"; até lá o colaborador fica com alerta de pendência.</p>
+   <div class="err" id="mErr"></div><div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Cancelar</button><button class="btn" id="mS">Salvar cadastro</button></div>`);
+  $('#mC').onclick=()=>fechar('#modal');cpfCampo($('#nCpf'));
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{const nome=$('#nNome').value.trim(),prod=$('#nProd').value.trim(),cpf=$('#nCpf').value.replace(/\D/g,''),fun=$('#nFun').value;
+      if(cpf&&!cpfValido(cpf)){$('#nCpf')._cpf(true);throw new Error(cpf.length<11?'CPF incompleto.':'CPF inválido. Corrija ou deixe o campo vazio.')}
+      if(!nome)throw new Error('Informe o nome.');if(!prod)throw new Error('Informe o produtivo.');if(!fun)throw new Error('Informe a função.');
+      if(cpf&&!cpfValido(cpf))throw new Error('CPF inválido.');
+      ocupado(b,true,'Salvando cadastro…');
+      const r=await api('criarColaborador',{cd:CD,nome,produtivo:prod,cpf,funcao:fun,obs:$('#nObs').value.trim()});
+      fechar('#modal');setDados(r.dados);draw();toast('Cadastro salvo: '+nome.toUpperCase()+'. Registre a entrega do equipamento pelo botão "Registrar Movimentação de Equipamento".');
+    }catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ---- ver colaborador ---- */
+function evHtml(e){const lin=[];
+  if(e.data)lin.push((ASSINA.includes(e.tipo)?'Assinado em ':'Data: ')+fd(e.data));
+  if(e.serie)lin.push('Nº de série: '+e.serie);if(e.acessorios)lin.push('Acessórios: '+e.acessorios);
+  const ant=e.termo==='COLETOR'?' (termo do coletor, registro antigo)':e.termo==='ACESSORIOS'?' (termo de acessórios, registro antigo)':'';
+  return`<div class="ev"><div><b>${h(e.tipo)}</b>${h(ant)}${lin.length?' · '+h(lin.join(' · ')):''}</div>${e.obs?`<div class="d">${h(e.obs)}</div>`:''}${e.just?`<div class="d"><b>Justificativa:</b> ${h(e.just)}</div>`:''}
+   <div class="mt">Registrado em ${fdh(e.em)}${e.por?' por '+h(e.por):''}${e.fileId?` · <button class="btn ghost sm" data-pdf="${h(e.fileId)}" data-nome="${h(e.arquivo)}" title="Baixar o PDF">⬇ ${h(e.arquivo||'Baixar PDF')}</button>`:''}</div></div>`}
+function ver(id){const c=D.colabs.find(x=>x.id===id);if(!c)return;const i=INFO.get(id),t=i.t,cd=cdDe(c.cd),at=ativo(c),semDev=!at&&t.st==='Assinado';
+  const chs=D.chamados.filter(x=>x.colab===id).sort((a,b)=>a.em<b.em?1:-1),chA=chs.find(x=>x.situacao!=='Concluído');
+  const situ=t.st==='Em manutenção'?`<div style="font-size:13px;color:#6B4FA0;font-weight:600">Coletor <span class="num">${serieLink(t.serie)}</span> em manutenção${chA?' · chamado '+h(chA.numero):''}.</div>`
+    :t.st==='Assinado'?`<div style="font-size:13px">Assinado em <b>${fd(t.data)}</b>${t.serie?' · Nº de série <b class="num">'+serieLink(t.serie)+'</b>':''}${t.aces?' · Acessórios: <b>'+h(t.aces)+'</b>':''}</div>`
+    :t.st==='Devolvido'?`<div style="font-size:13px">Equipamento devolvido em <b>${fd(t.data)}</b></div>`
+    :t.st==='Não devolvido'?`<div style="font-size:13px;color:#B45309;font-weight:600">Equipamento não devolvido (registrado em ${fd(t.data)}).</div>`
+    :'<div class="note" style="color:#CB2028;font-weight:600">Nenhum termo registrado.</div>';
+  abrir('#modal',`<h3>${h(c.nome)} ${at?bd('Ativo','#1E6FB8'):bd('Desligado','#9AA1A4')}<span class="sp"></span>${at||semDev?`<button class="btn brilho ${t.st==='Pendente'||semDev?'red':''}" id="vReg" title="${t.st==='Pendente'?'Anexe o PDF do termo assinado':semDev?'Devolução ou não devolução do coletor':'Troca de equipamento, devolução, novo termo ou correção'}"><b>+</b> ${t.st==='Pendente'?'Registrar termo assinado':semDev?'Registrar devolução':'Registrar Atualizações'}</button>`:''}</h3>
+   <div style="display:flex;gap:12px;align-items:flex-start"><dl class="vw" style="flex:1"><dt>CD</dt><dd>${h(cdLabel(cd)||p3(c.cd))}</dd><dt>Nº do produtivo</dt><dd class="num">${h(c.produtivo)}</dd><dt>CPF</dt><dd class="num">${c.cpf?cpfFmt(c.cpf):'—'}</dd>
+   <dt>Função</dt><dd>${h(c.funcao)}</dd><dt>Cadastrado em</dt><dd class="num">${fdh(c.criado)}</dd><dt>Última atualização</dt><dd class="num"><b>${fdh(c.atualizado)}</b></dd></dl>
+   ${(k=>t.serie?`<button class="btn ghost sm" id="vCol" ${k?`data-colid="${h(k.id)}" title="${h(colLabel(k))}"`:'disabled title="O coletor '+h(t.serie)+' não tem cadastro"'}>Ver Coletor</button>`:'')(t.serie&&colDe(t.serie))}</div>
+   <div class="tcard" style="--c:${semDev?ST_COR['Não devolvido']:ST_COR[t.st]};margin-top:14px"><h5>${TERMO} ${bd(t.st,ST_COR[t.st])}</h5>${situ}
+    ${semDev?'<div class="err" style="margin:8px 0 0">Colaborador desligado sem registro de devolução do coletor. Registre a devolução (ou o não devolvimento).</div>':''}
+    ${t.evs.slice().reverse().map(evHtml).join('')}</div>
+   ${i.dupN?`<div class="aviso" style="display:block;margin-top:12px"><b style="color:var(--vermelho)">⚠ Divergência: a série ${h(t.serie)} também está com termo ativo de outro colaborador.</b>
+     <div style="margin:4px 0 6px">Só um colaborador pode estar com o coletor. Dê baixa (Devolução do equipamento) no termo de quem não está com ele.</div>
+     ${i.dup.map(o=>{const oc=D.colabs.find(k=>k.id===o),cc=cdDe(oc.cd);return`<button class="btn ghost sm" data-vc="${h(o)}">Abrir ${h(oc.nome)} (${h(cc?p3(cc.cod)+' '+cc.sigla:'')})</button>`}).join(' ')}
+     ${i.dupExt.map(o=>`<span class="note" style="display:inline-block;margin-right:10px"><b>${h(o.nome)}</b> (${h(o.cd)}) · outro CD: fale com a Torre de controle</span>`).join('')}</div>`:''}
+   <h4>Chamados de manutenção</h4>${chs.map(x=>`<div class="ev" style="cursor:pointer" data-vh="${h(x.id)}"><b>Chamado ${h(x.numero)}</b> · série ${h(x.serie)} · ${h(x.defeito)} · aberto em ${fd(x.aberto)} ${bd(x.situacao,CH_COR[x.situacao]||'#9AA1A4')}${chAtrasado(x)?' '+bd('Atrasado','#CB2028'):''}${x.resultado?' · '+h(x.resultado):''}</div>`).join('')||'<div class="note">Nenhum chamado.</div>'}
+   <h4>Histórico do cadastro</h4>${i.cad.slice().reverse().map(evHtml).join('')||'<div class="note">—</div>'}
+   <p class="note">Nenhum registro pode ser excluído: toda mudança entra como um novo evento no histórico.</p>
+   <div class="mf">${at?'<button class="btn ghost" id="vCad">Atualizar cadastro</button><button class="btn ghost" id="vSit" style="color:#CB2028">Desligar colaborador</button>':'<button class="btn ghost" id="vSit">Reativar colaborador</button>'}<span class="sp"></span><button class="btn" id="vOk">Fechar</button></div>`,true);
+  $('#vOk').onclick=()=>fechar('#modal');
+  if($('#vReg'))$('#vReg').onclick=()=>registrar(id);
+  if($('#vCol'))$('#vCol').onclick=()=>{const k=D.coletores.find(x=>x.id===$('#vCol').dataset.colid);if(!k)return;if(CD!==k.cd){CD=k.cd;LS('termosCd',CD)}COLV.aba='det';COLV.sel=k.id;COLV.acao='';coletoresV()};
+  if($('#vCad'))$('#vCad').onclick=()=>editarCad(id);
+  $('#vSit').onclick=()=>situacao(id,at?'Desligamento':'Reativação')}
+
+/* ---- botão "Registrar Movimentação de Equipamento": escolher o colaborador e abrir a tela de atualização ---- */
+function escolher(q){
+  abrir('#modal',`<h3>Registrar Movimentação de Equipamento</h3><p class="note" style="margin:-8px 0 12px">${h(cdLabel(cdDe(CD)))} · escolha o colaborador</p>
+   <input type="search" id="pQ" placeholder="Buscar por nome, produtivo, CPF ou nº de série" style="width:100%" autocomplete="off" value="${h(q||'')}">
+   <div id="pL" style="margin-top:10px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px"></div>
+   <div class="mf"><span class="note">Colaboradores ativos e desligados com coletor sem devolução registrada.</span><span class="sp"></span><button class="btn ghost" id="mC">Cancelar</button></div>`);
+  const lista=()=>{const q=$('#pQ').value,a=D.colabs.filter(c=>c.cd===CD&&(ativo(c)||INFO.get(c.id).nd&&INFO.get(c.id).t.st==='Assinado')&&has([c.nome,c.produtivo,c.cpf,cpfFmt(c.cpf),INFO.get(c.id).t.serie].join(' '),q)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+    $('#pL').innerHTML=a.length?`<table>${a.map(c=>{const t=INFO.get(c.id).t;return`<tr class="r" data-p="${h(c.id)}"><td><b>${h(c.nome)}</b>${ativo(c)?'':' '+bd('Desligado','#9AA1A4')}<div class="tm">Produtivo <span class="num">${h(c.produtivo)}</span> · ${h(c.funcao)}</div></td><td>${termoCel(t,c)}</td><td style="text-align:right;width:90px"><button class="btn sm" data-p="${h(c.id)}">Selecionar</button></td></tr>`}).join('')}</table>`:'<div class="empty">Nenhum colaborador encontrado.</div>'};
+  $('#pQ').oninput=lista;lista();$('#pQ').focus();
+  $('#pL').onclick=e=>{const x=e.target.closest('[data-p]');if(x)registrar(x.dataset.p,$('#pQ').value||'')};
+  $('#mC').onclick=()=>fechar('#modal')}
+
+/* ---- registrar atualização no Termo de Responsabilidade ----
+   veio = texto da busca quando a tela foi aberta pelo botão "Registrar Movimentação de Equipamento" (o Voltar retorna à seleção) */
+const DEV='Devolução do equipamento',NDEV='Equipamento não devolvido';
+const PERMITIDOS={'Pendente':['Termo assinado'],'Assinado':['Novo termo assinado','Troca de equipamento',DEV,NDEV,'Correção'],'Devolvido':['Novo termo assinado','Correção'],'Não devolvido':[DEV,'Novo termo assinado','Correção'],'Em manutenção':['Troca de equipamento','Correção']};
+function registrar(id,veio){const c=D.colabs.find(x=>x.id===id),t=INFO.get(id).t,hj=hoje(),pick=veio!=null;
+  const tipos=ativo(c)?PERMITIDOS[t.st]:[DEV,NDEV];
+  abrir('#modal',`<h3>${pick?'Registrar Movimentação de Equipamento':TERMO}</h3>
+    <div class="tcard" style="--c:${ST_COR[t.st]};margin-bottom:14px"><h5><span>${h(c.nome)}</span>${bd(t.st,ST_COR[t.st])}</h5>
+      <div class="tm" style="margin:0">Produtivo <span class="num">${h(c.produtivo)}</span> · ${h(c.funcao)}${t.st==='Assinado'?' · assinado em '+fd(t.data)+(t.serie?' · série '+h(t.serie):''):''}</div>
+      ${pick?'<div style="margin-top:8px"><button class="btn ghost sm" id="rTroca">↺ Trocar colaborador</button> <button class="btn ghost sm" id="rHist">Ver histórico</button></div>':''}</div>
+    <div class="fg">
+    <div style="align-self:end"><label style="color:var(--vermelho)">Tipo de Registro ou Atualização&nbsp;<span class="req">*</span></label><select id="rTipo">${tipos.map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div style="align-self:end"><label id="rDl">Data <span class="req">*</span></label><input type="date" id="rData" max="${hj}" value="${hj}"></div>
+    <div class="w2 rDados"><label>Coletor (modelo · nº de série) <span class="req" id="rSr">*</span></label>${colSelect('rSerie',c.cd,t.serie,id)}${colNota()}</div>
+    <div class="w2 rDados" style="padding:0">${acesF('rAce',t.aces)}</div>
+    <div class="w2"><label id="rPl">${TERMO} — PDF até 5 MB</label><input type="file" id="rPdf" accept="application/pdf,.pdf"></div>
+    <div class="w2" id="rJw"><label id="rJl">Justificativa <span class="req">*</span></label><textarea id="rJust"></textarea></div>
+    <div class="w2"><label>Observação</label><textarea id="rObs"></textarea></div></div>
+    <p class="note" id="rNota"></p><div class="err" id="mErr"></div><div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Voltar</button><button class="btn" id="mS">Registrar</button></div>`);
+  const ajusta=()=>{const tp=$('#rTipo').value,ass=ASSINA.includes(tp),dev=tp===DEV,nd=tp===NDEV,cor=tp==='Correção',pdfObr=ass||dev;
+    document.querySelectorAll('.rDados').forEach(x=>x.classList.toggle('hidden',dev||nd));$('#rJw').classList.toggle('hidden',!(cor||nd));
+    $('#rSr').classList.toggle('hidden',cor);
+    $('#rPl').innerHTML=(dev?'Termo de devolução':nd?'Documento da ocorrência (boletim, termo de desconto…)':TERMO)+' — PDF até 5 MB'+(pdfObr?' <span class="req">*</span>':' (opcional)');
+    $('#rJl').innerHTML=(nd?'Justificativa (extravio, furto, não devolveu…)':'Justificativa da correção')+' <span class="req">*</span>';
+    $('#rDl').innerHTML=(ass?'Data de assinatura (do registro ou atualização)':dev?'Data da devolução':nd?'Data da ocorrência':'Data correta')+(cor?'':'&nbsp;<span class="req">*</span>');
+    const rs=$('#rSerie'),poe=v=>{const o=[...rs.options].find(o=>o.value&&normSerie(o.value)===normSerie(v));rs.value=o?o.value:''};
+    if(tp==='Troca de equipamento'&&normSerie(rs.value)===normSerie(t.serie))rs.value='';
+    if(tp!=='Troca de equipamento'&&!rs.value&&!cor)poe(t.serie);
+    if(cor&&normSerie(rs.value)===normSerie(t.serie))rs.value='';
+    rs.options[0].textContent=cor?'— manter o coletor atual —':'— selecione o coletor —';
+    if(cor&&$('#rData').value===hj)$('#rData').value='';if(!cor&&!$('#rData').value)$('#rData').value=hj;
+    $('#rNota').textContent=cor?'Preencha só o que precisa ser corrigido. O registro original continua no histórico.':nd?'O colaborador fica marcado com alerta de equipamento não devolvido.':tp==='Troca de equipamento'?'Informe o nº de série do novo coletor.':''};
+  $('#rTipo').onchange=ajusta;ajusta();
+  $('#mC').onclick=()=>pick?escolher(veio):ver(id);
+  if(pick){$('#rTroca').onclick=()=>escolher(veio);$('#rHist').onclick=()=>ver(id)}
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{const tp=$('#rTipo').value,ass=ASSINA.includes(tp),cor=tp==='Correção',pdf=await lerPdf($('#rPdf'),tp===DEV?'termo de devolução':TERMO),p={colab:id,tipo:tp,data:$('#rData').value,obs:$('#rObs').value.trim(),arquivo:pdf};
+      if(tp!==DEV&&tp!==NDEV){p.serie=$('#rSerie').value.trim();p.acessorios=marcados('rAce')}
+      if(cor||tp===NDEV){p.just=$('#rJust').value.trim();if(!p.just)throw new Error('Informe a justificativa.')}
+      if(cor){if(normSerie(p.serie)===normSerie(t.serie))p.serie='';if(p.acessorios.join(', ')===t.aces)p.acessorios=[]}
+      if(p.serie&&(ass||cor)){const o=detentores(p.serie,id);if(o.length)throw new Error('A série '+p.serie+' já está com o termo ativo de '+o.map(k=>k.nome).join(' e ')+'. Registre a devolução no termo desse colaborador antes de usar esta série.')}
+      if(!p.data&&!cor)throw new Error('Informe a data.');
+      if(ass&&!p.serie)throw new Error('Selecione o coletor (modelo · nº de série). Se ele não estiver na lista, cadastre antes em Ações → Cadastrar Coletor.');
+      if((ass||tp===DEV)&&!pdf)throw new Error(tp===DEV?'Anexe o PDF do termo de devolução.':'Anexe o PDF do '+TERMO+'.');
+      ocupado(b,true,pdf?'Enviando arquivo e registrando…':'Registrando…');
+      const r=await api('registrarEvento',p);setDados(r.dados);draw();toast('Registro salvo: '+tp);ver(id);
+    }catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ---- atualizar cadastro ---- */
+function editarCad(id){const c=D.colabs.find(x=>x.id===id);
+  abrir('#modal',`<h3>Atualizar cadastro</h3><div class="fg">
+    <div class="w2"><label>Nome completo <span class="req">*</span></label><input id="eNome" value="${h(c.nome)}"></div>
+    <div><label>Nº do produtivo <span class="req">*</span></label><input id="eProd" value="${h(c.produtivo)}"></div><div><label>CPF</label><input id="eCpf" value="${h(cpfFmt(c.cpf))}"></div>
+    <div class="w2"><label>Função <span class="req">*</span></label>${funcSel('eFun',c.funcao)}</div>
+    <div class="w2"><label>Justificativa <span class="req">*</span></label><textarea id="eJust" placeholder="Ex.: promoção para Conferente; CPF digitado errado"></textarea></div></div>
+    <p class="note">Os dados anteriores ficam guardados no histórico do cadastro.</p><div class="err" id="mErr"></div>
+    <div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Voltar</button><button class="btn" id="mS">Salvar</button></div>`);
+  cpfCampo($('#eCpf'));
+  $('#mC').onclick=()=>ver(id);
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{const cpf=$('#eCpf').value.replace(/\D/g,'');if(cpf&&!cpfValido(cpf)){$('#eCpf')._cpf(true);throw new Error(cpf.length<11?'CPF incompleto.':'CPF inválido. Corrija ou deixe o campo vazio.')}
+      if(!$('#eJust').value.trim())throw new Error('Informe a justificativa.');
+      ocupado(b,true,'Salvando alterações…');
+      const r=await api('atualizarCadastro',{colab:id,nome:$('#eNome').value,produtivo:$('#eProd').value,cpf,funcao:$('#eFun').value,just:$('#eJust').value.trim()});
+      setDados(r.dados);draw();toast('Cadastro atualizado');ver(id)}catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ---- desligar / reativar ----
+   Desligar com o coletor em mãos (termo "Assinado") exige registrar junto a devolução (PDF) ou o não devolvimento (justificativa). */
+function situacao(id,acao){const c=D.colabs.find(x=>x.id===id),desl=acao==='Desligamento',t=INFO.get(id).t,comEq=desl&&t.st==='Assinado',hj=hoje();
+  const semEq=t.st==='Devolvido'?'Equipamento já devolvido em '+fd(t.data)+'.':t.st==='Em manutenção'?'Coletor em manutenção (não está com o colaborador). Ao concluir o chamado, ele irá para o estoque.':t.st==='Não devolvido'?'Equipamento já registrado como não devolvido.':'Sem termo registrado: não há equipamento a devolver.';
+  abrir('#modal',`<h3>${desl?'Desligar colaborador':'Reativar colaborador'}</h3><p style="margin-top:-6px"><b>${h(c.nome)}</b> · Produtivo ${h(c.produtivo)}</p><div class="fg">
+    ${comEq?`<fieldset class="fs"><legend>Equipamento · coletor ${h(t.serie||'')}</legend><div class="fg">
+      <div class="w2 chk" style="padding:0"><label class="ck"><input type="radio" name="eqM" value="devolvido" checked> Devolvido</label><label class="ck"><input type="radio" name="eqM" value="nao_devolvido"> Não devolvido (extravio, furto, não devolveu)</label></div>
+      <div><label id="eqDl">Data da devolução <span class="req">*</span></label><input type="date" id="eqData" value="${hj}" max="${hj}"></div><div></div>
+      <div class="w2"><label id="eqPl">Termo de devolução — PDF até 5 MB <span class="req">*</span></label><input type="file" id="eqPdf" accept="application/pdf,.pdf"></div>
+      <div class="w2 hidden" id="eqJw"><label>Justificativa <span class="req">*</span></label><textarea id="eqJust"></textarea></div></div></fieldset>`
+     :desl?`<div class="w2 note" style="margin:0">${semEq}</div>`:''}
+    <div><label>${desl?'Data do desligamento':'Data da reativação'} <span class="req">*</span></label><input type="date" id="sData" value="${hj}" max="${hj}"></div>
+    <div class="w2"><label>Observação</label><textarea id="sObs"></textarea></div></div>
+    <p class="note">${desl?'O cadastro e todo o histórico continuam guardados; o colaborador sai da lista de ativos.':'O colaborador volta para a lista de ativos com o histórico anterior.'}</p>
+    <div class="err" id="mErr"></div><div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Voltar</button><button class="btn ${desl?'red':''}" id="mS">${desl?(comEq?'Registrar e desligar':'Desligar'):'Reativar'}</button></div>`);
+  const modo=()=>{const m=document.querySelector('input[name=eqM]:checked');return m?m.value:''};
+  if(comEq)document.querySelectorAll('input[name=eqM]').forEach(r=>r.onchange=()=>{const nd=modo()==='nao_devolvido';
+    $('#eqJw').classList.toggle('hidden',!nd);$('#eqDl').innerHTML=(nd?'Data da ocorrência':'Data da devolução')+' <span class="req">*</span>';
+    $('#eqPl').innerHTML=nd?'Documento da ocorrência — PDF até 5 MB (opcional)':'Termo de devolução — PDF até 5 MB <span class="req">*</span>'});
+  $('#mC').onclick=()=>ver(id);
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{if(!$('#sData').value)throw new Error('Informe a data.');const p={colab:id,acao,data:$('#sData').value,obs:$('#sObs').value.trim()};
+      if(comEq){const m=modo(),pdf=await lerPdf($('#eqPdf'),m==='devolvido'?'termo de devolução':'documento');
+        if(!$('#eqData').value)throw new Error('Informe a data '+(m==='devolvido'?'da devolução.':'da ocorrência.'));
+        if(m==='devolvido'&&!pdf)throw new Error('Anexe o PDF do termo de devolução.');
+        if(m==='nao_devolvido'&&!$('#eqJust').value.trim())throw new Error('Informe a justificativa do equipamento não devolvido.');
+        p.equipamento={modo:m,data:$('#eqData').value,arquivo:pdf,just:$('#eqJust').value.trim()}}
+      ocupado(b,true,desl?(comEq?'Registrando e desligando…':'Desligando…'):'Reativando…');
+      const r=await api('alterarSituacao',p);setDados(r.dados);draw();toast(desl?'Colaborador desligado':'Colaborador reativado');ver(id)}catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ---- baixar PDF de um registro (sem visualização na tela) ---- */
+async function baixarPdf(fileId,nome,btn){if(btn){if(btn.disabled)return;ocupado(btn,true,'Baixando…')}
+  try{const r=await api('getPdf',fileId),a=document.createElement('a');a.href='data:application/pdf;base64,'+r.b64;a.download=r.nome||nome||'documento.pdf';
+    document.body.appendChild(a);a.click();a.remove();toast('Download iniciado: '+(r.nome||nome||'PDF'))}
+  catch(e){toast('Não consegui baixar o arquivo: '+e.message)}finally{if(btn)ocupado(btn,false)}}
+
+/* ================= configurações ================= */
+const CFG={senha:'',aba:'cds',edit:null};
+function cfgMenu(on){const w=$('#cfgW');on=on==null?!w.classList.contains('on'):on;w.classList.toggle('on',on);$('#btnCfg').setAttribute('aria-expanded',on)}
+$('#btnCfg').onclick=e=>{e.stopPropagation();cfgMenu()};
+document.addEventListener('click',e=>{if(!e.target.closest('#cfgW'))cfgMenu(false)});
+$('#cfgHist').onclick=()=>{cfgMenu(false);if(tab!=='historico'){tab='historico';K='';render()}};
+$('#cfgCfg').onclick=()=>{cfgMenu(false);if(CFG.senha)return cfgAbrir();
+  abrir('#modal',`<h3>Configurações</h3><div class="fg"><div class="w2"><label>Senha</label><input type="password" id="cfgS" autocomplete="off" value="demo123"></div></div><div class="err" id="mErr"></div>
+    <div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Cancelar</button><button class="btn" id="mS">Entrar</button></div>`);
+  $('#cfgS').focus();$('#mC').onclick=()=>fechar('#modal');
+  const go=async()=>{const b=$('#mS'),s=$('#cfgS').value;if(!s)return $('#mErr').textContent='Digite a senha.';ocupado(b,true,'Entrando…');
+    try{const r=await api('verificarSenha',s);if(!r.ok)throw new Error(r.erro);CFG.senha=s;cfgAbrir()}catch(e){ocupado(b,false);$('#mErr').textContent=e.message}};
+  $('#mS').onclick=go;$('#cfgS').onkeydown=e=>{if(e.key==='Enter')go()}};
+function cfgAbrir(){
+  const abas=[['cds','CDs'],['gestores','Gestores'],['torre','Usuários da Torre'],['funcoes','Funções'],['acessorios','Acessórios'],['modelos','Modelos'],['chamados','Chamados']];
+  abrir('#modal',`<h3>Configurações<span class="sp"></span><span class="seg">${abas.map(([k,l])=>`<button data-ca="${k}" class="${CFG.aba===k?'on':''}">${l}</button>`).join('')}</span></h3><div id="cfgC"></div><div class="err" id="mErr"></div>
+    <div class="mf"><span class="note" id="cfgInfo"></span><span class="sp"></span><button class="btn" id="cfgX">Fechar</button></div>`,true);
+  $('#cfgX').onclick=()=>{fechar('#modal');CFG.senha='';CFG.edit=null};
+  document.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{CFG.aba=b.dataset.ca;CFG.edit=null;cfgAbrir()});
+  CFG.aba==='cds'?cfgCds():CFG.aba==='chamados'?cfgChamados():CFG.aba==='gestores'?cfgUsuarios('GESTOR'):CFG.aba==='torre'?cfgUsuarios('TORRE'):cfgLista(CFG.aba)}
+async function cfgSalvar(fn,args,msg,btn,txt){$('#mErr').textContent='';$('#cfgInfo').textContent='';
+  const bs=[...document.querySelectorAll('#modal button')];bs.forEach(x=>x.disabled=true);ocupado(btn,true,txt||'Salvando…');
+  try{const r=await api(fn,CFG.senha,...args);setDados(r.dados);CFG.edit=null;cfgAbrir();render();toast(r.aviso?msg+' · '+r.aviso:msg)}
+  catch(e){bs.forEach(x=>x.disabled=false);ocupado(btn,false);$('#mErr').textContent=e.message;if(/senha|bloquead/i.test(e.message))CFG.senha=''}}
+function cfgCds(){const e=CFG.edit;
+  $('#cfgC').innerHTML=`<p class="note" style="margin:0 0 10px">Só CDs <b>ativos e com cidade</b> aparecem na lista de unidades. CDs não são excluídos: use Desativar. O código não muda depois de criado, porque está no nome dos arquivos.</p>
+   ${e?`<div class="cfg-form"><b style="color:var(--azul)">${e==='novo'?'Adicionar CD':'Editar CD '+h(p3(e.cod)+' '+e.sigla)}</b><div class="fg" style="grid-template-columns:90px 1fr 190px 1fr 70px;margin-top:8px">
+     <div><label>Código</label><input id="fCod" value="${e==='novo'?'':p3(e.cod)}" ${e==='novo'?'':'readonly'} inputmode="numeric"></div><div><label>Sigla</label><input id="fSig" value="${e==='novo'?'':h(e.sigla)}"></div>
+     <div><label>CNPJ</label><input id="fCnpj" value="${e==='novo'?'':cnpjFmt(e.cnpj)}"></div><div><label>Cidade</label><input id="fCid" value="${e==='novo'?'':h(e.cidade)}"></div><div><label>UF</label><input id="fUf" maxlength="2" value="${e==='novo'?'':h(e.uf)}"></div>
+     <div class="w2"><label class="ck"><input type="checkbox" id="fAt" ${e==='novo'||e.ativo?'checked':''}> Ativo (aparece na lista de unidades)</label></div></div>
+     <div class="mf" style="margin-top:8px"><span class="sp"></span><button class="btn ghost sm" id="fCan">Cancelar</button><button class="btn sm" id="fSal">Salvar CD</button></div></div>`:'<div style="margin-bottom:10px"><button class="btn sm red" id="cdAdd">+ Adicionar CD</button></div>'}
+   <div class="twrap"><table><tr><th>Código</th><th>Sigla</th><th>CNPJ</th><th>Cidade / UF</th><th>Colaboradores</th><th>Situação</th><th></th></tr>
+   ${D.cds.slice().sort((a,b)=>a.cod-b.cod).map(c=>`<tr class="${c.ativo?'':'off'}"><td class="num">${p3(c.cod)}</td><td><b>${h(c.sigla)}</b></td><td class="num">${cnpjFmt(c.cnpj)}</td><td>${h(c.cidade||'—')}${c.uf?' / '+h(c.uf):''}</td><td class="num">${D.colabs.filter(x=>x.cd===c.cod).length}</td>
+     <td><span class="tag ${c.ativo?'':'off'}">${c.ativo?'Ativo':'Inativo'}</span></td><td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-ce="${c.cod}">Editar</button> <button class="btn ghost sm" data-ct="${c.cod}">${c.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')}</table></div>`;
+  const lista=()=>D.cds.map(c=>Object.assign({},c));
+  if($('#cdAdd'))$('#cdAdd').onclick=()=>{CFG.edit='novo';cfgCds()};
+  document.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>{CFG.edit=D.cds.find(c=>c.cod===+b.dataset.ce);cfgCds()});
+  document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const l=lista(),c=l.find(x=>x.cod===+b.dataset.ct);c.ativo=!c.ativo;cfgSalvar('salvarCds',[l],(c.ativo?'CD ativado: ':'CD desativado: ')+c.sigla,b,c.ativo?'Ativando…':'Desativando…')});
+  if($('#fCan'))$('#fCan').onclick=()=>{CFG.edit=null;cfgCds()};
+  if($('#fSal'))$('#fSal').onclick=()=>{const er=$('#mErr');er.textContent='';
+    const v={cod:parseInt($('#fCod').value.replace(/\D/g,''),10),sigla:$('#fSig').value.trim().toUpperCase(),cnpj:$('#fCnpj').value.replace(/\D/g,''),cidade:$('#fCid').value.trim(),uf:$('#fUf').value.trim().toUpperCase(),ativo:$('#fAt').checked};
+    if(!(v.cod>=1&&v.cod<=999))return er.textContent='Informe o código (1 a 999).';
+    if(!v.sigla)return er.textContent='Informe a sigla.';if(v.cnpj.length!==14)return er.textContent='O CNPJ precisa ter 14 dígitos.';
+    if(!v.cidade)return er.textContent='Informe a cidade.';if(!/^[A-Z]{2}$/.test(v.uf))return er.textContent='UF deve ter 2 letras.';
+    const l=lista().filter(c=>e==='novo'||c.cod!==e.cod);
+    if(l.some(c=>c.cod===v.cod))return er.textContent='Já existe um CD com o código '+p3(v.cod)+'.';
+    if(l.some(c=>c.cnpj===v.cnpj))return er.textContent='Este CNPJ já está cadastrado.';
+    l.push(v);cfgSalvar('salvarCds',[l],(e==='novo'?'CD adicionado: ':'CD salvo: ')+p3(v.cod)+' '+v.sigla,$('#fSal'),'Salvando CD…')}}
+function cfgLista(tipo,topo){const itens=D[tipo],NM={funcoes:['Função','Nova função'],acessorios:['Acessório','Novo acessório'],defeitos:['Tipo de defeito','Novo tipo de defeito'],modelos:['Modelo de coletor','Novo modelo (ex.: marca e modelo)']}[tipo];
+  $('#cfgC').innerHTML=(topo||'')+`<p class="note" style="margin:0 0 10px">Itens não são excluídos, para não perder o histórico: use Desativar para tirá-los das listas de cadastro.</p>
+   <div class="twrap"><table><tr><th>${NM[0]}</th><th>Em uso</th><th>Situação</th><th></th></tr>${itens.map((it,i)=>{const uso=tipo==='funcoes'?D.colabs.filter(c=>c.funcao===it.nome).length:tipo==='defeitos'?D.chamados.filter(x=>x.defeito===it.nome).length:tipo==='modelos'?D.coletores.filter(x=>x.modelo===it.nome).length:D.eventos.filter(e=>(e.acessorios||'').split(', ').includes(it.nome)).length;
+     return`<tr class="${it.ativo?'':'off'}"><td><b>${h(it.nome)}</b></td><td class="num">${uso}</td><td><span class="tag ${it.ativo?'':'off'}">${it.ativo?'Ativo':'Inativo'}</span></td><td style="text-align:right;white-space:nowrap">${tipo==='modelos'?`<button class="btn ghost sm" data-le="${i}">Editar</button> `:''}<button class="btn ghost sm" data-lt="${i}">${it.ativo?'Desativar':'Ativar'}</button></td></tr>`}).join('')}</table></div>
+   <div class="addl"><input id="lNovo" placeholder="${NM[1]}"><button class="btn sm" id="lAdd">Adicionar</button></div>`;
+  const copia=()=>itens.map(x=>Object.assign({},x));
+  /* editar o nome do modelo: troca a linha por um campo e atualiza também os coletores que usam o nome antigo */
+  document.querySelectorAll('[data-le]').forEach(b=>b.onclick=()=>{const it=itens[+b.dataset.le],tr=b.closest('tr'),uso=D.coletores.filter(x=>x.modelo===it.nome).length;
+    tr.innerHTML=`<td colspan="4"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="leN" value="${h(it.nome)}" style="flex:1;min-width:220px" autocomplete="off">
+      <button class="btn ghost sm" id="leC">Cancelar</button><button class="btn sm" id="leS">Salvar nome</button></div>${uso?`<div class="note">${uso} coletor${uso>1?'es':''} com este modelo ${uso>1?'serão atualizados':'será atualizado'} (fica no histórico de cada coletor).</div>`:''}</td>`;
+    const go=()=>{const n=$('#leN').value.trim().replace(/\s+/g,' '),er=$('#mErr');er.textContent='';if(!n)return er.textContent='Informe o nome do modelo.';if(n===it.nome)return cfgLista(tipo,topo);
+      if(itens.some(x=>x!==it&&sem(x.nome)===sem(n)))return er.textContent='Já existe um modelo com este nome.';cfgSalvar('renomearModelo',[it.nome,n],'Modelo renomeado: '+n,$('#leS'),'Salvando…')};
+    $('#leC').onclick=()=>cfgLista(tipo,topo);$('#leS').onclick=go;$('#leN').onkeydown=e=>{if(e.key==='Enter')go()};$('#leN').focus();$('#leN').select()});
+  document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{const l=copia(),it=l[+b.dataset.lt];it.ativo=!it.ativo;cfgSalvar('salvarLista',[tipo,l],(it.ativo?'Ativado: ':'Desativado: ')+it.nome,b,it.ativo?'Ativando…':'Desativando…')});
+  const add=()=>{const n=$('#lNovo').value.trim();if(!n)return;if(itens.some(x=>sem(x.nome)===sem(n)))return $('#mErr').textContent='Este item já existe.';
+    const l=copia();l.push({nome:n,ativo:true});cfgSalvar('salvarLista',[tipo,l],'Adicionado: '+n,$('#lAdd'),'Adicionando…')};
+  $('#lAdd').onclick=add;$('#lNovo').onkeydown=e=>{if(e.key==='Enter')add()}}
+
+/* ================= exportar XLSX (sem bibliotecas) ================= */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=te.encode(f.n),d=te.encode(f.t),crc=crc32(d),a=new DataView(new ArrayBuffer(30));
+    a.setUint32(0,0x04034b50,true);a.setUint16(4,20,true);a.setUint16(6,0x0800,true);a.setUint32(14,crc,true);a.setUint32(18,d.length,true);a.setUint32(22,d.length,true);a.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(a.buffer),nm,d);const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
+function xlsx(nome,cab,linhas,larg){const x=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26}return s};
+  const cel=(v,r,c,s)=>`<c r="${col(c)}${r}" t="inlineStr"${s?' s="1"':''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const sd=[cab,...linhas].map((l,i)=>`<row r="${i+1}">${l.map((v,c)=>cel(v,i+1,c,i===0)).join('')}</row>`).join('');
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http:/'+'/schemas.openxmlformats.org/';
+  return zip([{n:'[Content_Types].xml',t:X+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {n:'_rels/.rels',t:X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {n:'xl/workbook.xml',t:X+`<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="${x(nome)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {n:'xl/_rels/workbook.xml.rels',t:X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {n:'xl/styles.xml',t:X+`<styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B3A5C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`},
+    {n:'xl/worksheets/sheet1.xml',t:X+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${larg.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:${col(cab.length-1)}${linhas.length+1}"/></worksheet>`}])}
+function baixarXlsx(nome,u){let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  const a=document.createElement('a');a.href='data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,'+btoa(b);a.download=nome;document.body.appendChild(a);a.click();a.remove()}
+/* geração local (rápida, mas pode levar um instante com muitos dados): mostra o gerúndio antes de começar */
+function gerando(btn,txt,fn){ocupado(btn,true,txt);setTimeout(()=>{try{fn()}finally{ocupado(btn,false)}},40)}
+function exportar(){
+  const cab=['CD','Sigla','Cidade/UF','Nome','Produtivo','CPF','Função','Situação','Termo de Responsabilidade','Data de assinatura','Modelo','Nº de série','Acessórios','Última atualização'];
+  const ls=D.colabs.slice().sort((a,b)=>a.cd-b.cd||a.nome.localeCompare(b.nome,'pt-BR')).map(c=>{const cd=cdDe(c.cd)||{},t=INFO.get(c.id).t;
+    return[p3(c.cd),cd.sigla||'',cd.cidade?cd.cidade+'/'+cd.uf:'',c.nome,c.produtivo,cpfFmt(c.cpf),c.funcao,ativo(c)?'Ativo':'Desligado',t.st,t.data?fd(t.data):'',t.serie&&colDe(t.serie)?colDe(t.serie).modelo:'',t.serie,t.aces,fdh(c.atualizado)]});
+  if(!ls.length)return toast('Nenhum colaborador para exportar.');
+  baixarXlsx('termos_coletores_'+hoje()+'.xlsx',xlsx('Termos',cab,ls,[7,10,22,36,12,16,22,11,20,15,20,18,24,17]));
+  toast('XLSX gerado: '+ls.length+' colaboradores')}
+
+/* ================= Chamados de manutenção ================= */
+const MANUT='Enviado para manutenção',RETORNO='Retorno de manutenção',ESTOQUE='Recolhido ao estoque';
+const CH_COR={'Aberto':'#E3A008','Em manutenção':'#6B4FA0','Concluído':'#2E9A4F'};
+const normSerie=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const diasEntre=(a,b)=>a&&b?Math.round((Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5):0;
+const FH={q:'',s:'abertos'};
+const chDias=h=>diasEntre(h.aberto,h.situacao==='Concluído'?h.concluido:hoje());
+const chAtrasado=h=>h.situacao!=='Concluído'&&chDias(h)>D.prazo;
+const serieLink=s=>s?`<a class="sl" data-serie="${h(s)}" title="Ver a ficha deste coletor">${h(s)}</a>`:'—';
+
+/* quem está com a série (termo ativo = Assinado ou Em manutenção) */
+function detentores(serie,exceto){const n=normSerie(serie);if(!n)return[];
+  return D.colabs.filter(c=>{const t=INFO.get(c.id).t;return c.id!==exceto&&(t.st==='Assinado'||t.st==='Em manutenção')&&normSerie(t.serie)===n})}
+function marcaDuplicidades(){
+  const m={};for(const c of D.colabs){const t=INFO.get(c.id).t;if((t.st==='Assinado'||t.st==='Em manutenção')&&normSerie(t.serie))(m[normSerie(t.serie)]=m[normSerie(t.serie)]||[]).push(c.id)}
+  for(const c of D.colabs){const i=INFO.get(c.id),l=m[normSerie(i.t.serie)]||[];i.dup=(i.t.st==='Assinado'||i.t.st==='Em manutenção')&&l.length>1?l.filter(x=>x!==c.id):[];
+    i.dupExt=c.dupExt||[];i.dupN=i.dup.length+i.dupExt.length}} /* dupExt: mesma série ativa em colaborador de outro CD (vem do servidor no modo usuário) */
+
+/* ---------- aba Chamados ---------- */
+function barH(){return`<div class="filters">${MODO==='torre'?sel('fCd','CD',cdsAtivos().map(c=>[c.cod,cdLabel(c)]),CD||'','Todos os CDs'):cdFixo()}
+  <div><label>Buscar</label><input type="search" id="q" value="${h(FH.q)}" placeholder="ID do chamado, nº de série ou colaborador"></div>
+  ${sel('fHs','Situação',[['abertos','Em aberto'],['Aberto','Aguardando envio'],['Em manutenção','Em manutenção'],['Concluído','Concluídos']],FH.s,'Todos')}
+  <button class="btn ghost" id="clr">Limpar Filtros</button><span class="sp"></span>
+  <button class="btn red" id="hNew" ${CD?'':'disabled title="Escolha o CD primeiro"'}>Registrar chamado</button></div>`}
+function chamadosV(){
+  const base=D.chamados.filter(x=>(!CD||x.cd===CD)&&has([x.numero,x.serie,normSerie(x.serie),x.colabNome,x.defeito].join(' '),FH.q));
+  const ab=base.filter(x=>x.situacao!=='Concluído'),aEnv=ab.filter(x=>x.situacao==='Aberto'),man=ab.filter(x=>x.situacao==='Em manutenção'),atr=ab.filter(chAtrasado),con=base.filter(x=>x.situacao==='Concluído'),tor=base.filter(x=>x.torre);
+  const k=kp([['Chamados em aberto',ab.length,'#1E5F8E',0,'h:ab'],['Aguardando envio',aEnv.length,'#E3A008',0,'h:env'],['Em manutenção',man.length,'#6B4FA0',0,'h:man'],
+    [`Atrasados (mais de ${D.prazo} dias)`,atr.length,'#CB2028',atr.length>0,'h:atr'],['Concluídos',con.length,'#2E9A4F',0,'h:con'],['Sem termo associado',tor.length,'#64707A',0,'h:tor']]);
+  let a=K==='h:ab'?ab:K==='h:env'?aEnv:K==='h:man'?man:K==='h:atr'?atr:K==='h:con'?con:K==='h:tor'?tor
+    :base.filter(x=>!FH.s||(FH.s==='abertos'?x.situacao!=='Concluído':x.situacao===FH.s));
+  a=a.slice().sort((x,y)=>(chAtrasado(y)-chAtrasado(x))||(x.situacao==='Concluído')-(y.situacao==='Concluído')||(y.aberto>x.aberto?1:y.aberto<x.aberto?-1:0));
+  return k+`<div class="card"><h2>Chamados de manutenção${CD?' · '+h(cdLabel(cdDe(CD))):' · todos os CDs'}<span class="sub">${a.length} chamado${a.length!==1?'s':''} · alerta após ${D.prazo} dias em aberto</span></h2>`+
+   (a.length?`<div class="twrap"><table><tr><th>Chamado</th><th>Nº de série</th><th>Colaborador vinculado</th><th>Defeito</th><th>Abertura</th><th>Situação</th><th></th></tr>${a.map(x=>{const at=chAtrasado(x),d=chDias(x);
+     return`<tr class="r ${at?'lt':''}" data-h="${h(x.id)}"><td><b class="num">${h(x.numero)}</b><div class="tm">${h(p3(x.cd)+' '+x.sigla)}</div></td><td class="num">${serieLink(x.serie)}</td>
+      <td>${x.colab?h(x.colabNome):'<span class="muted">sem vínculo</span>'}${x.torre?' '+bd('Sem termo','#64707A'):''}</td><td>${h(x.defeito)}</td>
+      <td class="num">${fd(x.aberto)}<div class="tm" ${at?'style="color:#CB2028;font-weight:700"':''}>${x.situacao==='Concluído'?'resolvido em '+d+' dia'+(d!==1?'s':''):'há '+d+' dia'+(d!==1?'s':'')+(at?' · atrasado':'')}</div></td>
+      <td>${bd(x.situacao,CH_COR[x.situacao]||'#9AA1A4')}${x.resultado?`<div class="tm">${h(x.resultado)}</div>`:''}${(u=>u?`<div class="tm" title="${h(u.status)}" style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(u.status)}</div>`:'')(tratDe(x.id)[0])}</td><td style="text-align:right"><button class="btn ghost sm" data-h="${h(x.id)}">Ver</button></td></tr>`}).join('')}</table></div>`
+   :'<div class="empty">Nenhum chamado com estes filtros.</div>')+'</div>'}
+
+/* ---------- abrir chamado ---------- */
+function abrirChamadoV(serieIni){const hj=hoje(),cd=cdDe(CD);
+  abrir('#modal',`<h3>Registrar chamado de manutenção</h3><p class="note" style="margin:-8px 0 12px">${h(cdLabel(cd))}</p><div class="fg">
+    <div><label>ID do chamado <span class="req">*</span></label><input id="hNum" autocomplete="off"><div class="note" id="hNumI"></div></div>
+    <div><label>Data de abertura <span class="req">*</span></label><input type="date" id="hData" value="${hj}" max="${hj}"></div>
+    <div class="w2"><label>Nº de série do coletor <span class="req">*</span></label><input id="hSerie" autocomplete="off" value="${h(serieIni||'')}" placeholder="Digite a série para localizar o termo"></div>
+    <div class="w2" id="hBusca"></div>
+    <div class="w2"><label>Tipo de defeito <span class="req">*</span></label><select id="hDef"><option value="">— selecione —</option>${D.defeitos.filter(d=>d.ativo).map(d=>`<option>${h(d.nome)}</option>`).join('')}</select></div>
+    <div class="w2"><label>Descrição do problema <span class="req">*</span></label><textarea id="hDesc"></textarea></div>
+    <div class="w2"><label>Status da tratativa <span class="req">*</span></label><textarea id="hSta" placeholder="Ex.: chamado aberto com o fornecedor, aguardando coleta do equipamento"></textarea><div class="note">Depois, cada atualização é registrada na tela do chamado e fica no histórico até a conclusão.</div></div>
+    <div class="w2"><label>PDF do chamado (opcional, até 5 MB)</label><input type="file" id="hPdf" accept="application/pdf,.pdf"><div class="note" id="hArq"></div></div></div>
+    <div class="err" id="mErr"></div><div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Cancelar</button><button class="btn" id="mS" disabled>Registrar chamado</button></div>`);
+  let torre=false;
+  const nomeArq=()=>{const n=$('#hNum').value.trim(),mesmos=chMesmoId(n);
+    $('#hNumI').innerHTML=mesmos.length?`<span style="color:#1E5F8E;font-weight:600">Este ID já tem ${mesmos.length} coletor${mesmos.length>1?'es':''} (${mesmos.map(x=>h(x.serie)).join(', ')}). Este coletor entra no mesmo chamado.</span>`:'';$('#hArq').textContent=n?'Será salvo como '+p3(cd.cod)+'_'+cd.sigla.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()+'_CHAMADO_'+n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9-]+/g,'-')+'.pdf':''};
+  /* a busca é feita no servidor: enxerga coletores de todos os CDs, mesmo no modo usuário */
+  let seq=0;
+  const busca=async()=>{const s=$('#hSerie').value.trim(),n=normSerie(s),box=$('#hBusca');torre=false;$('#mS').disabled=true;
+    if(!n){box.innerHTML='';return}
+    const meu=++seq;box.innerHTML='<div class="note">Buscando o termo desta série…</div>';
+    let r;try{r=await api('consultarSerie',s)}catch(e){if(meu===seq)box.innerHTML=`<div class="err">${h(e.message)}</div>`;return}
+    if(meu!==seq)return;
+    const det=r.det,aberto=r.aberto,ult=r.ult;
+    if(aberto){box.innerHTML=`<div class="aviso"><b style="color:var(--vermelho)">⚠ Já existe o chamado ${h(aberto.numero)} em aberto para esta série</b><span>(${h(aberto.situacao)}, aberto em ${fd(aberto.aberto)} · ${h(aberto.cd)}).</span><span class="sp"></span>${aberto.id?`<button class="btn ghost sm" data-vh="${h(aberto.id)}">Ver chamado</button>`:''}</div>`;return}
+    if(det.length>1){box.innerHTML=`<div class="aviso" style="display:block"><b style="color:var(--vermelho)">⚠ Divergência: a série ${h(s)} está com termo ativo em mais de um colaborador.</b>
+      <div style="margin:6px 0">Só um colaborador pode estar com o coletor. Dê baixa (Devolução do equipamento) no termo errado e depois registre o chamado.</div>
+      ${det.map(c=>`<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><b>${h(c.nome)}</b><span class="muted">${h(c.cdNome)} · assinado em ${fd(c.data)}</span><span class="sp"></span>${c.proprio&&D.colabs.some(k=>k.id===c.id)?`<button class="btn ghost sm" data-vc="${h(c.id)}">Abrir cadastro</button>`:'<span class="note">outro CD: fale com a Torre de controle</span>'}</div>`).join('')}</div>`;return}
+    if(det.length===1){const c=det[0];
+      box.innerHTML=`<div class="tcard" style="--c:#2E9A4F"><h5><span>✔ Termo ativo encontrado</span>${bd(c.st,ST_COR[c.st])}</h5>
+        <div style="font-size:13px"><b>${h(c.nome)}</b> · Produtivo <span class="num">${h(c.produtivo)}</span> · ${h(c.funcao)}<br>${h(c.cdNome)} · assinado em ${fd(c.data)} · série <b class="num">${h(c.serie)}</b></div>
+        ${c.cd!==CD?(MODO==='torre'?'<div class="note" style="color:#B45309;font-weight:600">Atenção: este coletor está registrado em outro CD.</div>':'<div class="err" style="margin-top:6px">Este coletor está com termo ativo em outro CD. Só a Torre de controle pode registrar este chamado.</div>'):''}
+        <div style="margin-top:8px">${c.fileId?`<button class="btn ghost sm" data-pdf="${h(c.fileId)}" data-nome="${h(c.arquivo)}">⬇ Termo de Responsabilidade (PDF)</button> `:''}${D.colabs.some(k=>k.id===c.id)?`<button class="btn ghost sm" data-vc="${h(c.id)}">Abrir cadastro</button>`:''}</div>
+        <div class="note">Ao registrar o chamado, o termo de ${h(c.nome)} passa para "Em manutenção".</div></div>`;$('#mS').disabled=c.cd!==CD&&MODO!=='torre';return}
+    box.innerHTML=`<div class="aviso" style="display:block;background:#FFF6E5;border-color:#F0C36D;border-left-color:#E3A008"><b style="color:#8A5A00">Termo não encontrado para a série ${h(s)}.</b>
+      <div style="margin:6px 0">Nenhum colaborador está com termo ativo para este coletor${ult?` (último registro: <b>${h(ult.nome||'—')}</b> · ${h(ult.tipo)} em ${fd(ult.data)})`:''}.</div>
+      <div style="margin:0 0 8px">Para registrar o chamado mesmo assim, confirme abaixo. <b>Esta ação fica registrada no histórico</b> (chamado, histórico de uso) com o seu nome, a data e a justificativa.</div>
+      <button class="btn sm" id="hTorreB" style="background:#B45309">✔ Estou ciente</button>
+      <div id="hTorre" class="hidden" style="margin-top:10px"><div class="note" style="margin:0 0 6px;color:#8A5A00;font-weight:600">Registro sem termo associado sob responsabilidade de ${h(USR.nome||'')}. Justificativa obrigatória.</div>
+        <label style="display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px">Justificativa <span class="req">*</span></label><textarea id="hTj" style="width:100%" placeholder="Ex.: coletor de reserva do CD, sem colaborador vinculado"></textarea></div></div>`;
+    $('#hTorreB').onclick=()=>{torre=true;$('#hTorre').classList.remove('hidden');$('#hTorreB').classList.add('hidden');$('#mS').disabled=false;$('#hTj').focus()}};
+  let tm;$('#hSerie').oninput=()=>{clearTimeout(tm);tm=setTimeout(busca,250)};$('#hNum').oninput=nomeArq;busca();
+  $('#hBusca').onclick=e=>{const v=e.target.closest('[data-vc]'),x=e.target.closest('[data-vh]');if(v)ver(v.dataset.vc);if(x)verChamado(x.dataset.vh)};
+  $('#mC').onclick=()=>fechar('#modal');
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{const p={cd:CD,numero:$('#hNum').value.trim(),serie:$('#hSerie').value.trim(),data:$('#hData').value,defeito:$('#hDef').value,descricao:$('#hDesc').value.trim(),status:$('#hSta').value.trim()};
+      if(!p.numero)throw new Error('Informe o ID do chamado.');if(!p.serie)throw new Error('Informe o nº de série.');if(!p.data)throw new Error('Informe a data de abertura.');
+      if(!p.defeito)throw new Error('Informe o tipo de defeito.');if(!p.descricao)throw new Error('Informe a descrição do problema.');if(!p.status)throw new Error('Informe o status da tratativa.');
+      if(torre){p.torre={ciente:true,just:$('#hTj').value.trim()};
+        if(!p.torre.just)throw new Error('Informe a justificativa do registro sem termo associado.')}
+      p.arquivo=await lerPdf($('#hPdf'),'chamado');
+      ocupado(b,true,p.arquivo?'Enviando arquivo e registrando…':'Registrando chamado…');
+      const r=await api('abrirChamado',p);setDados(r.dados);draw();toast('Chamado '+p.numero+' registrado');moverV(r.id,'envio',true);
+    }catch(e){ocupado(b,false);er.textContent=e.message.replace(/^(TERMO_NAO_ENCONTRADO|DIVERGÊNCIA): ?/,'')}}}
+
+/* ---------- ver chamado ---------- */
+function verChamado(id){const x=D.chamados.find(c=>c.id===id);if(!x)return;const c=x.colab&&D.colabs.find(k=>k.id===x.colab),t=c&&INFO.get(c.id).t,at=chAtrasado(x),d=chDias(x);
+  const linha=(r,v)=>v?`<dt>${r}</dt><dd>${v}</dd>`:'';
+  abrir('#modal',`<h3>Chamado <span class="num">${h(x.numero)}</span> ${bd(x.situacao,CH_COR[x.situacao]||'#9AA1A4')}${at?' '+bd('Atrasado','#CB2028'):''}</h3>
+   ${(o=>o.length?`<div class="aviso" style="display:block;background:var(--azul5);border-color:var(--line);border-left-color:var(--azul)"><b style="color:var(--azul)">Este chamado também inclui ${o.length} outro${o.length>1?'s':''} coletor${o.length>1?'es':''}:</b>
+     ${o.map(k=>`<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span class="num">${serieLink(k.serie)}</span><span class="muted">${k.colab?h(k.colabNome):'sem vínculo'}</span>${bd(k.situacao,CH_COR[k.situacao]||'#9AA1A4')}<span class="sp"></span><button class="btn ghost sm" data-vh="${h(k.id)}">Ver</button></div>`).join('')}</div>`:'')(chMesmoId(x.numero,x.id))}
+   <dl class="vw">${linha('CD',h(cdLabel(cdDe(x.cd))||p3(x.cd)+' '+x.sigla))}${linha('Nº de série','<span class="num">'+serieLink(x.serie)+'</span>')}${linha('Tipo de defeito',h(x.defeito))}${linha('Descrição',h(x.desc))}
+   ${linha('Abertura',fd(x.aberto)+` <span class="muted">(${x.situacao==='Concluído'?'resolvido em '+d:'há '+d} dia${d!==1?'s':''})</span>`)}${linha('Enviado para manutenção',x.enviado&&fd(x.enviado))}
+   ${linha('Concluído em',x.concluido&&fd(x.concluido))}${linha('Resultado',h(x.resultado))}${linha('Nova série',x.novaSerie&&'<span class="num">'+serieLink(x.novaSerie)+'</span>')}${linha('Destino do coletor',h(x.destino))}
+   ${linha('Sem termo associado',x.torre&&(x.torrePor?h(x.torrePor):'Sim')+' · <b>Justificativa:</b> '+h(x.torreJust))}${linha('PDF do chamado',x.fileId&&`<button class="btn ghost sm" data-pdf="${h(x.fileId)}" data-nome="${h(x.arquivo)}">⬇ ${h(x.arquivo)}</button>`)}
+   ${linha('Registrado em',fdh(x.em)+(x.por?' por '+h(x.por):''))}</dl>
+   <div class="tcard" style="--c:${c?ST_COR[t.st]:'#9AA1A4'};margin-top:14px"><h5><span>Colaborador vinculado</span>${c?bd(t.st,ST_COR[t.st]):''}</h5>
+    ${c?`<div style="font-size:13px"><b>${h(c.nome)}</b>${ativo(c)?'':' '+bd('Desligado','#9AA1A4')} · Produtivo <span class="num">${h(c.produtivo)}</span> · ${h(c.funcao)}</div>
+      <div style="margin-top:8px">${t.fileId?`<button class="btn ghost sm" data-pdf="${h(t.fileId)}" data-nome="${h(t.arquivo)}">⬇ Termo de Responsabilidade (PDF)</button> `:''}<button class="btn ghost sm" id="hVc">Abrir cadastro</button></div>`
+     :`<div class="note">Sem colaborador vinculado: chamado registrado sem termo associado (com ciência e justificativa).</div>`}</div>
+   <h4>Status da tratativa ${x.situacao==='Concluído'?bd('Finalizada','#2E9A4F'):bd('Em andamento','#E3A008')}</h4>
+   ${x.situacao!=='Concluído'?`<div class="cfg-form" style="margin-bottom:8px"><label style="display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px">Nova atualização</label>
+     <textarea id="hStN" style="width:100%;min-height:58px" placeholder="O que aconteceu desde a última atualização?"></textarea>
+     <div class="mf" style="margin-top:6px"><span class="note" style="margin:0">Cada atualização entra no histórico; nada é apagado. A tratativa é finalizada ao concluir o chamado.</span><span class="sp"></span><button class="btn sm" id="hStS">Registrar atualização</button></div><div class="err" id="hStE"></div></div>`:''}
+   ${trat(x.id)}
+   <div class="mf">${x.situacao==='Aberto'?'<button class="btn ghost" id="hEnv">Registrar Envio para Manutenção</button>':''}${x.situacao!=='Concluído'?'<button class="btn" id="hCon">Concluir chamado</button>':''}<span class="sp"></span><button class="btn ghost" id="mC">Fechar</button></div>`,true);
+  $('#mC').onclick=()=>fechar('#modal');if($('#hVc'))$('#hVc').onclick=()=>ver(c.id);
+  document.querySelectorAll('#modal .aviso [data-vh]').forEach(b=>b.onclick=()=>verChamado(b.dataset.vh));
+  if($('#hStS'))$('#hStS').onclick=async()=>{const b=$('#hStS'),st=$('#hStN').value.trim();$('#hStE').textContent='';if(!st){$('#hStE').textContent='Digite a atualização.';return}
+    ocupado(b,true,'Registrando…');try{const r=await api('statusChamado',{id,status:st});setDados(r.dados);draw();toast('Status da tratativa atualizado');verChamado(id)}catch(e){ocupado(b,false);$('#hStE').textContent=e.message}};
+  if($('#hEnv'))$('#hEnv').onclick=()=>moverV(id,'envio');if($('#hCon'))$('#hCon').onclick=()=>moverV(id,'conclusao')}
+
+/* outros registros com o mesmo ID de chamado (um chamado pode ter vários coletores) */
+const chMesmoId=(num,exceto)=>num?D.chamados.filter(x=>x.id!==exceto&&String(x.numero).toUpperCase()===String(num).trim().toUpperCase()):[];
+
+/* histórico do status da tratativa (mais recente primeiro) */
+const tratDe=idCh=>(D.tratativas||[]).filter(t=>t.ch===idCh).sort((a,b)=>a.em<b.em?1:a.em>b.em?-1:0);
+const TR_COR={'Abertura':'#1E5F8E','Atualização':'#E3A008','Envio para manutenção':'#6B4FA0','Finalização':'#2E9A4F'};
+function trat(idCh){const l=tratDe(idCh);return l.length?l.map((t,i)=>`<div class="ev" style="border-left-color:${TR_COR[t.tipo]||'#6E9CC2'}"><div>${bd(t.tipo,TR_COR[t.tipo]||'#6E9CC2')}${i===0?' <b style="font-size:11px;color:var(--muted)">ÚLTIMO STATUS</b>':''}</div><div class="d" style="margin-top:4px">${h(t.status)}</div><div class="mt">${fdh(t.em)}${t.por?' · '+h(t.por):''}</div></div>`).join('')
+  :'<div class="note">Sem registros de tratativa (chamado aberto antes desta função).</div>'}
+
+/* ---------- enviar / concluir ---------- */
+function moverV(id,acao,pos){const x=D.chamados.find(c=>c.id===id),hj=hoje(),c=x.colab&&D.colabs.find(k=>k.id===x.colab),t=c&&INFO.get(c.id).t;
+  const pode=c&&ativo(c)&&t.st==='Em manutenção',env=acao==='envio';
+  abrir('#modal',`<h3>${env?'Registrar envio para manutenção':'Concluir chamado'} <span class="num">${h(x.numero)}</span></h3><p class="note" style="margin:-8px 0 12px">Série ${h(x.serie)}${c?' · '+h(c.nome):' · sem vínculo'}</p>${pos?`<div class="tcard" style="--c:#2E9A4F;margin:0 0 12px"><h5><span>✔ Chamado ${h(x.numero)} registrado</span></h5><div style="font-size:13px">Registre agora o envio do coletor para a manutenção. Se o coletor ainda não foi enviado, clique em <b>Registrar depois</b>: o chamado fica <b>Aberto</b> e o envio pode ser feito depois pelo botão "Registrar Envio para Manutenção".</div></div>`:''}<div class="fg">
+    <div><label>${env?'Data de envio':'Data de conclusão'} <span class="req">*</span></label><input type="date" id="mvData" value="${hj}" min="${h(x.aberto)}" max="${hj}"></div><div></div>
+    ${env?'':`<div class="w2"><label>Resultado <span class="req">*</span></label><div class="chk">${['Consertado','Substituído','Irreparável'].map(r=>`<label class="ck"><input type="radio" name="mvR" value="${r}"> ${r}</label>`).join('')}</div></div>
+    <div class="w2 hidden" id="mvNs"><label>Nº de série do coletor substituto <span class="req">*</span></label>${c?colSelect('mvSerie',c.cd,'',c.id):'<input id="mvSerie" autocomplete="off">'}${c?colNota():''}</div>
+    <div class="w2" id="mvDw"><label>Destino do coletor <span class="req">*</span></label><div class="chk">
+      <label class="ck"><input type="radio" name="mvD" value="colaborador" ${pode?'':'disabled'}> Volta para ${c?h(c.nome):'o colaborador'}</label><label class="ck"><input type="radio" name="mvD" value="estoque" ${pode?'':'checked'}> Estoque</label></div>
+      <div class="note" id="mvNota">${pode?'':c?(ativo(c)?'O termo de '+h(c.nome)+' não está mais "Em manutenção" (recebeu outro coletor): o coletor vai para o estoque.':'Colaborador desligado: o coletor vai para o estoque.'):'Chamado sem colaborador vinculado: o coletor vai para o estoque.'}</div></div>
+    <div class="w2 hidden" id="mvTw"><label>${TERMO} do coletor substituto — PDF até 5 MB <span class="req">*</span></label><input type="file" id="mvPdf" accept="application/pdf,.pdf">${acesF('mvAce',t?t.aces:'')}
+      <div class="note">O coletor substituto exige um novo termo assinado (registrado como "Troca de equipamento").</div></div>`}
+    <div class="w2"><label>${env?'Status da tratativa (opcional)':'Status final da tratativa'}${env?'':' <span class="req">*</span>'}</label><textarea id="mvSta" placeholder="${env?'Ex.: enviado pela transportadora, nota 1234':'Ex.: tela trocada pela assistência, coletor testado e devolvido'}"></textarea>
+      ${env?'':'<div class="note">Ao concluir, a tratativa é finalizada e não recebe mais atualizações.</div>'}</div></div>
+    <div class="err" id="mErr"></div><div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">${pos?'Registrar depois':'Voltar'}</button><button class="btn" id="mS">${env?'Confirmar envio':'Concluir chamado'}</button></div>`);
+  const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:''};
+  const aj=()=>{if(env)return;const r=val('mvR'),irr=r==='Irreparável';$('#mvNs').classList.toggle('hidden',r!=='Substituído');
+    const col=document.querySelector('input[name=mvD][value=colaborador]');col.disabled=!pode||irr;if(col.disabled){col.checked=false;document.querySelector('input[name=mvD][value=estoque]').checked=true}
+    if(pode&&irr)$('#mvNota').textContent='Coletor irreparável: vai para o estoque (baixa) e o termo fica como Devolvido.';else if(pode)$('#mvNota').textContent='Se voltar para o colaborador, o termo volta para "Assinado"; no estoque, fica como "Devolvido".';
+    $('#mvTw').classList.toggle('hidden',!(r==='Substituído'&&val('mvD')==='colaborador'))};
+  if(!env)document.querySelectorAll('#modal input[type=radio]').forEach(i=>i.onchange=aj);aj();
+  $('#mC').onclick=()=>verChamado(id);
+  $('#mS').onclick=async()=>{const b=$('#mS'),er=$('#mErr');er.textContent='';
+    try{const p={id,acao,data:$('#mvData').value,status:$('#mvSta').value.trim()};if(!p.data)throw new Error('Informe a data.');
+      if(!env&&!p.status)throw new Error('Informe o status final da tratativa.');
+      if(!env){p.resultado=val('mvR');if(!p.resultado)throw new Error('Informe o resultado.');p.destino=val('mvD');if(!p.destino)throw new Error('Informe o destino do coletor.');
+        if(p.resultado==='Substituído'){p.novaSerie=$('#mvSerie').value.trim();if(!p.novaSerie)throw new Error('Informe o nº de série do coletor substituto.');
+          if(p.destino==='colaborador'){const o=detentores(p.novaSerie,c.id);if(o.length)throw new Error('A série '+p.novaSerie+' já está com o termo ativo de '+o.map(k=>k.nome).join(' e ')+'.');
+            p.arquivo=await lerPdf($('#mvPdf'),TERMO);if(!p.arquivo)throw new Error('Anexe o PDF do termo do coletor substituto.');p.acessorios=marcados('mvAce')}}}
+      ocupado(b,true,env?'Enviando para manutenção…':'Concluindo chamado…');const r=await api('moverChamado',p);setDados(r.dados);draw();toast(env?'Chamado enviado para manutenção':'Chamado concluído');verChamado(id)
+    }catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ---------- ficha do coletor (todo o histórico de uma série) ---------- */
+function fichaColetor(serie){const n=normSerie(serie),det=detentores(serie);
+  const evs=D.eventos.filter(e=>e.termo!=='CADASTRO'&&normSerie(e.serie)===n).map(e=>({em:e.em,data:e.data,html:`<b>${h(e.tipo)}</b> · ${h((D.colabs.find(c=>c.id===e.colab)||{}).nome||'—')}${e.data?' · '+fd(e.data):''}`,e}));
+  const chs=D.chamados.filter(x=>normSerie(x.serie)===n||normSerie(x.novaSerie)===n).map(x=>({em:x.em,html:`<b>Chamado ${h(x.numero)}</b> · ${h(x.defeito)} · aberto em ${fd(x.aberto)} ${bd(x.situacao,CH_COR[x.situacao]||'#9AA1A4')}${x.resultado?' · '+h(x.resultado):''}${normSerie(x.novaSerie)===n?' <span class="muted">(entrou como substituto)</span>':''}`,x}));
+  const tl=evs.concat(chs).sort((a,b)=>a.em<b.em?1:-1);
+  abrir('#modal2',`<h3>Coletor <span class="num">${h(serie)}</span></h3>
+   <div class="tcard" style="--c:${det.length>1?'#CB2028':det.length?'#2E9A4F':'#9AA1A4'}"><h5>Com quem está</h5>
+    ${det.length?det.map(c=>{const t=INFO.get(c.id).t,cc=cdDe(c.cd);return`<div style="font-size:13px;margin-top:3px"><b>${h(c.nome)}</b> · ${h(cc?p3(cc.cod)+' '+cc.sigla:'')} · ${bd(t.st,ST_COR[t.st])} <button class="btn ghost sm" data-vc2="${h(c.id)}">Abrir cadastro</button></div>`}).join('')
+      +(det.length>1?'<div class="err" style="margin-top:6px">Divergência: a série está com termo ativo em mais de um colaborador. Dê baixa no termo errado.</div>':''):'<div class="note">Nenhum colaborador com termo ativo para esta série.</div>'}</div>
+   ${(k=>k?`<div class="tcard" style="--c:${k.completo?'#2E9A4F':'#CB2028'};margin-top:10px"><h5><span>Cadastro do coletor</span>${k.completo?bd('Completo','#2E9A4F'):bd('Incompleto','#CB2028')}</h5><div style="font-size:13px"><b>${h(k.modelo||'Modelo não informado')}</b>${k.situacao==='Baixado'?' '+bd('Baixado','#9AA1A4'):''}</div>${k.estado?`<div class="note" style="white-space:pre-wrap">${h(k.estado)}</div>`:''}<div style="margin-top:6px"><button class="btn ghost sm" data-colver="${h(k.id)}">Ver cadastro e fotos</button></div></div>`:'<div class="note" style="margin-top:8px">Coletor sem cadastro.</div>')(colDe(serie))}
+   <h4>Histórico</h4>${tl.map(i=>`<div class="ev">${i.html}<div class="mt">Registrado em ${fdh(i.em)}${i.e&&i.e.fileId?` · <button class="btn ghost sm" data-pdf="${h(i.e.fileId)}" data-nome="${h(i.e.arquivo)}">⬇ PDF</button>`:''}${i.x?` · <button class="btn ghost sm" data-vh2="${h(i.x.id)}">Ver chamado</button>`:''}</div></div>`).join('')||'<div class="note">Sem registros para esta série.</div>'}
+   <div class="mf"><span class="sp"></span><button class="btn" id="fX">Fechar</button></div>`,true);
+  $('#fX').onclick=()=>fechar('#modal2')}
+$('#modal2').addEventListener('click',e=>{const p=e.target.closest('[data-pdf]'),v=e.target.closest('[data-vc2]'),x=e.target.closest('[data-vh2]');
+  const k=e.target.closest('[data-colver]');if(k){fechar('#modal2');COLV.aba='det';COLV.sel=k.dataset.colver;COLV.acao='';return coletoresV()}
+  if(p)baixarPdf(p.dataset.pdf,p.dataset.nome,p);if(v){fechar('#modal2');ver(v.dataset.vc2)}if(x){fechar('#modal2');verChamado(x.dataset.vh2)}});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-serie]');if(s){e.preventDefault();e.stopPropagation();fichaColetor(s.dataset.serie)}},true);
+
+/* ---------- configurações: prazo e tipos de defeito ---------- */
+function cfgChamados(){
+  cfgLista('defeitos',`<div class="cfg-form" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><div><label style="display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px">Alerta de chamado atrasado após (dias)</label>
+    <input type="number" id="cPz" min="1" max="365" value="${D.prazo}" style="width:120px"></div><button class="btn sm" id="cPzS">Salvar prazo</button><span class="note">Chamados em aberto há mais dias do que isso ficam em vermelho.</span></div>
+    <h4 style="margin:6px 0 8px;color:var(--azul)">Tipos de defeito</h4>`);
+  $('#cPzS').onclick=()=>{const v=parseInt($('#cPz').value,10);if(!(v>=1&&v<=365))return $('#mErr').textContent='O prazo deve ser de 1 a 365 dias.';cfgSalvar('salvarPrazo',[v],'Prazo salvo: '+v+' dias',$('#cPzS'),'Salvando prazo…')}}
+
+/* ================= Cadastro de coletores =================
+   Janela aberta pelo menu Ações → Cadastrar Coletor, com as abas Cadastrar e Consultar cadastros.
+   Cada coletor pertence a um CD; só os cadastrados (e não baixados) aparecem na tela de movimentação.
+   Fotos: 1 a 3, reduzidas aqui mesmo (lado maior até 1600 px, JPEG) antes de enviar. */
+const COLV={aba:'cad',q:'',f:'ativos',sel:null,acao:''};
+const FOTO_CACHE={};
+let FT=[];
+const colDe=serie=>(D.coletores||[]).find(c=>normSerie(c.serie)===normSerie(serie));
+const colLabel=c=>(c.modelo||'Modelo não informado')+' · '+c.serie;
+const chAbertoSerie=s=>D.chamados.find(x=>x.situacao!=='Concluído'&&normSerie(x.serie)===normSerie(s));
+/* situação do coletor: com quem está, em manutenção, disponível ou baixado */
+function colSit(c){
+  if(c.situacao==='Baixado')return{t:'Baixado',cor:'#9AA1A4',livre:false};
+  const det=detentores(c.serie),ch=chAbertoSerie(c.serie);
+  if(det.length){const k=det[0],st=INFO.get(k.id).t.st;return{t:(st==='Em manutenção'?'Em manutenção · ':'Com ')+k.nome,cor:st==='Em manutenção'?'#6B4FA0':'#1E5F8E',livre:false,dono:k.id}}
+  if(ch)return{t:'Em manutenção · chamado '+ch.numero,cor:'#6B4FA0',livre:false};
+  return{t:'Disponível',cor:'#2E9A4F',livre:true}}
+const colIncompletos=cd=>(D.coletores||[]).filter(c=>c.cd===cd&&c.situacao!=='Baixado'&&!c.completo).length;
+
+/* lista de coletores para os formulários de movimentação (modelo + nº de série) */
+function colSelect(id,cd,atual,excetoId,vazio){
+  const cs=(D.coletores||[]).filter(c=>c.cd===cd&&c.situacao!=='Baixado').sort((a,b)=>(a.modelo||'').localeCompare(b.modelo||'')||a.serie.localeCompare(b.serie));
+  return`<select id="${id}"><option value="">${h(vazio||'— selecione o coletor —')}</option>${cs.map(c=>{const det=detentores(c.serie,excetoId),ch=chAbertoSerie(c.serie),meu=normSerie(c.serie)===normSerie(atual);
+    const bloq=!meu&&(det.length||ch),txt=colLabel(c)+(c.completo?'':' (cadastro incompleto)')+(meu?' · atual':det.length?' · com '+det[0].nome:ch?' · em manutenção':'');
+    return`<option value="${h(c.serie)}" ${meu?'selected':''} ${bloq?'disabled':''}>${h(txt)}</option>`}).join('')}</select>`}
+const colNota=()=>`<div class="note">Só aparecem os coletores <b>cadastrados</b> neste CD (modelo · nº de série). O cadastro do coletor é obrigatório para registrar as movimentações. Não encontrou? <a class="sl" data-colcad="1">Cadastrar coletor</a></div>`;
+document.addEventListener('click',e=>{const x=e.target.closest('[data-colcad]');if(x){e.preventDefault();fechar('#modal2');COLV.aba='cad';coletoresV()}});
+
+/* ---------- fotos: leitura, redução e miniaturas ---------- */
+function lerFoto(f){return new Promise((ok,err)=>{
+  if(!/^image\/(jpeg|png)$/.test(f.type)&&!/\.(jpe?g|png)$/i.test(f.name))return err(new Error('A foto "'+f.name+'" precisa ser JPG ou PNG.'));
+  if(f.size>20*1048576)return err(new Error('A foto "'+f.name+'" passa de 20 MB.'));
+  const u=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+    const url=cv.toDataURL('image/jpeg',.82);ok({nome:f.name,url,b64:url.slice(url.indexOf(',')+1)})};
+  img.onerror=()=>{URL.revokeObjectURL(u);err(new Error('Não consegui abrir a foto "'+f.name+'".'))};img.src=u})}
+const fotosCampo=()=>`<div class="w2"><label>Fotos do coletor (1 a 3, JPG ou PNG) <span class="req">*</span></label>
+  <input type="file" id="ftIn" accept="image/jpeg,image/png" multiple><div class="note">Dica: frente, verso e tela ligada. As fotos são reduzidas automaticamente antes do envio.</div><div class="fgrid" id="ftPrev"></div></div>`;
+function fotosBind(){FT=[];const pv=()=>{$('#ftPrev').innerHTML=FT.map((f,i)=>`<div class="fthumb"><img src="${f.url}" alt=""><button type="button" class="xfechar" data-ftx="${i}" title="Remover">✕</button></div>`).join('')};
+  $('#ftIn').onchange=async()=>{const er=$('#mErr');er.textContent='';const fs=[...$('#ftIn').files];$('#ftIn').value='';
+    for(const f of fs){if(FT.length>=3){er.textContent='No máximo 3 fotos.';break}try{FT.push(await lerFoto(f))}catch(e){er.textContent=e.message}}pv()};
+  $('#ftPrev').onclick=e=>{const x=e.target.closest('[data-ftx]');if(x){FT.splice(+x.dataset.ftx,1);pv()}};pv()}
+const fotosEnvio=()=>FT.map(f=>({nome:f.nome,b64:f.b64}));
+/* miniaturas de fotos já gravadas: carregam do servidor sob demanda (com cache) */
+const fotosHtml=fs=>fs&&fs.length?`<div class="fgrid">${fs.map(f=>`<div class="fthumb carr" data-foto="${h(f.id)}" data-nome="${h(f.nome)}" title="${h(f.nome)}"><div class="spin"></div></div>`).join('')}</div>`:'<div class="note">Sem fotos.</div>';
+/* uma foto: busca no servidor uma vez só (cache e pedidos em andamento compartilhados) */
+const FOTO_PEND={};
+async function fotoUma(el){const id=el.dataset.foto;
+  try{if(!FOTO_CACHE[id]){FOTO_PEND[id]=FOTO_PEND[id]||api('getFoto',id);const r=await FOTO_PEND[id];FOTO_CACHE[id]='data:'+r.mime+';base64,'+r.b64}
+    if(document.body.contains(el)){el.classList.remove('carr');el.innerHTML=`<img src="${FOTO_CACHE[id]}" alt="">`}}
+  catch(e){delete FOTO_PEND[id];el.classList.remove('carr');el.innerHTML='<span class="note">foto indisponível</span>'}}
+async function fotosCarregar(raiz){await Promise.all([...raiz.querySelectorAll('[data-foto].carr')].map(fotoUma))}
+/* carrega só as miniaturas que aparecem na tela (lista da aba Coletores) */
+let FOTO_OBS=null;
+function fotosLazy(raiz){if(FOTO_OBS)FOTO_OBS.disconnect();const els=[...raiz.querySelectorAll('[data-foto].carr')];if(!els.length)return;
+  if(!('IntersectionObserver' in window))return fotosCarregar(raiz);
+  FOTO_OBS=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){FOTO_OBS.unobserve(e.target);fotoUma(e.target)}}),{rootMargin:'200px'});els.forEach(el=>FOTO_OBS.observe(el))}
+/* visualizador de fotos com setas: navega entre as fotos do mesmo grupo (cadastro atual, um registro do histórico ou o coletor da lista) */
+const GAL={l:[],i:0};
+function fotoGrande(lista,i){GAL.l=lista;GAL.i=i;galeria()}
+async function galeria(){const l=GAL.l,f=l[GAL.i];if(!f)return;const n=l.length;
+  abrir('#modal2',`<h3><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(f.nome||'Foto')}</span>${n>1?`<span class="sub" style="font-weight:400;flex:none">${GAL.i+1} de ${n}</span>`:''}<span class="sp"></span><button type="button" class="xfechar" id="fgX" title="Fechar (Esc)">✕</button></h3>
+   <div class="galeria">${n>1?'<button type="button" class="gseta" id="fgA" title="Anterior (←)" aria-label="Foto anterior">‹</button>':''}<div class="gimg" id="fgI">${FOTO_CACHE[f.id]?`<img src="${FOTO_CACHE[f.id]}" alt="">`:'<div class="spin"></div>'}</div>${n>1?'<button type="button" class="gseta" id="fgP" title="Próxima (→)" aria-label="Próxima foto">›</button>':''}</div>
+   ${n>1?`<div class="gpontos">${l.map((x,k)=>`<button type="button" class="${k===GAL.i?'on':''}" data-gi="${k}" aria-label="Foto ${k+1}"></button>`).join('')}</div>`:''}`,true);
+  $('#fgX').onclick=()=>fechar('#modal2');
+  if(n>1){$('#fgA').onclick=()=>galPasso(-1);$('#fgP').onclick=()=>galPasso(1);document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{GAL.i=+b.dataset.gi;galeria()})}
+  if(!FOTO_CACHE[f.id]){const el=document.createElement('div');el.dataset.foto=f.id;await fotoUma(el);if(GAL.l[GAL.i]===f&&$('#fgI'))$('#fgI').innerHTML=FOTO_CACHE[f.id]?`<img src="${FOTO_CACHE[f.id]}" alt="">`:'<span class="note">foto indisponível</span>'}
+  [1,-1].forEach(d=>{const o=l[(GAL.i+d+n)%n];if(o&&!FOTO_CACHE[o.id]){const el=document.createElement('div');el.dataset.foto=o.id;fotoUma(el)}})}
+function galPasso(d){const n=GAL.l.length;if(n<2)return;GAL.i=(GAL.i+d+n)%n;galeria()}
+document.addEventListener('keydown',e=>{if($('#modal2').classList.contains('hidden')||!$('#modal2 .galeria'))return;if(e.key==='ArrowLeft'){e.preventDefault();galPasso(-1)}else if(e.key==='ArrowRight'){e.preventDefault();galPasso(1)}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-foto]');if(!x||x.classList.contains('carr'))return;
+  let lista;if(x.dataset.galeria){try{lista=JSON.parse(x.dataset.galeria)}catch(er){}}
+  if(!lista){const g=x.closest('.fgrid');lista=[...(g?g.querySelectorAll('[data-foto]'):[x])].map(el=>({id:el.dataset.foto,nome:el.dataset.nome}))}
+  const i=Math.max(0,lista.findIndex(f=>f.id===x.dataset.foto));fotoGrande(lista,i)});
+
+/* ---------- janela principal ---------- */
+function coletoresV(){
+  const cd=cdDe(CD),inc=colIncompletos(CD),n=(D.coletores||[]).filter(c=>c.cd===CD).length;
+  abrir('#modal',`<h3>Coletores<span class="sub" style="font-weight:400">${h(cdLabel(cd))}</span><span class="sp"></span>
+    <span class="seg"><button data-cv="cad" class="${COLV.aba==='cad'?'on':''}">Cadastrar</button><button data-cv="cons" class="${COLV.aba!=='cad'?'on':''}">Consultar cadastros (${n})${inc?` <span class="bd" style="background:#CB2028">${inc}</span>`:''}</button></span>
+    <button type="button" class="xfechar" id="cvX" title="Fechar">✕</button></h3><div id="cvC"></div><div class="err" id="mErr"></div>`,true);
+  $('#cvX').onclick=()=>fechar('#modal');
+  document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{COLV.aba=b.dataset.cv;COLV.sel=null;COLV.acao='';coletoresV()});
+  COLV.aba==='cad'?colCadastro():COLV.aba==='det'&&COLV.sel?colDetalhe():colConsulta()}
+const modSel=(id,v,aceitaInativo)=>{const ms=(D.modelos||[]).filter(m=>m.ativo||(aceitaInativo&&m.nome===v));
+  return ms.length?`<select id="${id}"><option value="">— selecione —</option>${ms.map(m=>`<option ${m.nome===v?'selected':''}>${h(m.nome)}</option>`).join('')}</select>`
+    :`<div class="aviso" style="margin:0">Nenhum modelo cadastrado. ${MODO==='torre'?'Cadastre em Configurações → Modelos.':'Peça à Torre de controle para cadastrar os modelos.'}</div>`};
+const estadoCampo=v=>`<div class="w2"><label>Estado de conservação <span class="req">*</span></label><textarea id="cEst" style="min-height:96px" placeholder="Descreva o funcionamento (liga, tela, leitor/scanner, teclado, bateria, conexão), riscos e arranhões, trincas, falhas, peças ou acessórios faltando…">${h(v||'')}</textarea>
+  <div class="note">Seja específico: o que funciona, o que não funciona e onde estão os danos. Esse registro serve de base na entrega e na devolução.</div></div>`;
+function colCadastro(){
+  $('#cvC').innerHTML=`<p class="note" style="margin:0 0 12px">O cadastro do coletor é obrigatório para registrar as movimentações (entrega, troca, devolução). Todos os campos são obrigatórios.</p>
+   <div class="fg"><div><label>Modelo <span class="req">*</span></label>${modSel('cMod','')}</div><div><label>Nº de série <span class="req">*</span></label><input id="cSer" autocomplete="off"></div>
+   ${estadoCampo('')}${fotosCampo()}</div>
+   <div class="mf"><span class="sp"></span><button class="btn ghost" id="cCan">Fechar</button><button class="btn" id="cSal">Salvar coletor</button></div>`;
+  fotosBind();$('#cCan').onclick=()=>fechar('#modal');
+  $('#cSal').onclick=async()=>{const b=$('#cSal'),er=$('#mErr');er.textContent='';
+    try{const p={acao:'novo',cd:CD,modelo:$('#cMod')?$('#cMod').value:'',serie:$('#cSer').value.trim(),estado:$('#cEst').value.trim(),fotos:fotosEnvio()};
+      if(!p.modelo)throw new Error('Selecione o modelo.');if(!normSerie(p.serie))throw new Error('Informe o nº de série.');
+      const dup=colDe(p.serie);if(dup)throw new Error('A série '+p.serie+' já está cadastrada'+(dup.completo?'.':' (cadastro incompleto: complete em Consultar cadastros).'));
+      if(p.estado.length<15)throw new Error('Descreva o estado de conservação com mais detalhes (mínimo 15 caracteres).');
+      if(!p.fotos.length)throw new Error('Anexe pelo menos 1 foto.');
+      ocupado(b,true,'Enviando fotos e salvando…');
+      const r=await api('salvarColetor',p);setDados(r.dados);draw();toast('Coletor cadastrado: '+p.serie.toUpperCase());COLV.aba='det';COLV.sel=r.id;coletoresV()
+    }catch(e){ocupado(b,false);er.textContent=e.message}}}
+function colConsulta(){
+  const todos=(D.coletores||[]).filter(c=>c.cd===CD);
+  const filtro=c=>COLV.f==='ativos'?c.situacao!=='Baixado':COLV.f==='inc'?c.situacao!=='Baixado'&&!c.completo:COLV.f==='disp'?colSit(c).livre:COLV.f==='baix'?c.situacao==='Baixado':true;
+  const draw2=()=>{const l=todos.filter(c=>filtro(c)&&has([c.modelo,c.serie,c.estado,colSit(c).t].join(' '),COLV.q)).sort((a,b)=>(a.completo-b.completo)||(a.modelo||'').localeCompare(b.modelo||'')||a.serie.localeCompare(b.serie));
+    $('#cvL').innerHTML=l.length?`<table><tr><th>Modelo</th><th>Nº de série</th><th>Situação</th><th>Cadastro</th><th>Atualizado</th><th></th></tr>${l.map(c=>{const s=colSit(c);
+      return`<tr class="r ${c.completo||c.situacao==='Baixado'?'':'lt'} ${c.situacao==='Baixado'?'dn':''}" data-cs="${h(c.id)}"><td><b>${h(c.modelo||'—')}</b></td><td class="num">${h(c.serie)}</td><td>${bd(s.t,s.cor)}</td>
+       <td>${c.completo?bd('Completo','#2E9A4F'):bd('Incompleto','#CB2028')}</td><td class="num">${fdh(c.atualizado)}</td><td style="text-align:right"><button class="btn ghost sm" data-cs="${h(c.id)}">${c.completo?'Ver':'Completar'}</button></td></tr>`}).join('')}</table>`
+      :'<div class="empty">Nenhum coletor com estes filtros.</div>'};
+  const inc=colIncompletos(CD);
+  $('#cvC').innerHTML=`${inc?`<div class="aviso"><b style="color:var(--vermelho)">⚠ ${inc} coletor${inc>1?'es':''} com cadastro incompleto</b><span>importado${inc>1?'s':''} dos termos já existentes: falta modelo, estado de conservação e fotos.</span></div>`:''}
+   <div class="filters" style="margin-bottom:10px"><div><label>Buscar</label><input type="search" id="cvQ" value="${h(COLV.q)}" placeholder="Modelo, série, colaborador"></div>
+   ${sel('cvF','Situação',[['ativos','Ativos'],['disp','Disponíveis'],['inc','Cadastro incompleto'],['baix','Baixados']],COLV.f,'Todos')}</div>
+   <div class="twrap" id="cvL" style="max-height:56vh;overflow:auto"></div>`;
+  $('#cvQ').oninput=()=>{COLV.q=$('#cvQ').value;draw2()};$('#cvF').onchange=()=>{COLV.f=$('#cvF').value;draw2()};
+  $('#cvL').onclick=e=>{const x=e.target.closest('[data-cs]');if(x){COLV.aba='det';COLV.sel=x.dataset.cs;COLV.acao=x.textContent.trim()==='Completar'?'estado':'';coletoresV()}};draw2()}
+function colDetalhe(){
+  const c=(D.coletores||[]).find(x=>x.id===COLV.sel);if(!c){COLV.aba='cons';return coletoresV()}
+  const s=colSit(c),hist=(D.colHist||[]).filter(x=>x.col===c.id).sort((a,b)=>a.em<b.em?1:-1),usada=D.eventos.some(e=>normSerie(e.serie)===normSerie(c.serie))||D.chamados.some(x=>normSerie(x.serie)===normSerie(c.serie)||normSerie(x.novaSerie)===normSerie(c.serie));
+  const baix=c.situacao==='Baixado';
+  $('#cvC').innerHTML=`<div style="margin-bottom:10px"><button class="btn ghost sm" id="cvV">← Voltar à consulta</button></div>
+   <div class="cdet"><div><dl class="vw"><dt>Modelo</dt><dd><b>${h(c.modelo||'— não informado —')}</b></dd><dt>Nº de série</dt><dd class="num"><b>${serieLink(c.serie)}</b></dd>
+     <dt>CD</dt><dd>${h(p3(c.cd)+' '+c.sigla)}</dd><dt>Situação</dt><dd>${bd(s.t,s.cor)}</dd><dt>Cadastro</dt><dd>${c.completo?bd('Completo','#2E9A4F'):bd('Incompleto','#CB2028')}</dd>
+     <dt>Cadastrado em</dt><dd class="num">${fdh(c.criado)}${c.por?' · '+h(c.por):''}</dd><dt>Última atualização</dt><dd class="num">${fdh(c.atualizado)}</dd></dl>
+     <h4>Estado de conservação</h4><div class="ev" style="white-space:pre-wrap">${c.estado?h(c.estado):'<span class="muted">Não informado.</span>'}</div></div>
+    <div><h4 style="margin-top:0">Fotos atuais</h4>${fotosHtml(c.fotos)}</div></div>
+   <div class="mf">${baix?'<button class="btn ghost" data-ca="reativar">Reativar coletor</button>':`<button class="btn ${c.completo?'':'red'}" data-ca="estado">${c.completo?'Atualizar estado e fotos':'Completar cadastro'}</button><button class="btn ghost" data-ca="corrigir">Corrigir modelo/série</button><button class="btn ghost" data-ca="baixa" style="color:#CB2028">Dar baixa</button>${chAbertoSerie(c.serie)?`<button class="btn roxo" id="cvAc" title="Abre o chamado ${h(chAbertoSerie(c.serie).numero)} deste coletor">Acompanhar Chamado</button>`:'<button class="btn red" id="cvCh" title="Abre o registro de chamado com este nº de série">Registrar Chamado</button>'}`}</div>
+   <div id="cvA"></div>
+   <h4>Histórico do coletor</h4>${hist.map(x=>`<div class="ev"><div><b>${h(x.tipo)}</b>${x.det?' · '+h(x.det):''}</div>${x.estado?`<div class="d">${h(x.estado)}</div>`:''}${x.just?`<div class="d"><b>Justificativa:</b> ${h(x.just)}</div>`:''}
+     ${x.fotos.length?fotosHtml(x.fotos):''}<div class="mt">Registrado em ${fdh(x.em)}${x.por?' por '+h(x.por):''}</div></div>`).join('')||'<div class="note">—</div>'}`;
+  $('#cvV').onclick=()=>{COLV.aba='cons';COLV.sel=null;COLV.acao='';coletoresV()};
+  document.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{COLV.acao=b.dataset.ca;colAcao(c,usada,s)});
+  if($('#cvAc'))$('#cvAc').onclick=()=>{const ch=chAbertoSerie(c.serie);if(ch)verChamado(ch.id)};if($('#cvCh'))$('#cvCh').onclick=()=>{if(CD!==c.cd){CD=c.cd;LS('termosCd',CD)}abrirChamadoV(c.serie)};
+  if(COLV.acao)colAcao(c,usada,s);
+  fotosCarregar($('#cvC'))}
+function colAcao(c,usada,s){const a=COLV.acao,box=$('#cvA');$('#mErr').textContent='';
+  const tit={estado:c.completo?'Atualizar estado e fotos':'Completar cadastro',corrigir:'Corrigir modelo/série',baixa:'Dar baixa no coletor',reativar:'Reativar coletor'}[a];
+  let corpo='';
+  if(a==='estado')corpo=`${c.completo?'':`<div><label>Modelo <span class="req">*</span></label>${modSel('cMod',c.modelo)}</div><div></div>`}${estadoCampo(c.completo?'':'')}${fotosCampo()}
+    <p class="note w2" style="margin:0">${c.completo?'A descrição e as fotos atuais continuam guardadas no histórico.':'Depois de completar, o coletor fica com o cadastro completo.'}</p>`;
+  else if(a==='corrigir')corpo=`<div><label>Modelo <span class="req">*</span></label>${modSel('cMod',c.modelo,true)}</div><div><label>Nº de série <span class="req">*</span></label><input id="cSer" value="${h(c.serie)}" ${usada?'disabled':''} autocomplete="off"></div>
+    ${usada?'<p class="note w2" style="margin:0">A série já foi usada em termos ou chamados e não pode ser alterada. Se o coletor foi cadastrado errado, dê baixa e cadastre o correto.</p>':''}
+    <div class="w2"><label>Justificativa <span class="req">*</span></label><textarea id="cJus"></textarea></div>`;
+  else if(a==='baixa')corpo=s.livre?`<div class="w2"><label>Motivo da baixa <span class="req">*</span></label><textarea id="cJus" placeholder="Ex.: irreparável (chamado 1234), extraviado, devolvido ao fornecedor"></textarea></div>
+    <p class="note w2" style="margin:0">O coletor sai da lista de movimentação. O cadastro e o histórico continuam guardados.</p>`
+    :`<div class="w2 err" style="margin:0">Não é possível dar baixa: ${h(s.t)}. ${s.dono?'Registre a devolução (ou o não devolvimento) no termo do colaborador antes.':'Conclua o chamado antes.'}</div>`;
+  else if(a==='reativar')corpo=`<div class="w2"><label>Justificativa <span class="req">*</span></label><textarea id="cJus"></textarea></div>`;
+  const pode=!(a==='baixa'&&!s.livre);
+  box.innerHTML=`<div class="cfg-form" style="margin-top:12px"><b style="color:var(--azul)">${tit}</b><div class="fg" style="margin-top:8px">${corpo}</div>
+    <div class="mf" style="margin-top:8px"><span class="sp"></span><button class="btn ghost sm" id="caC">Cancelar</button>${pode?`<button class="btn sm ${a==='baixa'?'red':''}" id="caS">${a==='baixa'?'Confirmar baixa':a==='reativar'?'Reativar':'Salvar'}</button>`:''}</div></div>`;
+  if(a==='estado')fotosBind();
+  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  $('#caC').onclick=()=>{COLV.acao='';box.innerHTML='';$('#mErr').textContent=''};
+  if(!pode)return;
+  $('#caS').onclick=async()=>{const b=$('#caS'),er=$('#mErr');er.textContent='';
+    try{const p={acao:a,id:c.id};
+      if(a==='estado'){p.modelo=$('#cMod')?$('#cMod').value:c.modelo;p.estado=$('#cEst').value.trim();p.fotos=fotosEnvio();
+        if(!c.completo&&!p.modelo)throw new Error('Selecione o modelo.');if(p.estado.length<15)throw new Error('Descreva o estado de conservação com mais detalhes (mínimo 15 caracteres).');if(!p.fotos.length)throw new Error('Anexe pelo menos 1 foto.')}
+      if(a==='corrigir'){p.modelo=$('#cMod')?$('#cMod').value:'';p.serie=$('#cSer').value.trim();if(!p.modelo)throw new Error('Selecione o modelo.')}
+      if(a!=='estado'){p.just=$('#cJus').value.trim();if(!p.just)throw new Error(a==='baixa'?'Informe o motivo da baixa.':'Informe a justificativa.')}
+      ocupado(b,true,a==='estado'?'Enviando fotos e salvando…':a==='baixa'?'Dando baixa…':a==='reativar'?'Reativando…':'Salvando…');
+      const r=await api('salvarColetor',p);setDados(r.dados);draw();toast({estado:'Coletor atualizado',corrigir:'Coletor corrigido',baixa:'Baixa registrada',reativar:'Coletor reativado'}[a]);COLV.acao='';coletoresV()
+    }catch(e){ocupado(b,false);er.textContent=e.message}}}
+
+/* ================= aba Coletores (lista do CD, com miniatura) =================
+   Gestor: só o CD dele (o servidor já envia só esses). Torre: um CD ou todos. */
+const FK={q:'',s:'ativos',m:''};
+function barK(){const ms=[...new Set((D.coletores||[]).map(c=>c.modelo).filter(Boolean))].sort();
+  return`<div class="filters">${MODO==='torre'?sel('fCd','CD',cdsAtivos().map(c=>[c.cod,cdLabel(c)]),CD||'','Todos os CDs'):cdFixo()}
+  <div><label>Buscar</label><input type="search" id="q" value="${h(FK.q)}" placeholder="Série, modelo, colaborador, estado"></div>
+  ${sel('kM','Modelo',ms,FK.m,'Todos')}${sel('kS','Situação',[['ativos','Ativos'],['disp','Disponíveis'],['com','Com colaborador'],['man','Em manutenção'],['inc','Cadastro incompleto'],['baix','Baixados']],FK.s,'Todos')}
+  <button class="btn ghost" id="clr">Limpar Filtros</button><span class="sp"></span>
+  <button class="btn roxo" id="kNew" ${CD?'':'disabled title="Escolha o CD primeiro"'}>+ Cadastrar Coletor</button></div>`}
+function coletoresTabV(){
+  const st=c=>{const x=colSit(c);return c.situacao==='Baixado'?'baix':x.livre?'disp':/^Em manuten/.test(x.t)?'man':'com'};
+  const base=(D.coletores||[]).filter(c=>(!CD||c.cd===CD)&&(!FK.m||c.modelo===FK.m)&&has([c.modelo,c.serie,c.estado,colSit(c).t,p3(c.cd)+' '+c.sigla].join(' '),FK.q));
+  const at=base.filter(c=>c.situacao!=='Baixado'),grp=k=>at.filter(c=>st(c)===k),inc=at.filter(c=>!c.completo),bx=base.filter(c=>c.situacao==='Baixado');
+  const k=kp([['Coletores ativos',at.length,'#1E5F8E',0,'k:at'],['Disponíveis',grp('disp').length,'#2E9A4F',0,'k:disp'],['Com colaborador',grp('com').length,'#0B3A5C',0,'k:com'],
+    ['Em manutenção',grp('man').length,'#6B4FA0',0,'k:man'],['Cadastro incompleto',inc.length,'#CB2028',0,'k:inc'],['Baixados',bx.length,'#9AA1A4',0,'k:baix']]);
+  const fs=K&&K.slice(0,2)==='k:'?K.slice(2):FK.s;
+  let a=base.filter(c=>fs==='at'||fs==='ativos'?c.situacao!=='Baixado':fs==='inc'?c.situacao!=='Baixado'&&!c.completo:fs==='baix'?c.situacao==='Baixado':fs?c.situacao!=='Baixado'&&st(c)===fs:true);
+  a=a.slice().sort((x,y)=>(x.cd-y.cd)||(x.completo-y.completo)||(x.modelo||'').localeCompare(y.modelo||'')||x.serie.localeCompare(y.serie));
+  const th=c=>c.fotos&&c.fotos.length?`<div class="fthumb mini carr" data-foto="${h(c.fotos[0].id)}" data-nome="${h(c.fotos[0].nome)}" data-galeria="${h(JSON.stringify(c.fotos))}" title="Ampliar foto${c.fotos.length>1?' ('+c.fotos.length+' fotos)':''}"><div class="spin"></div></div>`:'<div class="fthumb vazio">sem<br>foto</div>';
+  return k+`<div class="card"><h2>Coletores${CD?' · '+h(cdLabel(cdDe(CD))):' · todos os CDs'}<span class="sub">${a.length} coletor${a.length!==1?'es':''} · clique na linha para ver o cadastro, as fotos e o histórico</span></h2>`+
+   (a.length?`<div class="twrap"><table><tr><th style="width:70px">Foto</th><th>Modelo</th><th>Nº de série</th>${CD?'':'<th>CD</th>'}<th>Situação</th><th>Cadastro</th><th>Estado de conservação</th><th>Atualizado</th><th></th></tr>${a.map(c=>{const s=colSit(c);
+     return`<tr class="r ${c.completo||c.situacao==='Baixado'?'':'lt'} ${c.situacao==='Baixado'?'dn':''}" data-kv="${h(c.id)}"><td>${th(c)}</td><td><b>${h(c.modelo||'—')}</b></td><td class="num">${serieLink(c.serie)}</td>${CD?'':`<td>${h(p3(c.cd)+' '+c.sigla)}</td>`}
+      <td>${bd(s.t,s.cor)}</td><td>${c.completo?bd('Completo','#2E9A4F'):bd('Incompleto','#CB2028')}</td><td><div class="tm" style="max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0" title="${h(c.estado)}">${h(c.estado||'—')}</div></td>
+      <td class="num">${fdh(c.atualizado)}</td><td style="text-align:right"><button class="btn ghost sm" data-kv="${h(c.id)}">${c.completo||c.situacao==='Baixado'?'Ver':'Completar'}</button></td></tr>`}).join('')}</table></div>`
+   :`<div class="empty">${(D.coletores||[]).some(c=>!CD||c.cd===CD)?'Nenhum coletor com estes filtros.':'Nenhum coletor cadastrado'+(CD?' neste CD':'')+'. Use "+ Cadastrar Coletor".'}</div>`)+'</div>'}
+
+/* ================= Gerar Termo de Responsabilidade =================
+   Termo em uma página A4, desenhado aqui mesmo (sem bibliotecas):
+   o mesmo desenho vira a pré-visualização/impressão (SVG) e o PDF para download.
+   Os dados preenchidos ficam só na tela: nada é guardado no navegador. */
+const TRM_LOGO={b64:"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",w:300,h:207};
+const TRM_WN=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const TRM_WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,611,278,556,500,1000,556,556,333,1000,667,333,1000,611,611,611,611,278,278,500,500,350,556,1000,333,1000,556,333,944,611,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+
+const TRM_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const TRM_ESP={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
+const trmCod=ch=>{const c=ch.charCodeAt(0);if(TRM_ESP[ch])return TRM_ESP[ch];return c>=32&&c<256&&!(c>=128&&c<160)?c:63};
+const trmW=(s,sz,b)=>{let w=0;const t=b?TRM_WB:TRM_WN;for(const ch of String(s))w+=t[trmCod(ch)-32]||556;return w*sz/1000};
+
+function termoOps(v){
+  const O=[],M=40,W=595-2*M;let y;
+  const T=(x,y,s,str,o)=>O.push(Object.assign({t:'text',x,y,s,str:String(str)},o||{}));
+  const L=(x1,y1,x2,y2,w,dash,g)=>O.push({t:'line',x1,y1,x2,y2,w:w||.6,dash,g});
+  const R=(x,y,w,h,o)=>O.push(Object.assign({t:'rect',x,y,w,h,lw:.6},o||{}));
+  const C=(cx,y,s,str,o)=>T(cx-trmW(str,s,o&&o.b)/2,y,s,str,o);
+  /* parágrafo com trechos normais, negrito e campos sublinhados; quebra de linha e justificado */
+  function par(runs,x,w,s,lh,just){
+    const tk=[];
+    for(const r of runs){
+      if('f' in r){const val=String(r.f||'');tk.push({k:'f',val,w:Math.max(trmW(val,s,true)+6,r.min||60)});continue}
+      String(r.s).split(/( )/).forEach(p=>{if(p==='')return;tk.push(p===' '?{k:'sp',w:trmW(' ',s)}:{k:'w',val:p,b:!!r.b,w:trmW(p,s,!!r.b)})})}
+    const lines=[];let cur=[],cw=0;
+    for(const t of tk){if(t.k==='sp'&&!cur.length)continue;
+      if(t.k!=='sp'&&cw+t.w>w&&cur.length){while(cur.length&&cur[cur.length-1].k==='sp'){cw-=cur.pop().w}lines.push([cur,cw]);cur=[];cw=0}
+      cur.push(t);cw+=t.w}
+    while(cur.length&&cur[cur.length-1].k==='sp'){cw-=cur.pop().w}if(cur.length)lines.push([cur,cw]);
+    lines.forEach(([ts,lw],i)=>{const nsp=ts.filter(t=>t.k==='sp').length,ex=just&&i<lines.length-1&&nsp?(w-lw)/nsp:0;let cx=x;
+      for(const t of ts){if(t.k==='sp'){cx+=t.w+ex;continue}
+        if(t.k==='f'){if(t.val)T(cx+3,y,s,t.val,{b:true});L(cx,y+2.2,cx+t.w,y+2.2,.5)}else T(cx,y,s,t.val,{b:t.b});cx+=t.w}
+      y+=lh});
+  }
+  const dataLinha=(yy,d)=>{ /* CIDADE - UF, DIA de MÊS de ANO (alinhado à direita) */
+    const P=[[d.cidade,150,'CIDADE'],[' - '],[d.uf,26,'UF'],[', '],[d.dia,26,'DIA'],[' de '],[d.mes,96,'MÊS'],[' de '],[d.ano,40,'ANO']];
+    let tw=0;P.forEach(p=>tw+=p.length===1?trmW(p[0],10):p[1]);let x=M+W-tw;
+    P.forEach(p=>{if(p.length===1){T(x,yy,10,p[0]);x+=trmW(p[0],10);return}
+      if(p[0])C(x+p[1]/2,yy,10,p[0],{b:true});L(x,yy+2.5,x+p[1],yy+2.5,.5);C(x+p[1]/2,yy+10,5.5,p[2],{g:.55});x+=p[1]})};
+  const assin=(yy,esq,dir,cE,cD)=>{const cw=(W-40)/2;
+    [[M,esq,cE],[M+cw+40,dir,cD]].forEach(([x,lab,cg])=>{L(x,yy,x+cw,yy,.7);C(x+cw/2,yy+11,8.5,lab);
+      if(cg)C(x+cw/2,yy+25,8.5,cg,{b:true});L(x+20,yy+28,x+cw-20,yy+28,.4,null,.6);C(x+cw/2,yy+36,5.5,'CARGO/DEPARTAMENTO',{g:.55})})};
+
+  /* cabeçalho */
+  R(M,26,W,58);L(M+108,26,M+108,84);
+  const lh=46,lw=lh*TRM_LOGO.w/TRM_LOGO.h;O.push({t:'img',x:M+(108-lw)/2,y:32,w:lw,h:lh});
+  C(M+108+(W-108)/2,51,14,'TERMO DE RESPONSABILIDADE',{b:true});C(M+108+(W-108)/2,70,12,'EQUIPAMENTO DE TRABALHO',{b:true});
+  y=104;
+  par([{s:'Pelo presente Termo de Responsabilidade, '},{s:'EU,',b:true},{s:' '},{f:v.nome,min:250},{s:', portador(a) do RG nº '},{f:v.rg,min:95},
+    {s:', inscrito(a) no CPF nº '},{f:v.cpf,min:100},{s:', na qualidade de '},{f:v.funcao,min:140},{s:', '},{s:'DECLARO',b:true},{s:' para os devidos fins:'}],M,W,10.5,19,false);
+  y+=6;
+  par([{s:'Recebi da empresa '},{f:v.empresa,min:220},{s:', inscrita no CNPJ nº '},{f:v.cnpj,min:115},
+    {s:', em perfeito estado de funcionamento e conservação, o equipamento de trabalho descrito abaixo, para uso exclusivo no desempenho das minhas funções profissionais, conforme as normas e políticas da empresa:'}],M,W,10.5,15,false);
+  /* equipamento */
+  y+=4;const rows=[['EQUIPAMENTO',v.equip],['MARCA/MODELO',v.modelo],['NÚMERO DE SÉRIE',v.serie],['ACESSÓRIOS (se houver)',v.aces]],rh=21,lc=128;
+  rows.forEach(([l,val],i)=>{const yy=y+i*rh;R(M,yy,lc,rh,{fill:.94});R(M+lc,yy,W-lc,rh);T(M+7,yy+13.5,8,l,{b:true});
+    let s=10,tx=String(val||'');while(s>7&&trmW(tx,s,true)>W-lc-14)s-=.5;if(tx)T(M+lc+7,yy+14,s,tx,{b:true})});
+  y+=rows.length*rh;
+  /* condições do equipamento: texto livre em até 3 linhas, a linha da tabela cresce com o texto */
+  {const yy=y,cx=M+lc+7,cw=W-lc-14;let cs=8.5;const linhas=t=>{let n=1,lw=0;String(t).split(/\s+/).forEach(w=>{const ww=trmW(w+' ',cs,true);if(lw+ww>cw&&lw){n++;lw=ww}else lw+=ww});return n};
+    const tx=String(v.cond||'');while(cs>7&&tx&&linhas(tx)>3)cs-=.5;const n=tx?Math.min(3,linhas(tx)):1,lh=cs+2,hh=Math.max(rh,n*lh+10);
+    R(M,yy,lc,hh,{fill:.94});R(M+lc,yy,W-lc,hh);T(M+7,yy+(hh>rh?12:9.5),8,'CONDIÇÕES DO',{b:true});T(M+7,yy+(hh>rh?21:17.5),8,'EQUIPAMENTO',{b:true});
+    if(tx){y=yy+cs+4;par([{s:tx,b:true}],cx,cw,cs,lh,false)}y=yy+hh}
+  y+=16;
+  T(M,y,11,'Cláusulas de responsabilidade',{b:true});y+=15;
+  /* cláusulas em duas colunas */
+  const cw=(W-20)/2,s=8.4,clh=10.6,y0=y;
+  const col=(x,blocos)=>{y=y0;blocos.forEach(b=>{if(b.t){T(x,y,9,b.t,{b:true});y+=12}else{par(b,x,cw,s,clh,true);y+=2}});return y};
+  const ya=col(M,[{t:'1. Responsabilidade pelo uso indevido'},
+    [{s:'1.1 ',b:true},{s:'Estou ciente de que o equipamento é de propriedade da empresa acima citada, comprometo-me a manter o equipamento em perfeito estado de conservação, utilizando-o exclusivamente para a execução de tarefas relacionadas ao meu trabalho, estando ciente que se for danificado ou inutilizado por uso inadequado, mau uso, negligência ou extravio, poderá ser cobrado o valor de um equipamento da mesma marca ou equivalente ao do mercado, conforme as condições definidas pela empresa.'}],
+    [{s:'1.2 ',b:true},{s:'Haverá a inspeção do equipamento, sem prévio aviso, enquanto em posse do colaborador.'}]]);
+  const yb=col(M+cw+20,[{t:'2. Deveres do colaborador'},
+    [{s:'2.1 ',b:true},{s:'Não transferir, ceder, emprestar ou de qualquer forma permitir o uso do equipamento por terceiros sem autorização expressa da empresa.'}],
+    [{s:'2.2 ',b:true},{s:'Informar à empresa qualquer ocorrência de dano, perda, roubo ou furto do equipamento, assim como qualquer defeito que impeça seu bom funcionamento, para que as providências necessárias sejam tomadas.'}],
+    [{s:'2.3 ',b:true},{s:'Ao término dos serviços ou em caso de rescisão do contrato de trabalho, o colaborador deve devolver o equipamento completo e em perfeito estado de conservação ao gestor do departamento responsável.'}]]);
+  y=Math.max(ya,yb)+4;
+  par([{s:'Por estar ciente e de acordo com os termos acima, firmo o presente termo, que será arquivado pelo setor '},{f:v.setor,min:150},{s:', para controle e fiscalização.'}],M,W,8.8,12,false);
+  y+=12;dataLinha(y,v);
+  y+=44;assin(y,'Assinatura do colaborador','Assinatura do responsável pela entrega',v.funcao,v.cargoResp);
+  /* devolução */
+  y+=46;L(18,y,577,y,.6,[4,3],.5);
+  const dv=v.dev; /* informações de devolução (opcional): preenchidas ou em branco para preencher à mão */
+  y+=17;C(297.5,y,10,'INFORMAÇÕES DE DEVOLUÇÃO',{b:true});y+=7;
+  ['Apresenta defeito?','Faltando peças/acessórios?','Em bom estado de limpeza/conservação?'].forEach((q,i)=>{const yy=y+i*15;R(M,yy,W,15);L(M+W*.62,yy,M+W*.62,yy+15,.6);T(M+7,yy+10.5,9,q);
+    const bx=M+W*.62+40,r=dv?dv.resp[i]:'',X=x=>{L(x+1.5,yy+5,x+6.5,yy+10,1.1);L(x+6.5,yy+5,x+1.5,yy+10,1.1)};
+    T(bx,yy+10.5,9,'SIM');R(bx+22,yy+3.5,8,8,{lw:.6});T(bx+60,yy+10.5,9,'NÃO');R(bx+84,yy+3.5,8,8,{lw:.6});
+    if(r==='SIM')X(bx+22);if(r==='NÃO')X(bx+84)});
+  y+=45+16;dataLinha(y,dv||{});
+  y+=38;assin(y,'Assinatura do colaborador','Assinatura do responsável pelo recebimento',dv?v.funcao:'',dv?dv.cargoResp:'');
+  return O}
+
+/* ---------- SVG (tela e impressão) ---------- */
+function termoSvg(ops){
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),g=v=>v==null?'#000':'rgb('+Array(3).fill(Math.round(v*255)).join(',')+')';
+  /* atenção: nada de barra dupla dentro de template literal: o Apps Script remove como se fosse comentário */
+  return'<svg xmlns="'+'http:'+'/'+'/www.w3.org/2000/svg" viewBox="0 0 595 842" width="595" height="842" style="background:#fff;font-family:Helvetica,Arial,sans-serif">'+ops.map(o=>
+    o.t==='text'?`<text x="${o.x.toFixed(2)}" y="${o.y.toFixed(2)}" font-size="${o.s}" ${o.b?'font-weight="bold"':''} fill="${g(o.g)}" xml:space="preserve">${e(o.str)}</text>`
+   :o.t==='line'?`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${g(o.g)}" stroke-width="${o.w}" ${o.dash?`stroke-dasharray="${o.dash.join(' ')}"`:''}/>`
+   :o.t==='rect'?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.fill!=null?g(o.fill):'none'}" stroke="#000" stroke-width="${o.lw}"/>`
+   :`<image x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" href="data:image/jpeg;base64,${TRM_LOGO.b64}"/>`).join('')+'</svg>'}
+
+/* ---------- PDF (download) ---------- */
+function termoPdf(ops){
+  const n=v=>(+v.toFixed(2)).toString(),Y=y=>n(842-y),gs=v=>n(v==null?0:v);
+  const tx=s=>{let o='';for(const ch of String(s)){const c=trmCod(ch);const k=String.fromCharCode(c);o+=k==='('||k===')'||k==='\\'?'\\'+k:k}return o};
+  let c='';
+  for(const o of ops){
+    if(o.t==='text')c+=`${gs(o.g)} g BT /${o.b?'F2':'F1'} ${n(o.s)} Tf ${n(o.x)} ${Y(o.y)} Td (${tx(o.str)}) Tj ET\n`;
+    else if(o.t==='line')c+=`${gs(o.g)} G ${n(o.w)} w ${o.dash?'['+o.dash.join(' ')+'] 0 d':''} ${n(o.x1)} ${Y(o.y1)} m ${n(o.x2)} ${Y(o.y2)} l S [] 0 d\n`;
+    else if(o.t==='rect'){if(o.fill!=null)c+=`${gs(o.fill)} g ${n(o.x)} ${Y(o.y+o.h)} ${n(o.w)} ${n(o.h)} re f\n`;c+=`0 G ${n(o.lw)} w ${n(o.x)} ${Y(o.y+o.h)} ${n(o.w)} ${n(o.h)} re S\n`}
+    else c+=`q ${n(o.w)} 0 0 ${n(o.h)} ${n(o.x)} ${Y(o.y+o.h)} cm /Im1 Do Q\n`}
+  const img=Uint8Array.from(atob(TRM_LOGO.b64),ch=>ch.charCodeAt(0)),parts=[],off=[];let len=0;
+  const add=x=>{const u=typeof x==='string'?Uint8Array.from(x,ch=>ch.charCodeAt(0)&255):x;parts.push(u);len+=u.length};
+  const obj=(i,body,stream)=>{off[i]=len;add(i+' 0 obj\n'+body);if(stream){add('\nstream\n');add(stream);add('\nendstream')}add('\nendobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << /Im1 6 0 R >> >> /Contents 7 0 R >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(5,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  obj(6,`<< /Type /XObject /Subtype /Image /Width ${TRM_LOGO.w} /Height ${TRM_LOGO.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,img);
+  obj(7,`<< /Length ${c.length} >>`,c);
+  const xr=len;add('xref\n0 8\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 8 /Root 1 0 R /Info << /Title (Termo de Responsabilidade) /Producer (Painel de Termos) >> >>\nstartxref\n'+xr+'\n%%EOF');
+  const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length}return out}
+
+/* ---------- telas ---------- */
+function imprimirTermo(){
+  abrir('#modal',`<h3>Gerar Termo de Responsabilidade</h3>
+    <div class="ev" style="font-size:14px;padding:14px 16px;border-left-color:var(--vermelho)">Preencha o termo com os dados do colaborador e após assinatura, digitalize (scanner) e anexe o arquivo em formato PDF no cadastro do colaborador.</div>
+    <div class="mf"><span class="sp"></span><button class="btn ghost" id="mC">Cancelar</button><button class="btn" id="mS">Entendi, preencher o termo</button></div>`);
+  $('#mC').onclick=()=>fechar('#modal');$('#mS').onclick=termoForm}
+function termoForm(){
+  const cd=cdDe(CD)||{},hj=hoje(),cs=D.colabs.filter(c=>c.cd===CD&&ativo(c)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  const inp=(id,l,v,ph,w2)=>`<div class="${w2?'w2':''}"><label>${l}${REQ}</label><input id="${id}" value="${h(v||'')}" placeholder="${h(ph||'')}" autocomplete="off"></div>`,REQ=' <span class="req">*</span>';
+  abrir('#modal',`<h3>Gerar Termo de Responsabilidade<span class="sp"></span><button type="button" class="xfechar" id="tfX" title="Fechar" aria-label="Fechar">✕</button></h3>
+   <div class="trm"><form class="fg" id="tf" autocomplete="off" onsubmit="return false">
+     <div class="w2"><label>Colaborador cadastrado (preenche os dados)</label><select id="tfC"><option value="">— preencher manualmente —</option>${cs.map(c=>`<option value="${h(c.id)}">${h(c.nome)} · ${h(c.produtivo)}</option>`).join('')}</select></div>
+     ${inp('tfNome','Nome completo','','',1)}${inp('tfRg','RG')}${inp('tfCpf','CPF','','000.000.000-00')}<div class="w2"><label>Na qualidade de (função)${REQ}</label>${funcSel('tfFun','')}</div>
+     <div class="w2"><label>Empresa (CD) — preenche CNPJ, cidade e UF${REQ}</label><select id="tfEmp" ${MODO==='torre'?'':'disabled'}>${cdsAtivos().map(c=>`<option value="${c.cod}" ${c.cod===CD?'selected':''}>${h(cdLabel(c))}</option>`).join('')}</select></div>
+     ${inp('tfCnpj','CNPJ',cd.cnpj?cnpjFmt(cd.cnpj):'')}${inp('tfSetor','Setor que arquiva o termo','Logística')}
+     ${inp('tfEq','Equipamento','Coletor de dados')}${inp('tfMod','Marca/modelo')}${inp('tfSerie','Nº de série','','',1)}
+     <div class="w2"><label>Acessórios (marque ao menos um)${REQ}</label><div class="chk" id="tfAc">${D.acessorios.filter(a=>a.ativo).map(a=>`<label class="ck"><input type="checkbox" name="tfA" value="${h(a.nome)}">${h(a.nome)}</label>`).join('')}</div></div>
+     <div class="w2"><label>Condições do equipamento${REQ}</label><textarea id="tfCond" maxlength="240" style="min-height:58px" placeholder="Ex.: funcionando, tela sem trincas, leves riscos na carcaça"></textarea><div class="note">Sai no termo, abaixo dos acessórios (até 3 linhas). Ao escolher o colaborador, vem preenchido com o estado do cadastro do coletor.</div></div>
+     ${inp('tfCid','Cidade',cd.cidade)}${inp('tfUf','UF',cd.uf)}
+     <div><label>Data${REQ}</label><input type="date" id="tfData" value="${hj}"></div><div><label>Cargo do responsável pela entrega${REQ}</label><select id="tfResp"><option value="">— selecione —</option><option>Gerente</option><option>Encarregado</option></select></div>
+     <div class="w2"><button type="button" class="btn ghost" id="tfDevB" style="width:100%">+ Adicionar informações de devolução</button></div>
+     <fieldset class="fs hidden" id="tfDev"><legend>Informações de devolução</legend><div class="fg">
+       ${[['tfQ0','Apresenta defeito?'],['tfQ1','Faltando peças/acessórios?'],['tfQ2','Em bom estado de limpeza/conservação?']].map(([n,q])=>`<div class="w2" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="flex:1;min-width:200px;font-size:13px" id="${n}L">${q}${REQ}</span><label class="ck"><input type="radio" name="${n}" value="SIM"> Sim</label><label class="ck"><input type="radio" name="${n}" value="NÃO"> Não</label></div>`).join('')}
+       <div><label>Data da devolução${REQ}</label><input type="date" id="tfDevData" value="${hj}"></div>${inp('tfDevResp','Cargo do responsável pelo recebimento','','Ex.: Encarregado de Logística')}
+       <p class="note w2" style="margin:0">Cidade e UF são as mesmas da entrega.</p></div></fieldset>
+     <div class="w2 err" id="tfErr" style="margin:0"></div>
+   </form><div><div class="trm-zoom"><span class="note" style="margin:0 auto 0 0">Pré-visualização</span><button type="button" class="btn ghost sm" id="zOut" title="Diminuir">−</button><b id="zLv">100%</b><button type="button" class="btn ghost sm" id="zIn" title="Aumentar">+</button><button type="button" class="btn ghost sm" id="zFit">Ajustar</button></div><div class="trm-prev" id="tfPrev"></div></div></div>
+   <div class="mf"><button class="btn ghost" id="tfLimpa">Limpar campos</button><span class="sp"></span><button class="btn ghost" id="mC">Fechar</button><button class="btn ghost" id="tfPdf">⬇ Baixar PDF</button><button class="btn" id="tfImp">🖨 Imprimir</button></div>`,true);
+  $('#modal .mb').classList.add('xwide');
+  const val=()=>{const g=id=>$('#'+id).value.trim(),d=g('tfData'),aces=marcados('tfA').join(', ');
+    return{nome:g('tfNome').toUpperCase(),rg:g('tfRg'),cpf:g('tfCpf'),funcao:g('tfFun'),empresa:(c=>c?p3(c.cod)+' '+c.sigla:'')(cdDe(g('tfEmp'))),cnpj:g('tfCnpj'),setor:g('tfSetor'),equip:g('tfEq'),cond:g('tfCond').replace(/\s+/g,' '),modelo:g('tfMod'),serie:g('tfSerie'),aces,
+      cidade:g('tfCid'),uf:g('tfUf').toUpperCase(),dia:d?d.slice(8,10):'',mes:d?TRM_MES[+d.slice(5,7)-1]:'',ano:d?d.slice(0,4):'',cargoResp:g('tfResp'),
+      dev:$('#tfDev').classList.contains('hidden')?null:(dd=>({resp:[0,1,2].map(i=>{const r=document.querySelector(`input[name=tfQ${i}]:checked`);return r?r.value:''}),
+        cidade:g('tfCid'),uf:g('tfUf').toUpperCase(),dia:dd?dd.slice(8,10):'',mes:dd?TRM_MES[+dd.slice(5,7)-1]:'',ano:dd?dd.slice(0,4):'',cargoResp:g('tfDevResp')}))(g('tfDevData'))}};
+  /* zoom da pré-visualização: null = ajustar à largura */
+  let Z=null;
+  const zoom=()=>{const sv=$('#tfPrev svg');if(!sv)return;const box=$('#tfPrev').clientWidth-28,fit=Math.min(1.1,box/595),z=Z==null?fit:Z;
+    sv.style.width=(595*z)+'px';sv.style.maxWidth='none';$('#zLv').textContent=Math.round(z*100)+'%'};
+  const zStep=d=>{const box=$('#tfPrev').clientWidth-28,cur=Z==null?Math.min(1.1,box/595):Z;Z=Math.max(.4,Math.min(3,Math.round((cur+d)*4)/4));zoom()};
+  $('#zIn').onclick=()=>zStep(.25);$('#zOut').onclick=()=>zStep(-.25);$('#zFit').onclick=()=>{Z=null;zoom()};
+  const prev=()=>{document.querySelectorAll('#tf input.inv,#tf select.inv').forEach(x=>{if(x.value.trim()&&x.id!=='tfCpf')x.classList.remove('inv')});
+    const pv=$('#tfPrev'),sl=pv.scrollLeft,st=pv.scrollTop;pv.innerHTML=termoSvg(termoOps(val()));zoom();pv.scrollLeft=sl;pv.scrollTop=st};
+  $('#tf').oninput=e=>{if(e.target.classList)e.target.classList.remove('inv');$('#tfAc').classList.remove('inv');prev()};$('#tf').onchange=prev;
+  cpfCampo($('#tfCpf'),true);
+  /* todos os campos são obrigatórios (e o CPF precisa ser válido) */
+  const validar=()=>{const falta=[],g=id=>$('#'+id),marca=(el,nome)=>{el.classList.add('inv');falta.push(nome)};
+    document.querySelectorAll('#tf .inv').forEach(x=>x.classList.remove('inv'));
+    [['tfNome','nome'],['tfRg','RG'],['tfFun','função'],['tfEmp','empresa'],['tfCnpj','CNPJ'],['tfSetor','setor'],['tfEq','equipamento'],['tfMod','marca/modelo'],['tfSerie','nº de série'],['tfCid','cidade'],['tfData','data'],['tfResp','cargo do responsável pela entrega']]
+      .forEach(([id,n])=>{if(!g(id).value.trim())marca(g(id),n)});
+    const cpf=g('tfCpf').value.replace(/\D/g,'');if(!cpfValido(cpf)){g('tfCpf')._cpf(true);falta.push(cpf?'CPF válido':'CPF')}
+    if(!/^[A-Za-z]{2}$/.test(g('tfUf').value.trim()))marca(g('tfUf'),'UF (2 letras)');
+    if(!marcados('tfA').length){g('tfAc').classList.add('inv');falta.push('acessórios')}
+    if(!g('tfCond').value.trim())marca(g('tfCond'),'condições do equipamento');
+    if(!$('#tfDev').classList.contains('hidden')){
+      [0,1,2].forEach(i=>{if(!document.querySelector(`input[name=tfQ${i}]:checked`)){$('#tfQ'+i+'L').style.color='var(--vermelho)';falta.push('resposta '+(i+1)+' da devolução')}else $('#tfQ'+i+'L').style.color=''});
+      if(!g('tfDevData').value)marca(g('tfDevData'),'data da devolução');if(!g('tfDevResp').value.trim())marca(g('tfDevResp'),'cargo do responsável pelo recebimento')}
+    $('#tfErr').textContent=falta.length?'Preencha todos os campos obrigatórios. Falta: '+falta.join(', ')+'.':'';
+    if(falta.length){const x=document.querySelector('#tf .inv')||$('#tfErr');x.scrollIntoView({block:'center',behavior:'smooth'})}
+    return!falta.length};
+  $('#tfC').onchange=()=>{const c=D.colabs.find(x=>x.id===$('#tfC').value);if(c){const t=INFO.get(c.id).t;
+    $('#tfNome').value=c.nome;$('#tfCpf').value=cpfFmt(c.cpf);$('#tfCpf')._cpf(false);{const f=$('#tfFun');if(c.funcao&&![...f.options].some(o=>o.value===c.funcao))f.add(new Option(c.funcao,c.funcao));f.value=c.funcao}if(t.serie)$('#tfSerie').value=t.serie;
+    const k=t.serie&&colDe(t.serie);if(k&&k.estado)$('#tfCond').value=k.estado.replace(/\s+/g,' ').slice(0,240);
+    const m=new Set((t.aces||'').split(',').map(s=>s.trim()));document.querySelectorAll('input[name=tfA]').forEach(i=>i.checked=m.has(i.value))}prev()};
+  $('#tfEmp').onchange=()=>{const c=cdDe($('#tfEmp').value)||{};$('#tfCnpj').value=c.cnpj?cnpjFmt(c.cnpj):'';$('#tfCid').value=c.cidade||'';$('#tfUf').value=c.uf||'';prev()};
+  $('#tfDevB').onclick=()=>{const f=$('#tfDev'),on=f.classList.toggle('hidden');$('#tfDevB').textContent=on?'+ Adicionar informações de devolução':'− Remover informações de devolução';if(!on)f.scrollIntoView({block:'nearest',behavior:'smooth'});prev()};
+  $('#tfLimpa').onclick=()=>{$('#tf').reset();document.querySelectorAll('#tf .inv,#tf .okc').forEach(x=>x.classList.remove('inv','okc'));document.querySelectorAll('#tf .cpfmsg').forEach(x=>x.textContent='');$('#tfErr').textContent='';prev()};
+  $('#mC').onclick=$('#tfX').onclick=()=>fechar('#modal');
+  const nomeArq=()=>'Termo_de_Responsabilidade_'+(val().nome||'em_branco').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/gi,'_').replace(/^_|_$/g,'')+(val().dev?'_com_devolucao':'')+'.pdf';
+  $('#tfPdf').onclick=()=>{if(!validar())return;gerando($('#tfPdf'),'Gerando PDF…',()=>{const u=termoPdf(termoOps(val()));let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    const a=document.createElement('a');a.href='data:application/pdf;base64,'+btoa(b);a.download=nomeArq();document.body.appendChild(a);a.click();a.remove();toast('PDF gerado')})};
+  $('#tfImp').onclick=()=>{if(!validar())return;let p=$('#printArea');if(!p){p=document.createElement('div');p.id='printArea';document.body.appendChild(p)}
+    p.innerHTML=termoSvg(termoOps(val()));document.body.classList.add('printing');setTimeout(()=>window.print(),50)};
+  prev()}
+addEventListener('afterprint',()=>{document.body.classList.remove('printing');const p=$('#printArea');if(p)p.innerHTML=''});
+
+/* ================= eventos ================= */
+/* campo de CPF: máscara 000.000.000-00 e aviso na hora quando o número é inválido */
+function cpfCampo(inp,obrig){if(!inp)return;inp.setAttribute('maxlength','14');inp.setAttribute('inputmode','numeric');inp.setAttribute('autocomplete','off');
+  let msg=inp.parentNode.querySelector('.cpfmsg');if(!msg){msg=document.createElement('div');msg.className='cpfmsg';inp.parentNode.appendChild(msg)}
+  const marca=fim=>{const d=inp.value.replace(/\D/g,''),ok=d.length===11&&cpfValido(d),ruim=(d.length===11&&!ok)||(fim&&d.length>0&&d.length<11)||(fim&&obrig&&!d);
+    inp.classList.toggle('inv',ruim);inp.classList.toggle('okc',ok);msg.textContent=ruim?(!d?'Informe o CPF.':d.length<11?'CPF incompleto.':'CPF inválido.'):''};
+  inp.addEventListener('input',()=>{const d=inp.value.replace(/\D/g,'').slice(0,11);inp.value=d.length>9?d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/,'$1.$2.$3-$4'):d.length>6?d.replace(/(\d{3})(\d{3})(\d{1,3})/,'$1.$2.$3'):d.length>3?d.replace(/(\d{3})(\d{1,3})/,'$1.$2'):d;marca(false)});
+  inp.addEventListener('blur',()=>marca(true));inp._cpf=marca;if(inp.value)marca(false)}
+function cpfValido(c){if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++)s+=+c[i]*(t+1-i);if(((s*10)%11)%10!==+c[t])return false}return true}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&D){tab=b.dataset.t;F.q='';FH.q='';K='';render()}};
+$('#main').onclick=e=>{const g=e.target;let x;
+  if(x=g.closest('[data-k]')){if(x.dataset.k){K=K===x.dataset.k?'':x.dataset.k;draw()}return}
+  if(g.closest('[data-foto]'))return;
+  if(x=g.closest('[data-kv]')){const k=D.coletores.find(c=>c.id===x.dataset.kv);if(!k)return;if(CD!==k.cd){CD=k.cd;LS('termosCd',CD)}COLV.aba='det';COLV.sel=k.id;COLV.acao=!k.completo&&k.situacao!=='Baixado'?'estado':'';return coletoresV()}
+  if(g.id==='kNew'){COLV.aba='cad';COLV.sel=null;COLV.acao='';return coletoresV()}
+  if(x=g.closest('[data-c]'))return ver(x.dataset.c);
+  if(x=g.closest('[data-h]'))return verChamado(x.dataset.h);
+  if(x=g.closest('[data-cd]')){const pk=g.closest('[data-cdk]'),fk={'c:pend':'pendente','c:nd':'naodev','c:dup':'dup','c:chMan':'chamados'}[K];CD=+x.dataset.cd;LS('termosCd',CD);
+    if((pk&&pk.dataset.cdk==='chamados')||(!pk&&fk==='chamados')){tab='chamados';FH.q='';FH.s='abertos';K=!pk?'h:ab':'';return render()}
+    tab='unidade';F.q='';F.f='';F.s='';
+    K=pk?pk.dataset.cdk:fk||(x.dataset.pend==='1'?'pendencias':'');F.s=K?'':'Ativo';FLASH=!!K;render();if(FLASH){FLASH=false;const t=document.querySelector('#cont .card');if(t)t.scrollIntoView({block:'start',behavior:'smooth'})}return}
+  if(g.closest('[data-kall]')){K='';F.s='Ativo';return render()}
+  if(g.closest('#acoesB'))return acoesMenu();
+  if(g.closest('.acoes-menu'))acoesMenu(false);
+  if(g.id==='new')return novoColab();
+  if(g.closest('#col')){COLV.aba=colIncompletos(CD)?'cons':'cad';COLV.f=colIncompletos(CD)?'inc':'ativos';COLV.sel=null;COLV.acao='';return coletoresV()}
+  if(g.id==='hNew')return abrirChamadoV('');
+  if(g.id==='upd')return escolher('');
+  if(g.id==='imp')return imprimirTermo();
+  if(g.id==='xlsx')return gerando(g,'Gerando XLSX…',exportar);
+  if(g.id==='clr'){F.q='';F.f='';F.s='';K='';FH.q='';FH.s='';FK.q='';FK.s='';FK.m='';Object.keys(FL).forEach(k=>FL[k]='');if(MODO==='torre'&&tab!=='consolidado')CD=null;toast('Filtros limpos');return render()}};
+$('#modal').addEventListener('click',e=>{const p=e.target.closest('[data-pdf]');if(p)baixarPdf(p.dataset.pdf,p.dataset.nome,p);
+  const v=e.target.closest('#modal .ev[data-vh]'),c=e.target.closest('#modal .aviso [data-vc]');if(v)verChamado(v.dataset.vh);if(c)ver(c.dataset.vc)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ENTRADA){acoesMenu(false);if(!$('#modal2').classList.contains('hidden'))fechar('#modal2');else if(!$('#modal').classList.contains('hidden'))fechar('#modal')}});
+function carregar(){$('#main').innerHTML='<div class="ctbar-wrap"><div class="ctbar"></div></div>';
+  api('getDados').then(d=>{const a=d.acesso||{};USR=Object.assign({},USR,a);MODO=a.torre?'torre':'usuario';if(!a.torre)CD=a.cd;
+    const ini=!D;setDados(d);if(MODO!=='torre'&&(tab==='consolidado'||tab==='historico'))tab='unidade';if(MODO==='torre'&&(ini||TAB_INI)){tab='consolidado';K=''}TAB_INI=false;modoR();render()}).catch(e=>{$('#main').innerHTML=`<div class="load"><div class="err">${h(e.message)}</div><button class="btn" onclick="carregar()">Tentar novamente</button></div>`})}
+
+/* ================= Histórico de uso (Torre de controle) ================= */
+let LOGD=null;const FL={de:'',ate:'',u:'',cd:'',a:'',q:''};
+const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+async function carregarLog(){try{LOGD=await api('getLog')}catch(e){LOGD=[];toast('Histórico: '+e.message)}if(tab==='historico')render()}
+function barL(){const L=LOGD||[];
+  return`<div class="filters"><div><label>De</label><input type="date" id="lDe" value="${h(FL.de)}"></div><div><label>Até</label><input type="date" id="lAte" value="${h(FL.ate)}"></div>
+  ${sel('lU','Usuário',uniq(L.map(r=>r.nome)),FL.u,'Todos')}${sel('lCd','CD',cdsAtivos().map(c=>[c.cod,p3(c.cod)+' '+c.sigla]),FL.cd,'Todos')}${sel('lA','Ação',uniq(L.map(r=>r.acao)),FL.a,'Todas')}
+  <div><label>Buscar</label><input type="search" id="lq" value="${h(FL.q)}" placeholder="Nome, e-mail, detalhe"></div>
+  <button class="btn ghost" id="clr">Limpar Filtros</button><span class="sp"></span><button class="btn ghost" id="lr">Atualizar</button><button class="btn" id="lx">Exportar XLSX</button></div>`}
+function logFiltrado(){return(LOGD||[]).filter(r=>(!FL.de||r.em.slice(0,10)>=FL.de)&&(!FL.ate||r.em.slice(0,10)<=FL.ate)&&(!FL.u||r.nome===FL.u)&&(!FL.cd||r.cd===+FL.cd)&&(!FL.a||r.acao===FL.a)&&has(r.nome+' '+r.email+' '+r.acao+' '+r.det,FL.q))}
+function historicoV(){if(!LOGD){carregarLog();return'<div class="load"><div class="spin"></div>Carregando histórico…</div>'}
+  const l=logFiltrado(),adm=l.filter(r=>r.perfil==='ADMIN').length,err=l.filter(r=>/Senha incorreta|Bloqueio/.test(r.acao)).length,hj=l.filter(r=>r.em.slice(0,10)===hoje()).length,MX=500;
+  return kp([['Registros no filtro',l.length,'#0B3A5C'],['Hoje',hj,'#2E9A4F'],['Usado com acesso Admin',adm,'#B45309'],['Senhas erradas / bloqueios',err,'#CB2028']])+
+  `<div class="card"><div class="twrap"><table><tr><th>Data/hora</th><th>Usuário</th><th>Perfil</th><th>CD</th><th>Ação</th><th>Detalhes</th></tr>
+  ${l.slice(0,MX).map(r=>{const c=r.cd?cdDe(r.cd):null;return`<tr class="${r.perfil==='ADMIN'?'adm':''} ${/Senha incorreta|Bloqueio/.test(r.acao)?'neg':''}"><td class="num" style="white-space:nowrap">${fdh(r.em)}</td><td><b>${h(r.nome||'—')}</b>${r.email?`<div class="muted" style="font-size:11.5px">${h(r.email)}</div>`:''}</td>
+    <td>${r.perfil==='ADMIN'?bd('Admin','#B45309'):r.perfil==='TORRE'?bd('Torre','#64707A'):r.perfil?bd('Gestor','#1F6FA8'):''}</td><td class="num">${c?p3(c.cod)+' '+h(c.sigla):r.cd?p3(r.cd):'—'}</td><td>${h(r.acao)}</td><td style="max-width:460px">${h(r.det)}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Nenhum registro no filtro.</td></tr>'}</table></div>
+  ${l.length>MX?`<p class="note" style="margin:8px 0 0">Mostrando os ${MX} mais recentes de ${l.length}. Use os filtros ou exporte o XLSX para ver tudo.</p>`:''}
+  <p class="note" style="margin:8px 0 0">O histórico fica na aba LOG_ACESSOS da planilha e não pode ser alterado pelo painel. A tela mostra os últimos 5.000 registros.</p></div>`}
+function bindL(){[['lDe','de'],['lAte','ate'],['lU','u'],['lCd','cd'],['lA','a']].forEach(([id,k])=>{const e=$('#'+id);if(e)e.onchange=()=>{FL[k]=e.value;draw()}});
+  const q=$('#lq');if(q)q.oninput=()=>{FL.q=q.value;draw()};
+  $('#lr').onclick=()=>{LOGD=null;render()};
+  $('#lx').onclick=()=>{const l=logFiltrado();if(!l.length)return toast('Nada para exportar');
+    gerando($('#lx'),'Gerando XLSX…',()=>baixarXlsx('Historico_de_uso_'+hoje()+'.xlsx',xlsx('Historico',['Data/hora','Usuário','E-mail','Perfil','CD','Ação','Detalhes'],l.map(r=>[fdh(r.em),r.nome,r.email,r.perfil,r.cd?p3(r.cd)+' '+((cdDe(r.cd)||{}).sigla||''):'',r.acao,r.det]),[18,30,30,10,14,30,70])));toast('XLSX gerado')}}
+
+/* ================= Configurações: Gestores e Usuários da Torre ================= */
+function senhaAleatoria(){const a='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(8);crypto.getRandomValues(r);return[...r].map(x=>a[x%a.length]).join('')}
+function cfgUsuarios(perfil){const G=perfil==='GESTOR',e=CFG.edit,nv=e==='novo';
+  const us=(D.usuarios||[]).filter(u=>u.perfil===perfil).sort((a,b)=>G?((a.cd||0)-(b.cd||0))||a.nome.localeCompare(b.nome):a.nome.localeCompare(b.nome));
+  const cdOpts=v=>cdsAtivos().map(c=>`<option value="${c.cod}" ${c.cod===v?'selected':''}>${h(cdLabel(c))}</option>`).join('');
+  $('#cfgC').innerHTML=`<p class="note" style="margin:0 0 10px">${G?'Cada gestor pertence a um CD e só vê e registra dados desse CD. Para mudar o gestor de unidade, edite o CD: a migração fica no histórico.':'Usuários da Torre veem o painel completo, registram em qualquer CD e liberam chamados sem termo.'}
+    Usuários não são excluídos: use Desativar. As senhas ficam guardadas de forma cifrada (ninguém consegue lê-las); a senha definida aqui é <b>provisória</b> e o usuário cria a dele no primeiro acesso.</p>
+   ${e?`<div class="cfg-form"><b style="color:var(--azul)">${nv?(G?'Adicionar gestor':'Adicionar usuário da Torre'):'Editar '+h(e.nome)}</b>
+     <div class="fg" style="grid-template-columns:${G?'1.3fr 1.2fr 1.3fr 1fr':'1.3fr 1.2fr 1fr'};margin-top:8px">
+     <div><label>Nome <span class="req">*</span></label><input id="uNm" value="${nv?'':h(e.nome)}"></div><div><label>E-mail <span class="req">*</span></label><input id="uEm" type="email" value="${nv?'':h(e.email)}"></div>
+     ${G?`<div><label>CD <span class="req">*</span></label><select id="uCd"><option value="">—</option>${cdOpts(nv?CD:e.cd)}</select></div><div><label>Função <span class="req">*</span></label>${funcSel('uFn',nv?'':e.funcao)}</div>`
+        :`<div><label>Função <span class="req">*</span></label><input id="uFn" value="${nv?'':h(e.funcao)}" placeholder="Ex.: Analista de logística"></div>`}
+     <div><label>${nv?'Senha inicial (provisória)':'Redefinir senha (opcional)'}${nv?' <span class="req">*</span>':''}</label><div style="display:flex;gap:6px"><input id="uSn" autocomplete="off" placeholder="${nv?'mínimo 6 caracteres':'em branco = mantém a atual'}" style="flex:1;font-family:var(--num)"><button class="btn ghost sm" id="uGe" type="button">Gerar</button></div></div>
+     <div class="w2" style="display:flex;gap:18px;align-items:end;flex-wrap:wrap"><label class="ck"><input type="checkbox" id="uEn" checked> Enviar a senha por e-mail (remetente "Torre de Controle")</label><label class="ck"><input type="checkbox" id="uAt" ${nv||e.ativo?'checked':''}> Ativo</label></div>
+     ${!nv&&G?`<div class="w2 note hidden" id="uMig" style="color:#B45309;font-weight:600">Migração de unidade: ${h(e.nome)} passa a ver e registrar somente o novo CD (fica registrado no histórico).</div>`:''}</div>
+     <div class="mf" style="margin-top:8px"><span class="sp"></span><button class="btn ghost sm" id="uCan">Cancelar</button><button class="btn sm" id="uSal">Salvar</button></div></div>`
+   :`<div style="margin-bottom:10px"><button class="btn sm red" id="uAdd">+ ${G?'Adicionar gestor':'Adicionar usuário da Torre'}</button></div>`}
+   <div class="twrap"><table><tr><th>Nome</th><th>E-mail</th>${G?'<th>CD</th>':''}<th>Função</th><th>Senha</th><th>Situação</th><th>Atualizado</th><th></th></tr>
+   ${us.map(u=>{const c=G?cdDe(u.cd):null;return`<tr class="${u.ativo?'':'off'}"><td><b>${h(u.nome)}</b></td><td>${h(u.email)}</td>${G?`<td style="white-space:nowrap">${c?p3(c.cod)+' '+h(c.sigla):'—'}</td>`:''}<td>${h(u.funcao||'—')}</td>
+     <td>${u.provisoria?'<span class="tag" style="background:#FFF6E5;color:#B45309">Provisória</span>':'<span class="tag">Definida</span>'}</td><td><span class="tag ${u.ativo?'':'off'}">${u.ativo?'Ativo':'Inativo'}</span></td><td class="num" style="white-space:nowrap">${fdh(u.atualizado)}</td>
+     <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" data-ue="${h(u.id)}">Editar</button> <button class="btn ghost sm" data-ut="${h(u.id)}">${u.ativo?'Desativar':'Ativar'}</button></td></tr>`}).join('')||`<tr><td colspan="${G?8:7}" class="muted" style="text-align:center;padding:18px">Nenhum usuário cadastrado.</td></tr>`}</table></div>`;
+  const dados=u=>({id:u.id,perfil:perfil,nome:u.nome,email:u.email,cd:u.cd,funcao:u.funcao,ativo:u.ativo});
+  if($('#uAdd'))$('#uAdd').onclick=()=>{CFG.edit='novo';cfgUsuarios(perfil)};
+  document.querySelectorAll('[data-ue]').forEach(b=>b.onclick=()=>{CFG.edit=D.usuarios.find(u=>u.id===b.dataset.ue);cfgUsuarios(perfil)});
+  document.querySelectorAll('[data-ut]').forEach(b=>b.onclick=()=>{const u=dados(D.usuarios.find(x=>x.id===b.dataset.ut));u.ativo=!u.ativo;cfgSalvar('salvarUsuario',[u],(u.ativo?'Ativado: ':'Desativado: ')+u.nome,b,u.ativo?'Ativando…':'Desativando…')});
+  if(!e)return;
+  $('#uCan').onclick=()=>{CFG.edit=null;cfgUsuarios(perfil)};
+  $('#uGe').onclick=()=>{$('#uSn').value=senhaAleatoria()};
+  if($('#uMig'))$('#uCd').onchange=()=>$('#uMig').classList.toggle('hidden',+$('#uCd').value===e.cd);
+  $('#uSal').onclick=()=>{const er=$('#mErr');er.textContent='';
+    const u={id:nv?'':e.id,perfil:perfil,nome:$('#uNm').value.trim(),email:$('#uEm').value.trim().toLowerCase(),cd:G?+$('#uCd').value||null:null,funcao:$('#uFn').value.trim(),ativo:$('#uAt').checked,senha:$('#uSn').value,enviar:$('#uEn').checked};
+    if(!u.nome)return er.textContent='Informe o nome.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email))return er.textContent='Informe um e-mail válido.';
+    if(G&&!u.cd)return er.textContent='Selecione o CD.';if(!u.funcao)return er.textContent='Informe a função.';
+    if(nv&&!u.senha)return er.textContent='Defina a senha inicial (ou clique em Gerar).';if(u.senha&&u.senha.length<6)return er.textContent='A senha precisa ter pelo menos 6 caracteres.';
+    if(D.usuarios.some(x=>x.email===u.email&&x.id!==u.id))return er.textContent='Este e-mail já está cadastrado para outro usuário.';
+    cfgSalvar('salvarUsuario',[u],(nv?'Usuário criado: ':'Usuário salvo: ')+u.nome.toUpperCase(),$('#uSal'),u.senha&&u.enviar?'Salvando e enviando e-mail…':'Salvando…')}}
+
+/* ================= entrada: gestor (CD + nome + senha) ou Torre de controle ================= */
+let LISTA=null,ENTRADA=false;
+function sessaoFim(){CTX=null;MODO='';USR={};LS('termosTok','');LOGD=null}
+function modoR(){const m=$('#modo');$('#cfgW').classList.toggle('hidden',MODO!=='torre');
+  if(!MODO){m.innerHTML='';return}
+  m.innerHTML=`<span class="chip ${MODO==='torre'?'torre':''}">${MODO==='torre'?'🗼':'👤'}<span class="quem"><b>${h(USR.nome)}</b><small>${MODO==='torre'?(USR.admin?'Torre · senha de emergência':'Torre de Controle'):h(cdLabel(cdDe(CD)))}</small></span>${USR.admin?'':'<button class="btn ghost sm" id="mSenha">Trocar senha</button>'}<button class="btn ghost sm" id="mSair">Sair</button></span>`;
+  if($('#mSenha'))$('#mSenha').onclick=()=>trocarSenhaV(false);$('#mSair').onclick=sairV}
+async function sairV(){const c=CTX;ocupado($('#mSair')||$('#tsSair'),true,'Saindo…');sessaoFim();try{if(c)await api0('sair',c)}catch(e){}entrada('','Você saiu do painel.')}
+async function entrada(msg,ok){ENTRADA=true;CFG.senha='';fechar('#modal2');sessaoFim();modoR();$('#tabs').innerHTML='';$('#main').innerHTML='';
+  try{LISTA=await api0('listarCds');if(!LISTA||!Array.isArray(LISTA.cds))throw new Error('o servidor (Code.gs) está numa versão antiga. Cole o Code.gs novo, salve e publique uma nova versão.')}catch(e){$('#main').innerHTML=`<div class="load"><div class="err">${h(e.message)}</div><button class="btn" onclick="entrada()">Tentar novamente</button></div>`;return}
+  const ult=+LS('termosCd')||'',ultU=LS('termosUid')||'',tor=LISTA.torre.some(u=>u.id===ultU)||ultU==='admin';
+  abrir('#modal',`<div class="entrada"><h3 style="justify-content:center">Painel de Termos de Responsabilidade</h3>
+    <div id="eG" class="${tor?'hidden':''}"><p class="note" style="margin:-6px 0 14px">Gestor de CD: identifique-se para continuar. <b>Demo:</b> a senha <b>demo123</b> já vem preenchida.</p>
+      <div class="fg e1"><div class="w2"><label>Unidade (CD)</label><select id="eCd"><option value="">— selecione o CD —</option>${LISTA.cds.map(c=>`<option value="${c.cod}" ${c.cod===ult?'selected':''}>${p3(c.cod)} ${h(c.sigla)} · ${h(c.cidade)}/${h(c.uf)}</option>`).join('')}</select></div>
+      <div class="w2"><label>Gestor</label><select id="eU"></select></div>
+      <div class="w2"><label>Senha</label><input type="password" id="eS" autocomplete="current-password" value="demo123"></div></div>
+      <div class="mf" style="justify-content:center"><button class="btn" id="eEnt" style="min-width:220px">Entrar</button></div>
+      <button class="lnk" id="eEsq">Esqueci a minha senha</button></div>
+    <div id="eT" class="${tor?'':'hidden'}"><p class="note" style="margin:-6px 0 14px">🗼 Torre de Controle: acesso ao painel completo. <b>Demo:</b> senha <b>demo123</b>.</p>
+      <div class="fg e1"><div class="w2"><label>Usuário da Torre</label><select id="eTu"><option value="">— selecione —</option>${LISTA.torre.map(u=>`<option value="${h(u.id)}" ${u.id===ultU?'selected':''}>${h(u.nome)}</option>`).join('')}<option value="admin" ${ultU==='admin'?'selected':''}>Acesso Admin (senha de emergência)</option></select></div>
+      <div class="w2"><label>Senha</label><input type="password" id="eTs" autocomplete="current-password" value="demo123"></div></div>
+      <div class="mf" style="justify-content:center"><button class="btn" id="eTorE" style="min-width:220px">Entrar como Torre de Controle</button></div>
+      <button class="lnk" id="eTesq">Esqueci a minha senha</button></div>
+    <div class="ou">ou</div>
+    <button class="btn ghost" id="eTroca">${tor?'👤 Entrar como gestor de CD':'🗼 Torre de Controle'}</button>
+    <div class="err" id="mErr">${h(msg||'')}</div><div class="okm" id="mOk">${h(ok||'')}</div></div>`);
+  $('#modal').onmousedown=null; /* a identificação é obrigatória */
+  const gestores=()=>{const cd=+$('#eCd').value,l=LISTA.gestores.filter(g=>g.cd===cd),s=$('#eU');
+    s.innerHTML=!cd?'<option value="">— selecione primeiro o CD —</option>':l.length?`<option value="">— selecione o seu nome —</option>${l.map(g=>`<option value="${h(g.id)}" ${g.id===ultU?'selected':''}>${h(g.nome)}${g.funcao?' · '+h(g.funcao):''}</option>`).join('')}`:'<option value="">Nenhum gestor cadastrado neste CD: fale com a Torre de controle</option>';
+    s.disabled=!l.length};
+  gestores();$('#eCd').onchange=()=>{gestores();$('#eU').focus()};
+  const msgs=(e,o)=>{$('#mErr').textContent=e||'';$('#mOk').textContent=o||''};
+  const ir=async(b,p,uid)=>{ocupado(b,true,'Entrando…');msgs();
+    try{const r=await api0('entrar',p);CTX={tok:r.tok};LS('termosTok',r.tok);LS('termosUid',uid);USR=r;MODO=r.perfil==='TORRE'?'torre':'usuario';
+      CD=r.cd||(MODO==='torre'?null:CD);if(r.cd)LS('termosCd',r.cd);ENTRADA=false;fechar('#modal');
+      tab=MODO==='torre'?'consolidado':'unidade';TAB_INI=true;K='';F.q='';F.f='';F.s='Ativo';FH.q='';FH.s='abertos';Object.keys(FL).forEach(k=>FL[k]='');
+      if(r.provisoria)return trocarSenhaV(true);carregar()}
+    catch(e){ocupado(b,false);msgs(e.message)}};
+  const gestor=()=>{const uid=$('#eU').value,s=$('#eS').value;if(!$('#eCd').value)return msgs('Selecione o CD.');if(!uid)return msgs('Selecione o seu nome.');if(!s)return msgs('Digite a sua senha.');ir($('#eEnt'),{uid:uid,senha:s},uid)};
+  const torre=()=>{const uid=$('#eTu').value,s=$('#eTs').value;if(!uid)return msgs('Selecione o usuário da Torre.');if(!s)return msgs('Digite a senha.');ir($('#eTorE'),uid==='admin'?{admin:true,senha:s}:{uid:uid,senha:s},uid)};
+  $('#eEnt').onclick=gestor;$('#eS').onkeydown=e=>{if(e.key==='Enter')gestor()};
+  $('#eTorE').onclick=torre;$('#eTs').onkeydown=e=>{if(e.key==='Enter')torre()};
+  $('#eTroca').onclick=()=>{const t=$('#eT').classList.contains('hidden');$('#eT').classList.toggle('hidden',!t);$('#eG').classList.toggle('hidden',t);
+    $('#eTroca').textContent=t?'👤 Entrar como gestor de CD':'🗼 Torre de Controle';msgs();(t?$('#eTu'):$('#eCd')).focus()};
+  const esqueci=async(b,uid)=>{if(!uid)return msgs('Selecione primeiro o seu nome na lista.');if(uid==='admin')return msgs('A senha de emergência (Admin) não é enviada por e-mail: ela fica nas propriedades do script.');
+    ocupado(b,true,'Enviando e-mail…');msgs();
+    try{const r=await api0('esqueciSenha',uid);msgs('','Enviamos uma senha provisória para '+r.email+'. Confira a caixa de entrada (e o spam) e entre com ela: o sistema vai pedir uma senha nova.')}
+    catch(e){msgs(e.message)}finally{ocupado(b,false)}};
+  $('#eEsq').onclick=()=>esqueci($('#eEsq'),$('#eU').value);$('#eTesq').onclick=()=>esqueci($('#eTesq'),$('#eTu').value);
+  setTimeout(()=>{const f=tor?($('#eTu').value?$('#eTs'):$('#eTu')):(!$('#eCd').value?$('#eCd'):!$('#eU').value?$('#eU'):$('#eS'));if(f)f.focus()},30)}
+
+/* troca de senha: obrigatória depois de uma senha provisória (cadastro, redefinição ou "Esqueci a minha senha") */
+function trocarSenhaV(forcado){if(forcado)ENTRADA=true;
+  abrir('#modal',`<h3>${forcado?'Crie a sua senha':'Trocar senha'}</h3>
+    ${forcado?`<p class="note" style="margin:-4px 0 12px">Olá, <b>${h(USR.nome||'')}</b>. Você entrou com uma senha provisória: crie agora uma senha nova, só sua, para continuar.</p>`:''}
+    <div class="fg"><div class="w2"><label>Senha atual${forcado?' (a provisória)':''} <span class="req">*</span></label><input type="password" id="tsA" autocomplete="current-password"></div>
+    <div><label>Nova senha (mínimo 6 caracteres) <span class="req">*</span></label><input type="password" id="tsN" autocomplete="new-password"></div>
+    <div><label>Repita a nova senha <span class="req">*</span></label><input type="password" id="tsC" autocomplete="new-password"></div></div>
+    <div class="err" id="mErr"></div>
+    <div class="mf">${forcado?'<button class="btn ghost" id="tsSair">Sair</button>':''}<span class="sp"></span>${forcado?'':'<button class="btn ghost" id="mC">Cancelar</button>'}<button class="btn" id="mS">Salvar nova senha</button></div>`);
+  if(forcado){$('#modal').onmousedown=null;$('#tsSair').onclick=sairV}else $('#mC').onclick=()=>fechar('#modal');
+  $('#tsA').focus();
+  const go=async()=>{const a=$('#tsA').value,n=$('#tsN').value,c=$('#tsC').value,er=$('#mErr');er.textContent='';
+    if(!a)return er.textContent='Digite a senha atual.';if(n.length<6)return er.textContent='A nova senha precisa ter pelo menos 6 caracteres.';
+    if(n!==c)return er.textContent='A confirmação não confere com a nova senha.';if(n===a)return er.textContent='A nova senha precisa ser diferente da atual.';
+    const b=$('#mS');ocupado(b,true,'Salvando nova senha…');
+    try{const r=await api('trocarSenha',a,n);Object.assign(USR,r);ENTRADA=false;fechar('#modal');toast('Senha alterada com sucesso');if(forcado)carregar()}
+    catch(e){ocupado(b,false);er.textContent=e.message}};
+  $('#mS').onclick=go;$('#tsC').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+/* ================= início: retoma a sessão (até 8 h ou até Sair) ================= */
+/* se algo falhar na abertura, mostra o erro em vez de ficar parado em "Carregando dados…" */
+function falhaInicio(m){if(D||ENTRADA&&$('#modal .entrada'))return;$('#main').innerHTML=`<div class="load"><div class="err">Não foi possível abrir o painel: ${h(m)}</div>
+  <div class="note">Confira se o Code.gs e o index.html são da mesma versão e se foi publicada uma nova versão da implantação.</div><button class="btn" onclick="LS('termosTok','');location.reload()">Tentar novamente</button></div>`}
+addEventListener('error',e=>falhaInicio(e.message||'erro de script'));
+addEventListener('unhandledrejection',e=>falhaInicio((e.reason&&e.reason.message)||String(e.reason)));
+(function(){const t=LS('termosTok');if(t){CTX={tok:t};carregar()}else entrada()})();
+</script>
+<script src="../../shared/demo-bar.js"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfólio · Torre de Controle Logística (Inbound)</title>
+<meta name="description" content="Painéis reais de uma Torre de Controle de recebimento, recriados com dados fictícios para você usar no navegador.">
+<style>
+:root{--az:#0B3A5C;--az2:#1E5F8E;--az3:#6E9CC2;--az4:#DCE8F2;--az5:#F2F7FB;--vm:#CB2028;--vd:#2E9A4F;--tx:#1B2733;--mu:#5B6B7A;--ln:#D5E0EA}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tx);background:#fff;line-height:1.55}
+a{color:var(--az2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--az);text-decoration:none}
+.brand svg{width:26px;height:30px}
+nav a{margin-left:20px;text-decoration:none;color:var(--mu);font-size:15px}nav a:hover{color:var(--az)}
+.hero{background:linear-gradient(160deg,var(--az) 0%,var(--az2) 70%);color:#fff;padding:72px 0 64px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.12);padding:5px 12px;border-radius:99px}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.15;margin:18px 0 14px;max-width:820px}
+.hero p.lead{font-size:19px;max-width:720px;color:#E6EEF6;margin:0 0 28px}
+.obs{margin:-16px 0 26px;font-size:13px;color:#C9D8E6}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.p{background:var(--vm);color:#fff}.btn.p:hover{background:#A8181F}
+.btn.s{background:#fff;color:var(--az)}.btn.g{border:1px solid rgba(255,255,255,.5);color:#fff}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+.nums div{border-left:3px solid var(--vm);padding-left:12px}.nums b{display:block;font-size:28px}.nums span{font-size:14px;color:#D6E3EF}
+section{padding:64px 0}section.alt{background:var(--az5)}
+h2{font-size:30px;color:var(--az);margin:0 0 8px}.sub{color:var(--mu);margin:0 0 32px;max-width:760px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto auto 1fr auto;column-gap:16px;row-gap:0;position:relative}
+.flow::before{content:"";position:absolute;left:8%;right:8%;top:43px;height:2px;background:linear-gradient(90deg,var(--az4),var(--az3),var(--az4));z-index:0}
+.step{position:relative;z-index:1;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:20px 18px 18px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;
+  transition:transform .3s cubic-bezier(.22,.8,.2,1),box-shadow .3s,border-color .3s;overflow:hidden}
+.step::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--az2);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.step:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(11,58,92,.14);border-color:transparent}
+.step:hover::after{transform:scaleX(1)}
+.step .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--az),var(--az2));box-shadow:0 6px 16px rgba(11,58,92,.25);margin-bottom:14px;position:relative}
+.step .ico svg{width:24px;height:24px}
+.step .ico i{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--vm);color:#fff;font:700 12px/22px inherit;font-style:normal;text-align:center;border:2px solid #fff}
+.step b{display:block;color:var(--az);font-size:18px;margin-bottom:6px}
+.step small{color:var(--mu);font-size:14px;line-height:1.5}
+.step .acts{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin-top:16px}
+.step .acts a{display:flex;align-items:center;justify-content:space-between;gap:8px;height:60px;line-height:1.25;padding:4px 12px;text-wrap:balance;border-radius:9px;background:var(--az5);color:var(--az);
+  font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--az4);transition:background .2s,color .2s,border-color .2s}
+.step .acts a::after{content:"→";transition:transform .2s}
+.step .acts a:hover{background:var(--az);color:#fff;border-color:var(--az)}
+.step .acts a:hover::after{transform:translateX(3px)}
+@media(max-width:560px){.flow{grid-template-columns:1fr}}
+.tour{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;position:relative;counter-reset:t}
+.tour::before{content:"";position:absolute;left:12%;right:12%;top:31px;height:2px;background:repeating-linear-gradient(90deg,var(--az3) 0 8px,transparent 8px 16px);z-index:0}
+.tstep{position:relative;z-index:1;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:0 18px 18px;
+  transition:transform .3s cubic-bezier(.22,.8,.2,1),box-shadow .3s}
+.tstep:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(11,58,92,.14)}
+.tstep .n{counter-increment:t;justify-self:start;margin:12px 0 12px;display:flex;align-items:center;gap:10px}
+.tstep .n::before{content:counter(t);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vm);color:#fff;font-weight:800;font-size:17px;box-shadow:0 0 0 6px #fff,0 6px 16px rgba(203,32,40,.35)}
+.tstep .n span{font-size:12px;font-weight:700;color:var(--az2);background:var(--az4);padding:3px 9px;border-radius:99px}
+.tstep h3{margin:0 0 8px;color:var(--az);font-size:17px}
+.tstep p{margin:0;font-size:14px;color:var(--mu);line-height:1.5}
+.tstep p b{color:var(--tx)}
+.tstep .go{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:9px;background:var(--az);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s}
+.tstep .go:hover{background:var(--vm)}.tstep .go::after{content:"↗";transition:transform .2s}.tstep .go:hover::after{transform:translate(2px,-2px)}
+.tinfo{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.tinfo span{display:inline-block;background:#fff;border:1px solid var(--ln);border-radius:99px;padding:8px 14px;font-size:13.5px;color:var(--mu)}
+.tinfo span b{color:var(--az)}
+.tinfo i{font-style:normal;font-size:15px;margin-right:6px}
+@media(max-width:860px){.tour{grid-template-columns:1fr 1fr;grid-template-rows:none;row-gap:18px}.tstep{grid-row:auto;grid-template-rows:auto auto 1fr auto}.tour::before{display:none}}
+@media(max-width:560px){.tour{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 10px 30px rgba(11,58,92,.12);transform:translateY(-2px)}
+.card img{width:100%;aspect-ratio:5/3;object-fit:cover;object-position:top;border-bottom:1px solid var(--ln);display:block}
+.card .b{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0 0 6px;color:var(--az);font-size:19px}
+.card .tag{font-size:12px;color:var(--vm);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.card p{margin:6px 0;font-size:15px}.card .lb{font-weight:600;color:var(--az2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.chips span{font-size:12px;background:var(--az4);color:var(--az);padding:3px 9px;border-radius:99px}
+.card .btn{margin-top:auto;align-self:flex-start;background:var(--az);color:#fff;padding:10px 16px}
+.card .btn:hover{background:var(--az2)}
+/* Carrossel dos painéis */
+.car{position:relative;margin-top:8px;width:100vw;margin-left:calc(50% - 50vw)}
+body{overflow-x:hidden}
+.car-stage{position:relative;overflow:hidden;padding:18px 0 26px;touch-action:pan-y;outline:none}
+.car-track{position:relative;height:var(--h,520px);transition:height .5s ease}
+.car .card{position:absolute;left:50%;top:0;width:min(860px,78vw);display:grid;grid-template-columns:1.1fr 1fr;
+  transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;
+  transition:transform .75s cubic-bezier(.22,.8,.2,1),opacity .6s ease,box-shadow .6s ease;will-change:transform}
+.car .card>a{display:block;height:100%;min-height:100%;overflow:hidden;border-right:1px solid var(--ln)}
+.car .card img{height:100%;aspect-ratio:auto;border-bottom:0;object-fit:cover;object-position:left top}
+.car .card.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto;box-shadow:0 24px 60px rgba(11,58,92,.20);z-index:3}
+.car .card.prev,.car .card.next{opacity:.45;pointer-events:auto;cursor:pointer;z-index:2}
+.car .card.prev{transform:translateX(calc(-50% - 74%))}
+.car .card.next{transform:translateX(calc(-50% + 74%))}
+.car .card.prev *,.car .card.next *{pointer-events:none}
+.car .card.prev:hover,.car .card.next:hover{box-shadow:none}
+.car .card.far-l{transform:translateX(calc(-50% - 140%)) scale(.7)}
+.car .card.far-r{transform:translateX(calc(-50% + 140%)) scale(.7)}
+.car-nav{position:absolute;top:calc(50% - 26px);z-index:5;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--az);
+  box-shadow:0 6px 20px rgba(11,58,92,.22);cursor:pointer;display:grid;place-items:center;transition:transform .2s,background .2s}
+.car-nav:hover{background:var(--az);color:#fff;transform:scale(1.07)}
+.car-nav svg{width:22px;height:22px}
+.car-nav.l{left:calc(50% - min(430px,39vw) - 24px)}.car-nav.r{right:calc(50% - min(430px,39vw) - 24px)}
+.car-foot{padding:0 24px}
+.car-foot{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px}
+.car-dots{display:flex;gap:8px}
+.car-dots button{width:9px;height:9px;border-radius:99px;border:0;background:var(--ln);cursor:pointer;padding:0;transition:width .45s cubic-bezier(.22,.8,.2,1),background .3s}
+.car-dots button.on{width:30px;background:var(--vm)}
+.car-cnt{font-size:13px;color:var(--mu);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.car .card{grid-template-columns:1fr;width:76vw}.car .card>a{border-right:0;border-bottom:1px solid var(--ln);height:auto}.car .card img{height:auto;aspect-ratio:5/3}
+  .car .card.prev{transform:translateX(calc(-50% - 96%))}.car .card.next{transform:translateX(calc(-50% + 96%))}
+  .car-nav{top:auto;bottom:-6px;width:40px;height:40px}.car-nav.l{left:8px}.car-nav.r{right:8px}}
+@media(prefers-reduced-motion:reduce){.car .card,.car-track{transition:none}}
+/* Sobre mim */
+.about-intro{font-size:18px;line-height:1.65;color:var(--tx);max-width:900px;margin:0 0 34px}
+.about h3.t{color:var(--az);font-size:20px;margin:38px 0 16px}
+.trans{display:grid;gap:12px}
+.trans div{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px 18px}
+.trans .de{color:var(--mu)}.trans .para{color:var(--az);font-weight:600}
+.trans .seta{width:32px;height:32px;border-radius:50%;background:var(--vm);color:#fff;display:grid;place-items:center;font-weight:700}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.res .r{background:#fff;border:1px solid var(--ln);border-top:4px solid var(--vd);border-radius:12px;padding:18px}
+.res .r b{display:block;color:var(--az);margin-bottom:8px}
+.res .r .big{font-size:30px;font-weight:800;color:var(--vd);line-height:1;margin-bottom:6px}
+.res .r p{margin:0 0 6px;font-size:14px;color:var(--mu);line-height:1.5}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cta{margin-top:40px;background:linear-gradient(135deg,var(--az),var(--az2));color:#fff;border-radius:16px;padding:30px 32px}
+.cta h3{margin:0 0 10px;font-size:22px}.cta ul{margin:0 0 16px;padding-left:20px;color:#DCE8F2}.cta li{margin:4px 0}
+.cta p{margin:0 0 18px;color:#E6EEF6;line-height:1.6}.cta a.btn{background:#fff;color:var(--az)}
+@media(max-width:860px){.res{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr}.trans div{grid-template-columns:1fr;gap:8px}.trans .seta{transform:rotate(90deg)}}
+@media(max-width:560px){.res{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.box{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:22px 24px}
+.box h3{margin:0 0 10px;color:var(--az)}.box ul{margin:0;padding-left:18px}.box li{margin:6px 0}
+.note{font-size:14px;color:var(--mu);background:#FFF8E1;border:1px solid #F3DF9C;border-radius:8px;padding:12px 16px;margin-top:24px}
+footer{background:var(--az);color:#D6E3EF;padding:36px 0;font-size:14px}footer a{color:#fff}
+@media(max-width:860px){.flow{grid-template-columns:1fr 1fr;grid-template-rows:none;row-gap:16px}.step{grid-row:auto;grid-template-rows:auto auto 1fr auto}.flow::before{display:none}.two{grid-template-columns:1fr}nav a:not(.k){display:none}}
+</style>
+</head>
+<body>
+<script>
+/* ===== PREENCHA AQUI ===== */
+const PERFIL = {
+  nome: "Thyago Carneiro",
+  cargo: "Analista de Logística · Torre de Controle (Inbound)",
+  linkedin: "https://www.linkedin.com/in/thgcarneiro/",
+  github: "https://github.com/thgcarneiro-cmyk",
+  email: ""          /* o e-mail já aparece em "Contato:" no Sobre mim */
+};
+</script>
+
+<section class="hero"><div class="wrap">
+  <h1>Meu Portfólio de 2026</h1>
+  <p class="lead" id="lead">Ferramentas que desenvolvi para operação inbound em uma Torre de Controle Logística. Você pode testar!</p>
+  <p class="obs">*Todos os dados são fictícios</p>
+  <div class="btns">
+    <a class="btn p" href="#tour">Tour de 2 minutos</a>
+    <a class="btn s" href="#paineis">Ver os painéis</a>
+    <a class="btn g" id="bLinked" href="#sobre">Contato</a>
+  </div>
+</div></section>
+
+<section id="rotina"><div class="wrap">
+  <h2>Como é a rotina que esses painéis apoiam</h2>
+  <p class="sub">O recebimento de um CD passa por várias etapas. Em cada um eu tinha dados uma planilha não respondia rápido, e cada painel nasceu dessa necessidade.</p>
+  <div class="flow">
+    <div class="step"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/></svg><i>1</i></span><b>Agendar</b><small>Fornecedor e transportadora marcam a entrega. Quem marcou, quem reagendou, quem faltou?</small><div class="acts"><a href="demos/agendamento/">Dashboard de agendamento</a><a href="demos/gerador/">Gerador de e&#8209;mail</a></div></div>
+    <div class="step"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><i>2</i></span><b>Receber</b><small>Veículo na doca, conferência cega, documentação. A conferência já foi iniciada? Está no prazo?</small><div class="acts"><a href="demos/auditoria/">Auditoria de cargas</a></div></div>
+    <div class="step"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><i>3</i></span><b>Gerenciar</b><small>Divergência, risco fiscal, pendência com terceiros. Quem cuida e até quando?</small><div class="acts"><a href="demos/tarefas/">Quadro de tarefas</a><a href="demos/catalogo/">Catálogo de E&#8209;mails</a></div></div>
+    <div class="step"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><i>4</i></span><b>Devolver</b><small>Notas de devolução são emitidas à Matriz. Foi coletado? Tem romaneio? CTE? Chegou no destino?</small><div class="acts"><a href="demos/devolucoes/">Controle de devoluções</a></div></div>
+    <div class="step"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 18h6M9 10h6v4H9z"/></svg><i>5</i></span><b>Controlar</b><small>Pessoas, contatos e inventário de equipamentos. Quem é o responsável por cada equipamento? Quem avariou? Qual a localização?</small><div class="acts"><a href="demos/equipamentos/">Sistema de controle de equipamentos</a></div></div>
+  </div>
+</div></section>
+
+<section class="alt" id="tour"><div class="wrap">
+  <h2>Tour de 2 minutos</h2>
+  <p class="sub">Se tiver pouco tempo, faça este caminho. Cada passo mostra uma decisão real que o painel ajuda a tomar.</p>
+  <div class="tour">
+    <div class="tstep"><div class="n"><span>~40 s</span></div><h3>Dashboard de agendamento</h3><p>Clique em um dia com <b>ponto vermelho</b> (no-show). Depois abra <b>Documentos Pendentes</b> e veja o histórico das notas reagendadas.</p><a class="go" href="demos/agendamento/" target="_blank">Abrir painel</a></div>
+    <div class="tstep"><div class="n"><span>~30 s</span></div><h3>Auditoria de cargas</h3><p>Na aba <b>Geral</b>, compare a pontualidade de liberação por CD. Em <b>Gerar Carga</b>, veja as notas com check-in e sem carga.</p><a class="go" href="demos/auditoria/" target="_blank">Abrir painel</a></div>
+    <div class="tstep"><div class="n"><span>~20 s</span></div><h3>Gerador de e-mail</h3><p>Clique em <b>Carregar 2 vouchers de exemplo</b>. O painel lê os PDFs e monta a resposta para a transportadora.</p><a class="go" href="demos/gerador/" target="_blank">Abrir painel</a></div>
+    <div class="tstep"><div class="n"><span>~30 s</span></div><h3>Controle de equipamentos</h3><p>Entre como <b>Torre de Controle</b> e abra o CD de Salvador: há um coletor com a mesma série em dois termos.</p><a class="go" href="demos/equipamentos/" target="_blank">Abrir painel</a></div>
+  </div>
+  <div class="tinfo"><span><i>🧪</i> Tudo é <b>fictício</b>: empresa, CDs, fornecedores, pessoas e notas</span><span><i>💾</i> Suas alterações ficam <b>só no seu navegador</b></span><span><i>↺</i> <b>Resetar demo</b>, no topo de cada painel, volta ao início</span><span><i>🔑</i> Só Equipamentos pede senha: <b>demo123</b> (já preenchida)</span></div>
+</div></section>
+
+<section id="paineis"><div class="wrap">
+  <h2>Os painéis</h2>
+  <p class="sub">Para cada um: o problema que existia, o que o painel faz e o que ele mostra sobre como eu trabalho.</p>
+  <div class="car" id="car" aria-roledescription="carrossel" aria-label="Painéis do portfólio">
+    <button class="car-nav l" id="carPrev" aria-label="Painel anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="car-stage" id="carStage" tabindex="0"><div class="car-track cards" id="cards"></div></div>
+    <button class="car-nav r" id="carNext" aria-label="Próximo painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="car-foot"><div class="car-dots" id="carDots"></div><span class="car-cnt" id="carCnt"></span></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div class="box"><h3>Como eu analiso os dados</h3><ul>
+    <li>Começo pela pergunta da operação "o que eu preciso decidir hoje?".</li>
+    <li>Cruzo relatórios que não conversam entre si</li>
+    <li>Transformo regra de negócio em alerta visível</li>
+    <li>Tudo registrado automaticamente para cada tratativa ter rastro.</li>
+  </ul></div>
+  <div class="box"><h3>Ferramentas e métodos</h3><ul>
+    <li>Google Apps Script, Google Sheets, HTML, CSS e JavaScript.</li>
+    <li>Excel para análise e consolidação de relatórios.</li>
+    <li>Mapeamento de processos em BPMN, POPs, PDCA, Lean.</li>
+    <li>Uso de IA no desenvolvimento: eu defino a regra e o fluxo.</li>
+  </ul></div>
+</div></section>
+
+<section id="sobre" class="about"><div class="wrap">
+  <h2 id="sNome">Sobre mim</h2>
+  <p class="about-intro">Olá! 👋 Sou um profissional especializado em <b>Processos e Governança Operacional</b>, com bagagem em ganho de eficiência, implantação de sistemas e melhoria contínua. Este não é um perfil comum: pense nele como um mini portfólio narrativo, onde a engenharia tradicional de processos ganha tração com inovação tecnológica para entregar previsibilidade e margem operacional.</p>
+
+  <h3 class="t">📊 O que eu faço (na prática, não só no currículo)</h3>
+  <div class="trans">
+    <div><span class="de">Gargalos e rotinas dispersas</span><span class="seta">➝</span><span class="para">Fluxos estruturados e padronizados</span></div>
+    <div><span class="de">Processos sem governança</span><span class="seta">➝</span><span class="para">Documentação técnica estruturada (POPs, Políticas e Manuais)</span></div>
+    <div><span class="de">Análises manuais morosas</span><span class="seta">➝</span><span class="para">Modelos automatizados de auditoria assistidos por IA</span></div>
+  </div>
+
+  <h3 class="t">🛠️ Já atuei com</h3>
+  <div class="two">
+    <div class="box"><ul>
+      <li>Mapeamento de processos (AS-IS / TO-BE), governança documental (POPs/Manuais) e aplicação de Gemba Walk</li>
+      <li>Rollout e implantação do sistema YMS em escala nacional (22 centros de distribuição em 14 estados)</li>
+    </ul></div>
+    <div class="box"><ul>
+      <li>Automação de auditorias operacionais e análise de inconsistências em dados de WMS via Engenharia de Prompt / LLMs</li>
+      <li>Torre de Controle Inbound, acompanhamento de indicadores de desempenho, gestão de pátio integrada a YMS (Yard Management System)</li>
+    </ul></div>
+  </div>
+
+  <h3 class="t">✔️ Resultados frequentes do meu trabalho</h3>
+  <div class="res">
+    <div class="r"><b>Ganho de agilidade</b><div class="big">−70%</div><p>de tempo de análise: mapeei fluxos de análise de dados, identifiquei melhorias e capacitei operadores.</p><div class="big" style="margin-top:12px">−20%</div><p>de desperdício de tempo ao padronizar rotinas operacionais de doca e recebimento.</p></div>
+    <div class="r"><b>Ganho de tempo e redução de esforço</b><p>Domínio e aplicação de ferramentas de IA para análise de dados e identificação de inconsistências.</p><p>Criação de modelos de trabalho com IA para análise de dados de rotina.</p></div>
+    <div class="r"><b>Continuidade e governança</b><p>Estruturação de bases de conhecimento centralizadas para zerar o tempo de retreinamento de equipe e mitigar perda de histórico.</p></div>
+    <div class="r"><b>Previsibilidade</b><p>Menos "apagar incêndios", mais previsibilidade, governança e conformidade operacional.</p></div>
+  </div>
+
+  <div class="three" style="margin-top:38px">
+    <div class="box"><h3>🧩 Competências centrais</h3><ul>
+      <li>Modelagem de processos de negócio (BPMN)</li>
+      <li>Diagnóstico operacional, identificação de gargalos e aplicação de Gemba Walk</li>
+      <li>Padronização técnica: criação de POPs, manuais e políticas</li>
+      <li>Gestão e acompanhamento de KPIs, métricas de SLA e telemetria de processos</li>
+    </ul></div>
+    <div class="box"><h3>💼 O que você pode esperar de mim</h3><ul>
+      <li>Rigor metodológico na identificação e eliminação de desperdícios (Lean Six Sigma Yellow Belt)</li>
+      <li>Visão sistêmica para conectar processos a KPIs (Melhoria Contínua)</li>
+      <li>Inovação: uso de Inteligência Artificial voltado a ganho de tempo e precisão analítica</li>
+      <li>Entregas consistentes, bem documentadas e orientadas a resultados</li>
+    </ul></div>
+    <div class="box"><h3>🎓 Formação</h3><ul>
+      <li>MBA em Análise e Modelagem de Processos</li>
+      <li>Especialização em Gestão de Processos Logísticos</li>
+      <li>Graduação em Logística</li>
+      <li>Six Sigma Yellow Belt</li>
+    </ul></div>
+  </div>
+
+  <div class="cta">
+    <h3>Se sua empresa valoriza:</h3>
+    <ul>
+      <li>Profissionais analíticos que aplicam tecnologia de ponta para resolver problemas operacionais</li>
+      <li>Processos enxutos, escaláveis e com governança real</li>
+      <li>Decisões baseadas em dados e métricas confiáveis</li>
+    </ul>
+    <p>Então talvez este perfil não tenha aparecido no seu feed por acaso.<br>📩 <b>Convite aberto aos recrutadores:</b> avaliem minhas experiências, conversemos sobre desafios reais de operação e vejam como engenharia de processos e tecnologia podem gerar excelentes resultados juntos.</p>
+    <div class="btns"><a class="btn" href="mailto:thgcarneiro@gmail.com">📧 thgcarneiro@gmail.com</a><span id="contatos" class="btns"></span></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Portfólio com dados 100% fictícios. "Control Tower" é um nome inventado para demonstração. Código no <a id="fGit" href="#">GitHub</a>.</div></footer>
+
+<script>
+const P = [
+  ['agendamento','Dashboard de Agendamento','Agendar · acompanhar',
+   'Gerenciar mais de 20 CDs em tempo real',
+   'Monitoramento ativo de recebimentos, inconsistências e histórico de cada nota fiscal agendada',
+   ['Apps Script','Histórico de mudanças','Mapa','Regras de prazo']],
+  ['auditoria','Auditoria de Cargas de Recebimento','Receber · medir',
+   'Inconsistências passavam despercebidas ou necessitavam de auditoria minuciosa e manual',
+   'Controle de prazos de ingresso, documentos em divergência, análises e benchmarks',
+   ['CSV','Dias úteis','Ranking','Modo TV']],
+  ['tarefas','Quadro de Tarefas da Torre','Tratar · organizar',
+   'As pendências da equipe ficavam em mensagens soltas, sem dono nem prazo.',
+   'Quadro com colunas por situação, rotina diária, prazos vencidos em destaque e bloqueios que dependem de terceiros.',
+   ['Kanban','Rotina diária','Prioridade']],
+  ['devolucoes','Devoluções à Fábrica Matriz','Devolver · rastrear',
+   'Notas de devolução dos CDs para a central sem visão de coleta, CT-e e ingresso, e sem prova de quem foi comunicado.',
+   'Acompanha cada nota até o ingresso, aponta inconsistências (CD disse que não coletou, mas existe CT-e) e registra os comunicados por CD.',
+   ['Importação diária','Inconsistências','Comunicação']],
+  ['equipamentos','Sistema de gestão de equipamentos','Sustentar · controlar',
+   'Sem gestão auditável de posse de equipamentos',
+   'Cada CD registra termos, devoluções, desligamentos e chamados de manutenção. A Torre vê duplicidades, atrasos e equipamentos não devolvidos.',
+   ['Perfis de acesso','Histórico','PDF do termo','Fotos']],
+  ['gerador','Gerador de E-mail de Agendamento','Agendar · comunicar',
+   'Responder e-mails exigia digitação manual',
+   'Lê vouchers e formulários em PDF (ou a digitação manual), valida destino e data, monta o e-mail pronto para colar e registra cada agendamento num histórico pesquisável, exportável em XLSX.',
+   ['Leitura de PDF','Validação','Histórico','Resumo diário']],
+  ['catalogo','Catálogo de E-mails dos CDs','Sustentar · contatos',
+   'A lista de contatos dos CDs ficava desatualizada e ninguém sabia quem tinha mudado o quê.',
+   'Catálogo por função e CD, com cópia rápida dos e-mails, alertas de e-mail inválido ou posição vaga e log de alterações.',
+   ['Cadastro','Log de alterações','Validação']]
+];
+document.getElementById('cards').innerHTML = P.map(p => `
+  <article class="card">
+    <a href="demos/${p[0]}/" target="_blank"><img src="assets/img/${p[0]}.jpg" alt="Tela do painel ${p[1]}" ></a>
+    <div class="b"><span class="tag">${p[2]}</span><h3>${p[1]}</h3>
+      <p><span class="lb">Problema:</span> ${p[3]}</p>
+      <p><span class="lb">O que faz:</span> ${p[4]}</p>
+      <div class="chips">${p[5].map(c=>`<span>${c}</span>`).join('')}</div>
+      <a class="btn" href="demos/${p[0]}/" target="_blank">Abrir painel →</a></div>
+  </article>`).join('');
+/* carrossel */
+(function(){
+  const cards=[...document.querySelectorAll('#cards .card')], n=cards.length, track=document.getElementById('cards'), stage=document.getElementById('carStage');
+  const dots=document.getElementById('carDots'), cnt=document.getElementById('carCnt'); let cur=0;
+  dots.innerHTML=cards.map((c,i)=>'<button aria-label="Painel '+(i+1)+'"></button>').join('');
+  const off=i=>{ let d=i-cur; if(d>n/2) d-=n; if(d<-n/2) d+=n; return d; };
+  function altura(){ track.style.setProperty('--h', Math.max(...cards.map(c=>c.offsetHeight))+'px'); }
+  function go(k){ cur=(k+n)%n;
+    cards.forEach((c,i)=>{ const d=off(i); c.className='card'+(d===0?' on':d===-1?' prev':d===1?' next':d<0?' far-l':' far-r'); c.setAttribute('aria-hidden',d!==0); });
+    [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===cur)); cnt.textContent=(cur+1)+' / '+n; }
+  cards.forEach((c,i)=>c.addEventListener('click',e=>{ if(off(i)!==0){ e.preventDefault(); go(i); } }));
+  [...dots.children].forEach((b,i)=>b.onclick=()=>go(i));
+  document.getElementById('carPrev').onclick=()=>go(cur-1); document.getElementById('carNext').onclick=()=>go(cur+1);
+  stage.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') go(cur-1); if(e.key==='ArrowRight') go(cur+1); });
+  let x0=null; stage.addEventListener('pointerdown',e=>x0=e.clientX); stage.addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)>50) go(cur+(dx<0?1:-1)); });
+  addEventListener('resize',altura); cards.forEach(c=>c.querySelector('img').addEventListener('load',altura));
+  go(0); altura();
+})();
+/* perfil */
+const $ = id => document.getElementById(id);
+if (PERFIL.nome) { $('sNome').textContent = 'Sobre mim · ' + PERFIL.nome; document.title = PERFIL.nome + ' · Portfólio Torre de Controle'; }
+const c = [];
+if (PERFIL.linkedin) { c.push(`<a class="btn p" href="${PERFIL.linkedin}" target="_blank">LinkedIn</a>`); $('bLinked').href = PERFIL.linkedin; $('bLinked').target = '_blank'; $('bLinked').textContent = 'LinkedIn'; }
+if (PERFIL.github) { c.push(`<a class="btn" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)" href="${PERFIL.github}" target="_blank">GitHub</a>`); $('fGit').href = PERFIL.github; }
+if (PERFIL.email) c.push(`<a class="btn" style="border:1px solid var(--az);color:var(--az)" href="mailto:${PERFIL.email}">${PERFIL.email}</a>`);
+$('contatos').innerHTML = c.join('');
+</script>
+</body>
+</html>
