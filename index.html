@@ -21,6 +21,22 @@ nav a{margin-left:20px;text-decoration:none;color:var(--mu);font-size:15px}nav a
 .hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.15;margin:18px 0 14px;max-width:820px}
 .hero p.lead{font-size:19px;max-width:720px;color:#E6EEF6;margin:0 0 28px}
 .obs{margin:-16px 0 26px;font-size:13px;color:#C9D8E6}
+.hero-grid{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
+.hero-txt h1{margin-top:0}
+.hero-txt .btns{margin-bottom:0}
+.foto{position:relative;width:240px;height:240px}
+.foto::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.foto img{position:relative;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);box-shadow:0 12px 30px rgba(0,0,0,.25);display:block}
+/* LinkedIn em destaque */
+.btn.li{position:relative;display:inline-flex;align-items:center;gap:9px;background:#0A66C2;color:#fff;overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 0 rgba(10,102,194,.7);animation:liPulse 2.2s ease-out infinite;transition:transform .2s,background .2s}
+.btn.li svg{width:18px;height:18px;flex:none}
+.btn.li::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:liBrilho 3.2s ease-in-out infinite;z-index:-1}
+.btn.li:hover{background:#004182;transform:translateY(-2px) scale(1.04);animation-play-state:paused}
+@keyframes liPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 14px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@keyframes liBrilho{0%,55%{left:-60%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.btn.li,.btn.li::after{animation:none}}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:28px;justify-items:center;text-align:center}.hero-txt .btns{justify-content:center}.hero p.lead{margin-left:auto;margin-right:auto}.foto{width:170px;height:170px}}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
 .btn.p{background:var(--vm);color:#fff}.btn.p:hover{background:#A8181F}
@@ -61,6 +77,7 @@ h2{font-size:30px;color:var(--az);margin:0 0 8px}.sub{color:var(--mu);margin:0 0
 .tstep p b{color:var(--tx)}
 .tstep .go{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:9px;background:var(--az);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s}
 .tstep .go:hover{background:var(--vm)}.tstep .go::after{content:"↗";transition:transform .2s}.tstep .go:hover::after{transform:translate(2px,-2px)}
+.tnote{margin:22px 0 0;font-size:13px;color:var(--mu);text-align:center}
 .tinfo{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .tinfo span{display:inline-block;background:#fff;border:1px solid var(--ln);border-radius:99px;padding:8px 14px;font-size:13.5px;color:var(--mu)}
 .tinfo span b{color:var(--az)}
@@ -149,14 +166,17 @@ const PERFIL = {
 };
 </script>
 
-<section class="hero"><div class="wrap">
-  <h1>Meu Portfólio de 2026</h1>
-  <p class="lead" id="lead">Ferramentas que desenvolvi para operação inbound em uma Torre de Controle Logística. Você pode testar!</p>
-  <p class="obs">*Todos os dados são fictícios</p>
-  <div class="btns">
-    <a class="btn p" href="#tour">Tour de 2 minutos</a>
-    <a class="btn s" href="#paineis">Ver os painéis</a>
-    <a class="btn g" id="bLinked" href="#sobre">Contato</a>
+<section class="hero"><div class="wrap hero-grid">
+  <div class="foto"><img src="assets/img/thyago.jpg" alt="Foto de Thyago Carneiro" width="400" height="400"></div>
+  <div class="hero-txt">
+    <h1>Meu Portfólio de 2026</h1>
+    <p class="lead" id="lead">Ferramentas que desenvolvi para operação inbound em uma Torre de Controle Logística. Você pode testar!</p>
+    <p class="obs">*Todos os dados são fictícios</p>
+    <div class="btns">
+      <a class="btn p" href="#tour">Tour de 2 minutos</a>
+      <a class="btn s" href="#paineis">Ver os painéis</a>
+      <a class="btn li" id="bLinked" href="#sobre">Contato</a>
+    </div>
   </div>
 </div></section>
 
@@ -181,7 +201,7 @@ const PERFIL = {
     <div class="tstep"><div class="n"><span>~20 s</span></div><h3>Gerador de e-mail</h3><p>Clique em <b>Carregar 2 vouchers de exemplo</b>. O painel lê os PDFs e monta a resposta para a transportadora.</p><a class="go" href="demos/gerador/" target="_blank">Abrir painel</a></div>
     <div class="tstep"><div class="n"><span>~30 s</span></div><h3>Controle de equipamentos</h3><p>Entre como <b>Torre de Controle</b> e abra o CD de Salvador: há um coletor com a mesma série em dois termos.</p><a class="go" href="demos/equipamentos/" target="_blank">Abrir painel</a></div>
   </div>
-  <div class="tinfo"><span><i>🧪</i> Tudo é <b>fictício</b>: empresa, CDs, fornecedores, pessoas e notas</span><span><i>💾</i> Suas alterações ficam <b>só no seu navegador</b></span><span><i>↺</i> <b>Resetar demo</b>, no topo de cada painel, volta ao início</span><span><i>🔑</i> Só Equipamentos pede senha: <b>demo123</b> (já preenchida)</span></div>
+  <p class="tnote">Dados fictícios · alterações ficam só no seu navegador · "Resetar demo" volta ao início · senha de Equipamentos: demo123</p>
 </div></section>
 
 <section id="paineis"><div class="wrap">
@@ -338,7 +358,7 @@ document.getElementById('cards').innerHTML = P.map(p => `
 const $ = id => document.getElementById(id);
 if (PERFIL.nome) { $('sNome').textContent = 'Sobre mim · ' + PERFIL.nome; document.title = PERFIL.nome + ' · Portfólio Torre de Controle'; }
 const c = [];
-if (PERFIL.linkedin) { c.push(`<a class="btn p" href="${PERFIL.linkedin}" target="_blank">LinkedIn</a>`); $('bLinked').href = PERFIL.linkedin; $('bLinked').target = '_blank'; $('bLinked').textContent = 'LinkedIn'; }
+if (PERFIL.linkedin) { c.push(`<a class="btn li" href="${PERFIL.linkedin}" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>`); $('bLinked').href = PERFIL.linkedin; $('bLinked').target = '_blank'; $('bLinked').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Meu Linkedin'; }
 if (PERFIL.github) { c.push(`<a class="btn" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)" href="${PERFIL.github}" target="_blank">GitHub</a>`); $('fGit').href = PERFIL.github; }
 if (PERFIL.email) c.push(`<a class="btn" style="border:1px solid var(--az);color:var(--az)" href="mailto:${PERFIL.email}">${PERFIL.email}</a>`);
 $('contatos').innerHTML = c.join('');

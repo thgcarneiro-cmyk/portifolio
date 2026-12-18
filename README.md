@@ -16,7 +16,6 @@ Sete painéis que eu criei em **Google Apps Script** e uso na célula de recebim
 | [Gerador de E-mail](demos/gerador/) | Lê vouchers em PDF e monta a resposta para a transportadora |
 | [Catálogo de E-mails](demos/catalogo/) | Contatos dos CDs por função, com validação e log de alterações |
 
-Há também a página de [processos](processos/): o fluxo de recebimento em BPMN, os POPs transformados em regras e o PDCA.
 
 ## Como funciona a demonstração
 
